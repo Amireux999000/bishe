@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.VoteMapper">
+	<resultMap id="Vote" type="com.core136.bean.info.Vote">
+		<result column="vote_id" property="voteId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="subheading" property="subheading" jdbcType="VARCHAR"/>
+		<result column="send_dept_id" property="sendDeptId" jdbcType="VARCHAR"/>
+		<result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+		<result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+		<result column="vote_type" property="voteType" jdbcType="VARCHAR"/>
+		<result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+		<result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+		<result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+		<result column="is_anonymous" property="isAnonymous" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="read_res" property="readRes" jdbcType="VARCHAR"/>
+		<result column="content" property="content" jdbcType="VARCHAR"/>
+		<result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="item_json" property="itemJson" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+	<select id="getMyVoteById" resultType="java.util.HashMap">
+		select v.vote_id as "voteId",v.title as "title",v.subheading as "subheading",v.send_dept_id as "sendDeptId",v.begin_time as "beginTime",v.end_time as "endTime",
+		v.vote_type as "voteType",v.user_role as "userRole",v.dept_role as "deptRole",v.level_role as "levelRole",v.is_anonymous as "isAnonymous",
+		v.status as "status",v.read_res as "readRes",v.content as "content",v.msg_type as "msgType",v.attach_id as "attachId",v.item_json as "itemJson",
+		(select d.name from sys_dic d where d.org_id=v.org_id and d.code='voteType' and d.key_value=v.vote_type) as "voteTypeName",
+		(select d1.dept_name from unit_dept d1 where d1.org_id=v.org_id and d1.dept_id=v.send_dept_id) as "sendDeptName",u.user_name as "createUserName"
+		from vote v left join user_info u on v.org_id=u.org_id and v.create_user = u.account_id
+		where v.org_id = #{orgId}
+		and v.status='1'
+		<if test="opFlag!='1'.toString()">
+		and(
+		v.user_role = '@all'
+		or v.dept_role = '@all'
+		or v.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',v.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',v.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',v.level_role,',')) > 0
+		</if>
+		)
+		</if>
+		and (select count(0) from vote_result r where r.org_id=#{orgId} and r.vote_id=v.vote_id and r.create_user=#{accountId})=0
+		and v.vote_id=#{voteId}
+	</select>
+
+	<select id="getMyVoteListForVoteForDesk" resultType="java.util.HashMap">
+		select v.vote_id as "voteId",v.title as "title",v.subheading as "subheading",v.send_dept_id as "sendDeptId",v.begin_time as "beginTime",v.end_time as "endTime",
+		v.vote_type as "voteType",v.user_role as "userRole",v.dept_role as "deptRole",v.level_role as "levelRole",v.is_anonymous as "isAnonymous",
+		v.status as "status",v.read_res as "readRes",v.content as "content",v.msg_type as "msgType",v.attach_id as "attachId",v.item_json as "itemJson",
+		(select d.name from sys_dic d where d.org_id=v.org_id and d.code='voteType' and d.key_value=v.vote_type) as "voteTypeName",
+		(select d1.dept_name from unit_dept d1 where d1.org_id=v.org_id and d1.dept_id=v.send_dept_id) as "sendDeptName",u.user_name as "createUserName"
+		from vote v left join user_info u on v.org_id=u.org_id and v.create_user = u.account_id
+		where v.org_id = #{orgId}
+		and v.status='1'
+		and v.begin_time &lt;=#{nowTime}
+		and v.end_time &gt;= #{nowTime}
+		and(
+		v.user_role = '@all'
+		or v.dept_role = '@all'
+		or v.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',v.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',v.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',v.level_role,',')) > 0
+		</if>
+		)
+		and (select count(0) from vote_result r where r.org_id=#{orgId} and r.vote_id=v.vote_id and r.create_user=#{accountId})=0
+		order by v.begin_time desc limit  0,5
+	</select>
+
+	<select id="getVoteStatus" resultType="java.util.HashMap">
+		select
+		u.account_id as "accountId",
+		u.user_name as "userName",
+		u.dept_id as "deptId",
+		(case when (select count(0) from vote_result r where r.org_id=u.org_id and r.vote_id=#{voteId} and u.account_id=r.create_user)>0
+		then 'true' else 'false' end) as "isRead"
+		from user_info u
+		where
+		u.org_id=#{orgId}
+		<if test="list!=null and list.size()>0">
+			and u.account_id in
+			<foreach collection="list" index="index" item="item" open="("
+					 separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+	</select>
+
+	<select id="getVoteListForManage" resultType="java.util.HashMap">
+		select v.vote_id as "voteId",v.title as "title",v.subheading as "subheading",v.send_dept_id as "sendDeptId",v.begin_time as "beginTime",v.end_time as "endTime",
+		       v.vote_type as "voteType",v.user_role as "userRole",v.dept_role as "deptRole",v.level_role as "levelRole",v.is_anonymous as "isAnonymous",
+		       v.status as "status",v.read_res as "readRes",v.content as "content",v.msg_type as "msgType",v.attach_id as "attachId",v.item_json as "itemJson",
+		(select d.name from sys_dic d where d.org_id=v.org_id and d.code='voteType' and d.key_value=v.vote_type) as "voteTypeName",
+		(select d1.dept_name from unit_dept d1 where d1.org_id=v.org_id and d1.dept_id=v.send_dept_id) as "sendDeptName",u.user_name as "createUserName"
+		from vote v left join user_info u on v.org_id=u.org_id and v.create_user = u.account_id
+		where v.org_id = #{orgId}
+		<if test="opFlag !='1'.toString()">
+			and v.create_user = #{accountId}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and v.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and v.create_time > #{beginTime} and v.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and v.status=#{status}
+		</if>
+		<if test="voteType !=''.toString() and voteType!=null">
+			and v.vote_type = #{voteType}
+		</if>
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and v.title like #{keyword}
+		</if>
+	</select>
+
+
+	<select id="getMyVoteListForVote" resultType="java.util.HashMap">
+		select v.vote_id as "voteId",v.title as "title",v.subheading as "subheading",v.send_dept_id as "sendDeptId",v.begin_time as "beginTime",v.end_time as "endTime",
+		v.vote_type as "voteType",v.user_role as "userRole",v.dept_role as "deptRole",v.level_role as "levelRole",v.is_anonymous as "isAnonymous",
+		v.status as "status",v.read_res as "readRes",v.content as "content",v.msg_type as "msgType",v.attach_id as "attachId",v.item_json as "itemJson",
+		(select d.name from sys_dic d where d.org_id=v.org_id and d.code='voteType' and d.key_value=v.vote_type) as "voteTypeName",
+		(select d1.dept_name from unit_dept d1 where d1.org_id=v.org_id and d1.dept_id=v.send_dept_id) as "sendDeptName",u.user_name as "createUserName"
+		from vote v left join user_info u on v.org_id=u.org_id and v.create_user = u.account_id
+		where v.org_id = #{orgId}
+		and v.status='1'
+		and v.begin_time &lt;=#{nowTime}
+		and v.end_time &gt;= #{nowTime}
+		and(
+		v.user_role = '@all'
+		or v.dept_role = '@all'
+		or v.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',v.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',v.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',v.level_role,',')) > 0
+		</if>
+		)
+		and (select count(0) from vote_result r where r.org_id=#{orgId} and r.vote_id=v.vote_id and r.create_user=#{accountId})=0
+		order by v.begin_time desc
+	</select>
+
+
+	<select id="getMyOldVoteListForVote" resultType="java.util.HashMap">
+		select v.vote_id as "voteId",v.title as "title",v.subheading as "subheading",v.send_dept_id as "sendDeptId",v.begin_time as "beginTime",v.end_time as "endTime",
+		v.vote_type as "voteType",v.user_role as "userRole",v.dept_role as "deptRole",v.level_role as "levelRole",v.is_anonymous as "isAnonymous",
+		v.status as "status",v.read_res as "readRes",v.content as "content",v.msg_type as "msgType",v.attach_id as "attachId",
+		(select d.name from sys_dic d where d.org_id=v.org_id and d.code='voteType' and d.key_value=v.vote_type) as "voteTypeName",
+		(select d1.dept_name from unit_dept d1 where d1.org_id=v.org_id and d1.dept_id=v.send_dept_id) as "sendDeptName",u.user_name as "createUserName"
+		from vote v left join user_info u on v.org_id=u.org_id and v.create_user = u.account_id
+		where v.org_id = #{orgId}
+		and (select count(0) from vote_result r where r.org_id=#{orgId} and r.vote_id=v.vote_id and r.create_user=#{accountId})>0
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and v.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and v.begin_time > #{beginTime} and v.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and v.status=#{status}
+		</if>
+		<if test="voteType !=''.toString() and voteType!=null">
+			and v.vote_type = #{voteType}
+		</if>
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and v.title like #{keyword}
+		</if>
+	</select>
+
+	<select id="getMyVoteListForApp" resultType="java.util.HashMap">
+		select v.vote_id as "voteId",v.title as "title",v.subheading as "subheading",v.send_dept_id as "sendDeptId",v.begin_time as "beginTime",v.end_time as "endTime",
+		v.vote_type as "voteType",v.user_role as "userRole",v.dept_role as "deptRole",v.level_role as "levelRole",v.is_anonymous as "isAnonymous",
+		v.status as "status",v.read_res as "readRes",v.content as "content",v.msg_type as "msgType",v.attach_id as "attachId",v.item_json as "itemJson",
+		(select d.name from sys_dic d where d.org_id=v.org_id and d.code='voteType' and d.key_value=v.vote_type) as "voteTypeName",
+		(select d1.dept_name from unit_dept d1 where d1.org_id=v.org_id and d1.dept_id=v.send_dept_id) as "sendDeptName",u.user_name as "createUserName",
+		(case when v.begin_time &lt;=#{nowTime} and v.end_time &gt;= #{nowTime} then '1' else '0' end) as "vStatus",
+		(select count(0) from vote_result r where r.org_id=#{orgId} and r.vote_id=v.vote_id and r.create_user=#{accountId}) as "statusFlag"
+		from vote v left join user_info u on v.org_id=u.org_id and v.create_user = u.account_id
+		where v.org_id = #{orgId}
+		and v.status='1'
+		and(
+		v.user_role = '@all'
+		or v.dept_role = '@all'
+		or v.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',v.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',v.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',v.level_role,',')) > 0
+		</if>
+		)
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and v.title like #{keyword}
+		</if>
+		order by v.begin_time desc limit ${page},10
+	</select>
+
+</mapper>
+

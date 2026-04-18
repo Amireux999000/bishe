@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.DataUploadInfoMapper">
+    <resultMap id="DataUploadInfo" type="com.core136.bean.info.DataUploadInfo">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="data_type" property="dataType" jdbcType="VARCHAR"/>
+        <result column="dept_id" property="deptId" jdbcType="VARCHAR"/>
+        <result column="from_account_id" property="fromAccountId" jdbcType="VARCHAR"/>
+        <result column="approved_type" property="approvedType" jdbcType="DOUBLE"/>
+        <result column="approved_user" property="approvedUser" jdbcType="VARCHAR"/>
+        <result column="send_time" property="sendTime" jdbcType="VARCHAR"/>
+        <result column="to_user" property="toUser" jdbcType="VARCHAR"/>
+        <result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="subheading" property="subheading" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+	<select id="getDataUploadInfoById" resultType="java.util.HashMap">
+		select d.record_id as "recordId",d.title as "title",d.dept_id as "deptId",d.from_account_id as "fromAccountId",d.approved_type as "approvedType",u.user_name as "fromUserName",
+		d.approved_user as "approvedUser",d.send_time as "sendTime",d.msg_type as "msgType",d.status as "status",d.attach_id as "attachId",d.content as "content",
+		d.subheading as "subheading",d.data_type as "dataType",(select t.dept_name from unit_dept t where t.org_id=d.org_id and t.dept_id=d.dept_id) as deptName,
+		(select s.name from sys_dic s where s.org_id=d.org_id and s.code='approvedType' and s.key_value=d.data_type) as "dataTypeName",
+		(select a.user_name from user_info a where a.org_id=d.org_id and a.account_id=d.approved_user) as "approvedUserName"
+		from data_upload_info d left join user_info u on d.org_id=u.org_id and d.from_account_id = u.account_id
+		where d.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			d.to_user = '@all'
+			or position(concat(',',#{accountId},',') in concat(',',d.to_user,',')) > 0
+			or d.approved_user = #{accountId}
+			or d.from_account_id = #{accountId}
+			or d.create_user = #{accountId}
+			<if test="deptId!=''.toString() and deptId!=null ">
+				or position(concat(',',#{deptId},',') in concat(',',d.dept_id,',')) > 0
+			</if>
+		</if>
+		and d.record_id=#{recordId}
+	</select>
+
+
+
+    <select id="getDataUploadInfoList" resultType="java.util.HashMap">
+        select d.record_id as "recordId",d.title as "title",d.dept_id as "deptId",d.from_account_id as "fromAccountId",d.approved_type as "approvedType",u.user_name as "fromUserName",
+        d.approved_user as "approvedUser",d.send_time as "sendTime",d.msg_type as "msgType",d.status as "status",d.attach_id as "attachId",d.content as "content",
+        d.subheading as "subheading",d.data_type as "dataType",(select t.dept_name from unit_dept t where t.org_id=d.org_id and t.dept_id=d.dept_id) as deptName,
+        (select s.name from sys_dic s where s.org_id=d.org_id and s.code='approvedType' and s.key_value=d.data_type) as "dataTypeName",
+        (select a.user_name from user_info a where a.org_id=d.org_id and a.account_id=d.approved_user) as "approvedUserName"
+        from data_upload_info d left join user_info u on d.org_id=u.org_id and d.from_account_id = u.account_id
+        where d.org_id=#{orgId}
+        <if test="deptId!=null and deptId!=''.toString()">
+            and d.dept_id=#{deptId}
+        </if>
+        <if test="fromAccountId!=null and fromAccountId!=''.toString()">
+            and d.from_account_id=#{fromAccountId}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and d.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and d.create_time > #{beginTime} and d.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="dataType!=null and dataType!=''.toString()">
+            and d.data_type=#{dataType}
+        </if>
+        <if test="approvedType!=null and approvedType!=''.toString()">
+            and d.approved_type=#{approvedType}
+        </if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (d.title like #{keyword} or d.subheading like #{keyword})
+        </if>
+    </select>
+
+    <select id="getMyDataInfoForDesk" resultType="java.util.HashMap">
+        select d.record_id as "recordId",d.title as "title",d.dept_id as "deptId",d.from_account_id as "fromAccountId",d.approved_type as "approvedType",u.user_name as "fromUserName",
+        d.approved_user as "approvedUser",d.send_time as "sendTime",d.msg_type as "msgType",d.status as "status",d.attach_id as "attachId",d.content as "content",
+        d.subheading as "subheading",d.data_type as "dataType",(select t.dept_name from unit_dept t where t.org_id=d.org_id and t.dept_id=d.dept_id) as deptName,
+        (select s.name from sys_dic s where s.org_id=d.org_id and s.code='approvedType' and s.key_value=d.data_type) as "dataTypeName",
+        (select a.user_name from user_info a where a.org_id=d.org_id and a.account_id=d.approved_user) as "approvedUserName"
+        from data_upload_info d left join user_info u on d.org_id=u.org_id and d.from_account_id = u.account_id
+        where d.org_id=#{orgId}
+        and(
+        d.to_user = '@all'
+        <if test="accountId!=''.toString() and accountId!=null ">
+            or position(concat(',',#{accountId},',') in concat(',',d.to_user,',')) > 0
+        </if>
+        ) order by d.create_time desc limit 0,5
+    </select>
+
+    <select id="getToProcessInfoList" resultType="java.util.HashMap">
+        select d.record_id as "recordId",d.title as "title",d.dept_id as "deptId",d.from_account_id as "fromAccountId",d.approved_type as "approvedType",u.user_name as "fromUserName",
+        d.approved_user as "approvedUser",d.send_time as "sendTime",d.msg_type as "msgType",d.status as "status",d.attach_id as "attachId",d.content as "content",
+        d.subheading as "subheading",d.data_type as "dataType",(select t.dept_name from unit_dept t where t.org_id=d.org_id and t.dept_id=d.dept_id) as deptName,
+        (select s.name from sys_dic s where s.org_id=d.org_id and s.code='approvedType' and s.key_value=d.data_type) as "dataTypeName",
+        (select a.user_name from user_info a where a.org_id=d.org_id and a.account_id=d.approved_user) as "approvedUserName"
+        from data_upload_info d left join user_info u on d.org_id=u.org_id and d.from_account_id = u.account_id
+        where d.org_id=#{orgId}
+        and d.approved_user = #{accountId}
+        <if test="status!=null and status!=''.toString()">
+            and d.status=#{status}
+        </if>
+        <if test="deptId!=null and deptId!=''.toString()">
+            and d.dept_id=#{deptId}
+        </if>
+        <if test="fromAccountId!=null and fromAccountId!=''.toString()">
+            and d.from_account_id=#{fromAccountId}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and d.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and d.create_time > #{beginTime} and d.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="dataType!=null and dataType!=''.toString()">
+            and d.data_type=#{dataType}
+        </if>
+        <if test="approvedType!=null and approvedType!=''.toString()">
+            and d.approved_type=#{approvedType}
+        </if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (d.title like #{keyword} or d.subheading like #{keyword})
+        </if>
+    </select>
+
+</mapper>
+

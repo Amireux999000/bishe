@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.DiscussNoticeMapper">
+    <resultMap id="DiscussNotice" type="com.core136.bean.info.DiscussNotice">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="notice_type" property="noticeType" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="reader" property="reader" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getDiscussNoticeList" resultType="java.util.HashMap">
+        select n.record_id as "recordId",n.title as "title",n.notice_type as "noticeType",n.status as "status",n.remark as "remark",
+		(select c.name from sys_dic c where c.org_id=n.org_id and c.code='discussNoticeType' and c.key_value=n.notice_type) as "noticeTypeName",
+		position(concat(',',#{accountId},',') in concat(',',reader,',')) as "readStatus",n.create_time as "createTime"
+        from discuss_notice n
+        where n.org_id=#{orgId}
+        and n.status='0'
+        order by n.create_time desc limit 0,5
+    </select>
+
+	<select id="getDiscussNoticeForManage" resultType="java.util.HashMap">
+		select n.record_id as "recordId",n.title as "title",n.notice_type as "noticeType",n.status as "status",
+			(select c.name from sys_dic c where c.org_id=n.org_id and c.code='discussNoticeType' and c.key_value=n.notice_type) as "noticeTypeName"
+			,n.create_time as "createTime",u.user_name as "userName",n.remark as "remark"
+		from discuss_notice n left join user_info u on n.org_id=u.org_id and n.create_user = u.account_id
+		where n.org_id=#{orgId}
+		<if test="status!=''.toString() and status!=null">
+			and n.status=#{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and n.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and n.create_time > #{beginTime} and n.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (n.title like #{keyword} or n.remark like #{keyword})
+		</if>
+	</select>
+
+</mapper>
+

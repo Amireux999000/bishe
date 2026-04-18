@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.invite.InviteTeamMapper">
+    <resultMap id="InviteTeam" type="com.core136.bean.invite.InviteTeam">
+        <result column="team_id" property="teamId" jdbcType="VARCHAR"/>
+		<result column="avatar" property="avatar" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="sort_no" property="sortNo" jdbcType="VARCHAR"/>
+		<result column="group_leader" property="groupLeader" jdbcType="VARCHAR"/>
+		<result column="member_name" property="memberName" jdbcType="VARCHAR"/>
+        <result column="member" property="member" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getInviteTeamList" resultType="java.util.HashMap">
+		select i.team_id as "teamId", i.title as "title",i.sort_no as "sortNo",i.group_leader as "groupLeader",i.member as "member",i.remark as "remark",i.status as "status",
+		       i.create_time as "createTime",i.avatar as "avatar",u.user_name as "groupLeaderName",u.sex as "sex"
+		from invite_team i left join user_info u on i.org_id=u.org_id and i.group_leader=u.account_id
+		where i.org_id=#{orgId} order by i.sort_no asc
+	</select>
+
+	<select id="getInviteTeamListForSelect" resultType="java.util.HashMap">
+		select team_id as "value", title as "label"
+		from invite_team
+		where
+		org_id=#{orgId}
+		and status = '1'
+		order by create_time desc
+	</select>
+
+
+
+
+
+</mapper>
+

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesAccessMapper">
+    <resultMap id="ArchivesAccess" type="com.core136.bean.archives.ArchivesAccess">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="room_id" property="roomId" jdbcType="VARCHAR"/>
+        <result column="user_name" property="userName" jdbcType="VARCHAR"/>
+        <result column="cardId" property="cardId" jdbcType="VARCHAR"/>
+        <result column="phone" property="phone" jdbcType="VARCHAR"/>
+        <result column="org_name" property="orgName" jdbcType="VARCHAR"/>
+        <result column="is_out" property="isOut" jdbcType="VARCHAR"/>
+		<result column="access_type" property="accessType" jdbcType="VARCHAR"/>
+		<result column="dept_id" property="deptId" jdbcType="VARCHAR"/>
+		<result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+		<result column="access_time" property="accessTime" jdbcType="VARCHAR"/>
+		<result column="leave_time" property="leaveTime" jdbcType="VARCHAR"/>
+		<result column="reason" property="reason" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getArchivesAccessList" resultType="java.util.HashMap">
+		select a.record_id as "recordId",a.room_id as "roomId",a.user_name as "userName",a.card_id as "cardId",a.phone as "phone",a.account_id as "accountId",
+		       a.org_name as "orgName",a.is_out as "isOut",a.access_time as "accessTime",a.leave_time as "leaveTime",a.reason as "reason",
+		       a.remark as "remark",a.create_time as "createTime",u.user_name as "inUserName",a.access_type as "accessType",a.dept_id as "deptId",
+		(select r.room_number from archives_room r where r.org_id=a.org_id and r.room_id=a.room_id) as "roomNumber",a.org_name as "orgName",
+		(select d.name from archives_dic d where d.org_id=a.org_id and d.code='accessType' and d.key_value=a.access_type) as "accessTypeName",
+		(select t.dept_name from unit_dept t where t.org_id=a.org_id and t.dept_id=a.dept_id) as "deptName"
+		from archives_access a left join user_info u on a.org_id=u.org_id and a.account_id = u.account_id
+		where a.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and a.create_user=#{accountId}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and a.access_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and a.access_time > #{beginTime} and a.access_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="isOut!=''.toString() and isOut!=null">
+			and a.is_out=#{isOut}
+		</if>
+		<if test="accessType!=''.toString() and accessType!=null">
+			and a.access_type = #{accessType}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and a.room_id in (select s.room_id from archives_room s where s.org_id=t.org_id and s.room_number like #{keyword})
+		</if>
+	</select>
+
+
+
+</mapper>
+

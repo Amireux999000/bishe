@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.TaskGanttLinkMapper">
+    <resultMap id="TaskGanttLink" type="com.core136.bean.office.TaskGanttLink">
+        <result column="task_link_id" property="taskLinkId" jdbcType="VARCHAR"/>
+        <result column="task_id" property="taskId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="source" property="source" jdbcType="VARCHAR"/>
+        <result column="target" property="target" jdbcType="VARCHAR"/>
+        <result column="link_type" property="linkType" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getGanttLinkList" resultType="java.util.HashMap">
+        select task_link_id as "id",source as "source",target as "target",link_type as "type",task_id as "taskId"
+        from task_gantt_link
+        where org_id=#{orgId} and task_id=#{taskId}
+    </select>
+
+</mapper>
+

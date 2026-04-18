@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.ProTaskLinkMapper">
+    <resultMap id="ProTaskLink" type="com.core136.bean.project.ProTaskLink">
+        <result column="task_link_id" property="taskLinkId" jdbcType="VARCHAR"/>
+        <result column="pro_id" property="proId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="source" property="source" jdbcType="VARCHAR"/>
+        <result column="target" property="target" jdbcType="VARCHAR"/>
+        <result column="link_type" property="linkType" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getProTaskLinkList" resultType="java.util.HashMap">
+        select task_link_id as "id",source as "source",target as "target",link_type as "type",pro_id as "proId"
+        from pro_task_link
+        where org_id=#{orgId} and pro_id=#{proId}
+    </select>
+
+</mapper>
+

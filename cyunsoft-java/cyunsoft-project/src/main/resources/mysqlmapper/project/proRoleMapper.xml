@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.ProRoleMapper">
+    <resultMap id="ProRole" type="com.core136.bean.project.ProRole">
+        <result column="role_id" property="roleId" jdbcType="VARCHAR"/>
+        <result column="create_user_role" property="createUserRole" jdbcType="VARCHAR"/>
+        <result column="create_dept_role" property="createDeptRole" jdbcType="VARCHAR"/>
+        <result column="create_level_role" property="createLevelRole" jdbcType="VARCHAR"/>
+        <result column="approval_user_role" property="approvalUserRole" jdbcType="VARCHAR"/>
+        <result column="not_need_approval_role" property="notNeedApprovalRole" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="isInRole" resultType="Integer">
+        select count(1) as "zs"
+        from pro_role
+        where org_id=#{orgId}
+        and(
+        create_user_role = '@all'
+        or create_dept_role = '@all'
+        or create_level_role = '@all'
+        <if test="accountId!=''.toString() and accountId!=null">
+            or position(concat(',',#{accountId},',') in concat(',',create_user_role,',')) > 0
+        </if>
+        <if test="deptId!=''.toString() and deptId!=null">
+            or position(concat(',',#{deptId},',') in concat(',',create_dept_role,',')) > 0
+        </if>
+        <if test="levelId!=''.toString() and levelId!=null">
+            or position(concat(',',#{levelId},',') in concat(',',create_level_role,',')) > 0
+        </if>
+        )
+    </select>
+</mapper>
+

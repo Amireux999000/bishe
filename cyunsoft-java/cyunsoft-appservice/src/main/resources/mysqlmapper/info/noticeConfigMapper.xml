@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.NoticeConfigMapper">
+    <resultMap id="NoticeConfig" type="com.core136.bean.info.NoticeConfig">
+        <result column="config_id" property="configId" jdbcType="VARCHAR"/>
+        <result column="notice_type" property="noticeType" jdbcType="VARCHAR"/>
+		<result column="approver" property="approver" jdbcType="VARCHAR"/>
+		<result column="not_approver" property="notApprover" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getNoticeConfigList" resultType="java.util.HashMap">
+		select d.key_value as "value",d.name as "name",c.approver as "approver",c.not_approver as "notApprover",c.create_time as "createTime"
+		from sys_dic d left join notice_config c on d.org_id=c.org_id and d.key_value=c.notice_type
+		where d.code='noticeType' and d.parent_id!='0' and d.org_id=#{orgId}
+
+    </select>
+
+
+</mapper>
+

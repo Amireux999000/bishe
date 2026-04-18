@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.invite.InviteEvaluationMapper">
+    <resultMap id="InviteEvaluation" type="com.core136.bean.invite.InviteEvaluation">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="ent_id" property="entId" jdbcType="VARCHAR"/>
+        <result column="invite_id" property="inviteId" jdbcType="VARCHAR"/>
+		<result column="team_id" property="teamId" jdbcType="VARCHAR"/>
+		<result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+        <result column="score" property="score" jdbcType="DOUBLE"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getInviteEvaluationByInviteIdList" resultType="java.util.HashMap">
+		select u.user_name as "userName",u.avatar as "avatar",e.score as "score",e.remark as "remark",
+		    (select t.name from invite_ent t where t.org_id=e.org_id and t.ent_id=e.ent_id) as "entName"
+		from invite_evaluation e left join user_info u on e.org_id=u.org_id and e.account_id=u.account_id
+		where e.org_id=#{orgId}
+		and e.invite_id=#{inviteId}
+		order by e.create_time desc
+	</select>
+
+
+
+</mapper>
+

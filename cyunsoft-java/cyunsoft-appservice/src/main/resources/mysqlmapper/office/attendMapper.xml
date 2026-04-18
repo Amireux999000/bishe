@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.AttendMapper">
+    <resultMap id="Attend" type="com.core136.bean.office.Attend">
+        <result column="attend_id" property="attendId" jdbcType="VARCHAR"/>
+		<result column="configId" property="configId" jdbcType="VARCHAR"/>
+        <result column="time" property="time" jdbcType="VARCHAR"/>
+        <result column="attend_type" property="attendType" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="source" property="source" jdbcType="VARCHAR"/>
+        <result column="year" property="year" jdbcType="VARCHAR"/>
+        <result column="month" property="month" jdbcType="VARCHAR"/>
+        <result column="day" property="day" jdbcType="VARCHAR"/>
+        <result column="now_time" property="nowTime" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="longitude" property="longitude" jdbcType="VARCHAR"/>
+        <result column="latitude" property="latitude" jdbcType="VARCHAR"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+	<select id="getMyAttendList" resultType="java.util.HashMap">
+		select a.attend_id as "attendId",a.config_id as "configId",a.time as "time",a.attend_type as "attendType",a.status as "status",a.year as "year",a.month as "month",a.source as "source",
+		       a.day as "day",a.now_time as "nowTime",a.longitude as "longitude",a.latitude as "latitude",a.address as "address",a.remark as "remark",a.create_time as "createTime",
+		       c.title as "title",c.begin_time as "beginTime",c.end_time as "endTime"
+		from attend a left join attend_config c on a.org_id=c.org_id and a.config_id=c.config_id
+		where a.org_id=#{orgId}
+		and a.create_user = #{accountId}
+		<if test="year!=''.toString() and year!=null">
+			and a.year = #{year}
+		</if>
+		<if test="month!=''.toString() and month!=null">
+			and a.month = #{month}
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and a.status = #{status}
+		</if>
+		<if test="type!=''.toString() and type!=null">
+			and a.attend_type = #{type}
+		</if>
+	</select>
+
+	<select id="getMyAttendListForApp" resultType="java.util.HashMap">
+		select a.attend_id as "attendId",a.config_id as "configId",a.time as "time",a.attend_type as "attendType",a.status as "status",a.year as "year",a.month as "month",a.source as "source",
+		a.day as "day",a.now_time as "nowTime",a.longitude as "longitude",a.latitude as "latitude",a.address as "address",a.remark as "remark",a.create_time as "createTime",
+		c.title as "title",c.begin_time as "beginTime",c.end_time as "endTime"
+		from attend a left join attend_config c on a.org_id=c.org_id and a.config_id=c.config_id
+		where a.org_id=#{orgId}
+		and a.create_user = #{accountId}
+		<if test="year!=''.toString() and year!=null">
+			and a.year = #{year}
+		</if>
+		<if test="month!=''.toString() and month!=null">
+			and a.month = #{month}
+		</if>
+		order by a.create_time desc limit ${page},10
+	</select>
+
+    <select id="getMyAttendYear" resultType="java.util.HashMap">
+        select distinct year as "value",year as "label"
+        from attend where org_id=#{orgId}
+        <if test="accountId!=''.toString() and accountId!=null">
+            and create_user = #{accountId}
+        </if>
+        order by create_time desc
+    </select>
+
+    <select id="getTotalAttendList" resultType="java.util.HashMap">
+        select tmp.attend_id as "attendId",tmp.time as "time",tmp.attend_type as "attendType",tmp.status as "stauts",tmp.source as
+        "source",tmp.year as "year",
+        tmp.month as "month",tmp.day as "day",
+        tmp.now_time as "nowTime",tmp.remark as "remark",create_user as "createUser",(select t.user_name from user_info t where t.org_id=#{orgId} and t.account_id=tmp.create_user) as "createUserName"
+        from attend tmp
+        where tmp.org_id=#{orgId}
+        <if test="type!=''.toString() and type!=null">
+            and tmp.attend_type = #{type}
+        </if>
+        <if test="beginTime!=''.toString() and beginTime!=null">
+            and tmp.create_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime!=''.toString() and endTime!=null">
+            and tmp.create_time &lt;=#{endTime}
+        </if>
+        <if test="deptId!=''.toString() and deptId!=null">
+            and tmp.create_user in (select u.account_id from user_info u where u.org_id=#{orgId} and
+            u.dept_id=#{deptId})
+        </if>
+        <if test="createUser!=''.toString() and createUser!=null">
+            and tmp.create_user = #{createUser}
+        </if>
+    </select>
+
+
+    <select id="getAttendYearList" resultType="java.util.HashMap">
+        select distinct year as "year" from attend where org_id=#{orgId} and create_user = #{accountId} order by year
+        desc
+    </select>
+
+    <select id="getMonthList" resultType="java.util.HashMap">
+        select distinct month as "month" from attend where org_id=#{orgId} and year = #{year} and create_user =
+        #{accountId} order by month desc
+    </select>
+
+    <select id="getMyOverTimeList" resultType="java.util.HashMap">
+		select r.id as "id", r.flow_title as "flowTitle",b.flow_id as "flowId", b.run_id as "runId",b.d_100851 as "time",b.d_12652 as "reason",b.d_47166 as "deptName",b.d_114855 as "userName"
+		from b_overtime b left join bpm_list r on b.org_id=r.org_id and b.run_id=r.run_id
+		where
+		b.org_id=#{orgId}
+		and r.create_user=#{accountId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.create_time > #{beginTime} and r.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+    </select>
+
+    <select id="getMyDutyList" resultType="java.util.HashMap">
+		select r.id as "id", r.flow_title as "flowTitle",b.flow_id as "flowId", b.run_id as "runId",b.d_86833 as "time",b.d_48717 as "attendType",b.d_49570 as "reason",b.d_73579 as "deptName",b.d_32820 as "userName"
+		from b_duty b left join bpm_list r on b.org_id=r.org_id and b.run_id=r.run_id
+		where
+		b.org_id=#{orgId}
+		and r.create_user=#{accountId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.create_time > #{beginTime} and r.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+    </select>
+
+	<select id="getMyTravelList" resultType="java.util.HashMap">
+		select r.id as "id", r.flow_title as "flowTitle",b.flow_id as "flowId", b.run_id as "runId",b.d_81549 as "time",b.d_77689 as "address",b.d_97370 as "reason",b.d_33923 as "deptName",b.d_105528 as "userName"
+		from b_travel b left join bpm_list r on b.org_id=r.org_id and b.run_id=r.run_id
+		where
+		b.org_id=#{orgId}
+		and r.create_user=#{accountId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.create_time > #{beginTime} and r.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+	</select>
+
+	<select id="getMyLeaveList" resultType="java.util.HashMap">
+		select r.id as "id", r.flow_title as "flowTitle",b.flow_id as "flowId", b.run_id as "runId",b.d_59871 as "time",b.d_65597 as "attendType",b.d_32812 as "reason",b.d_53647 as "deptName",b.d_51281 as "userName"
+		from b_leave b left join bpm_list r on b.org_id=r.org_id and b.run_id=r.run_id
+		where
+		b.org_id=#{orgId}
+		and r.create_user=#{accountId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.create_time > #{beginTime} and r.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="type!=''.toString() and type!=null">
+			and b.d_65597 = #{type}
+		</if>
+	</select>
+
+	<select id="getMyOutAttendList" resultType="java.util.HashMap">
+        select r.id as "id", r.flow_title as "flowTitle",b.flow_id as "flowId", b.run_id as "runId",b.d_83800 as "outTime",b.d_66126 as "outAddress",b.d_89268 as "reason",b.d_9041 as "deptName",b.d_34394 as "userName"
+        from b_outattend b left join bpm_list r on b.org_id=r.org_id and b.run_id=r.run_id
+        where
+            b.org_id=#{orgId}
+            and r.create_user=#{accountId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.create_time > #{beginTime} and r.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+    </select>
+
+
+	<select id="getTotalAttendListForExp" resultType="java.util.HashMap">
+		select c.title as "考勤规则",(select t.user_name from user_info t where t.org_id=#{orgId} and t.account_id=tmp.create_user) as "姓名",
+		(case when tmp.attend_type='0' then '正常' when tmp.attend_type='1' then '补打卡' when tmp.attend_type='2' then '迟到' when tmp.attend_type='3' then '由事早退' when tmp.attend_type='4' then '早退' end) as "考勤状态",
+		tmp.status as "考勤类型", tmp.year as "年份",tmp.month as "月份",tmp.now_time as "日期",tmp.create_time as "打卡时间",
+		tmp.latitude as "纬度",tmp.longitude as "经度",tmp.address as "打卡地址",tmp.remark as "备注"
+		from attend tmp left join attend_config c on tmp.org_id=c.org_id and tmp.config_id = c.config_id
+		where tmp.org_id=#{orgId}
+		<if test="type!=''.toString() and type!=null">
+			and tmp.attend_type = #{type}
+		</if>
+		<if test="configId!=''.toString() and configId!=null">
+			and (tmp.config_id=#{configId} or tmp.config_id is null)
+		</if>
+		and tmp.year = #{year} and tmp.month =#{month}
+		<if test="deptId!=''.toString() and deptId!=null">
+			and tmp.create_user in (select u.account_id from user_info u where u.org_id=#{orgId} and
+			u.dept_id=#{deptId})
+		</if>
+		<if test="createUser!=''.toString() and createUser!=null">
+			and tmp.create_user = #{createUser}
+		</if>
+		order by tmp.create_user desc,tmp.now_time asc
+	</select>
+
+	<select id="getTotalAttendListForExp2" resultType="java.util.HashMap">
+		select c.user_name as "userName",tmp.attend_type as "attendType",tmp.status as "status",tmp.year as "year",tmp.month as "month",tmp.day as "day",tmp.create_time as "createTime",tmp.remark as "remark"
+		from attend tmp left join user_info c on tmp.org_id=c.org_id and tmp.create_user = c.account_id
+		where tmp.org_id=#{orgId}
+		<if test="configId!=''.toString() and configId!=null">
+			and (tmp.config_id=#{configId} or tmp.config_id is null)
+		</if>
+		<if test="type!=''.toString() and type!=null">
+			and tmp.attend_type = #{type}
+		</if>
+		and tmp.year = #{year} and tmp.month =#{month}
+		<if test="deptId!=''.toString() and deptId!=null">
+			and tmp.create_user in (select u.account_id from user_info u where u.org_id=#{orgId} and
+			u.dept_id=#{deptId})
+		</if>
+		<if test="createUser!=''.toString() and createUser!=null">
+			and tmp.create_user = #{createUser}
+		</if>
+		order by tmp.create_user desc,tmp.now_time asc
+	</select>
+
+	<select id="getTotalAttendListForUserExp2" resultType="java.util.HashMap">
+		select distinct tmp.create_user as "create_user",c.user_name as "userName",d.dept_name as "deptName"
+		from attend tmp left join user_info c on tmp.org_id=c.org_id and tmp.create_user = c.account_id left join unit_dept d on tmp.org_id=d.org_id and c.dept_id=d.dept_id
+		where tmp.org_id=#{orgId}
+		<if test="configId!=''.toString() and configId!=null">
+			and (tmp.config_id=#{configId} or tmp.config_id is null)
+		</if>
+		<if test="type!=''.toString() and type!=null">
+			and tmp.attend_type = #{type}
+		</if>
+		and tmp.year = #{year} and tmp.month =#{month}
+		<if test="deptId!=''.toString() and deptId!=null">
+			and tmp.create_user in (select u.account_id from user_info u where u.org_id=#{orgId} and
+			u.dept_id=#{deptId})
+		</if>
+		<if test="createUser!=''.toString() and createUser!=null">
+			and tmp.create_user = #{createUser}
+		</if>
+		order by tmp.create_user desc,tmp.now_time asc
+	</select>
+
+</mapper>
+

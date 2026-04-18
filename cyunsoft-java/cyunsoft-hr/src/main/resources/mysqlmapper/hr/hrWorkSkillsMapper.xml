@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrWorkSkillsMapper">
+    <resultMap id="HrWorkSkills" type="com.core136.bean.hr.HrWorkSkills">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="DOUBLE"/>
+        <result column="skills_level" property="skillsLevel" jdbcType="VARCHAR"/>
+        <result column="skills_cerificate" property="skillsCerificate" jdbcType="VARCHAR"/>
+        <result column="notified_body" property="notifiedBody" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrWorkSkillsList" resultType="java.util.HashMap">
+        select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.name as "name",h.skills_level as "skillsLevel", h.begin_time as "beginTime",u.user_name as "userName",
+		h.end_time as "endTime",h.skills_cerificate as "skillsCerificate",h.notified_body as "notifiedBody",h.attach_id as "attachId",h.remark as "remark",h.create_time as "createTime",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='skillsLevel' and c1.key_value=h.skills_level) as "skillsLevelName"
+        from hr_work_skills h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="userId!=null and userId!=''.toString()">
+            and h.user_id=#{userId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.begin_time > #{beginTime} and h.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="skillsLevel!=null and skillsLevel!=''.toString()">
+            and h.skills_level=#{skillsLevel}
+        </if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and h.name like #{keyword}
+        </if>
+    </select>
+
+</mapper>
+

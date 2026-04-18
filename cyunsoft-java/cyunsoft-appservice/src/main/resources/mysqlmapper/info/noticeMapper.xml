@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.NoticeMapper">
+	<resultMap id="Notice" type="com.core136.bean.info.Notice">
+		<result column="notice_id" property="noticeId" jdbcType="VARCHAR"/>
+		<result column="notice_title" property="noticeTitle" jdbcType="VARCHAR"/>
+		<result column="subheading" property="subheading" jdbcType="VARCHAR"/>
+		<result column="notice_type" property="noticeType" jdbcType="VARCHAR"/>
+		<result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+		<result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+		<result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+		<result column="content" property="content" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="attach_role" property="attachRole" jdbcType="VARCHAR"/>
+		<result column="onclick_count" property="onclickCount" jdbcType="VARCHAR"/>
+		<result column="del_flag" property="delFlag" jdbcType="VARCHAR"/>
+		<result column="is_top" property="isTop" jdbcType="VARCHAR"/>
+		<result column="approval_staff" property="approvalStaff" jdbcType="VARCHAR"/>
+		<result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+		<result column="reader" property="reader" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="send_time" property="sendTime" jdbcType="VARCHAR"/>
+		<result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<select id="getNoticeManageList" resultType="java.util.HashMap">
+		select n.notice_id as "noticeId",n.notice_title as "noticeTitle",n.notice_type as "noticeType",n.attach_id as "attachId",n.create_time as
+		"createTime",n.status as "status",(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='noticeType' and s.key_value=n.notice_type) as "noticeTypeName",
+		u.user_name as "createUser",n.send_time as "sendTime",n.end_time as "endTime",n.subheading as "subheading",n.onclick_count as "onclickCount",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.attach_role as "attachRole",n.content as "content",n.msg_type as "msgType"
+		from notice n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and n.create_user=#{accountId}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and n.notice_title like#{keyword}
+		</if>
+		<if test="noticeType!= ''.toString() and noticeType!=null ">
+			and n.notice_type = #{noticeType}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and n.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and n.create_time > #{beginTime} and n.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+	</select>
+
+
+	<select id="getMyNoticeListForApp" resultType="java.util.HashMap">
+		select n.notice_id as "noticeId",n.notice_title as "noticeTitle",n.notice_type as "noticeType",n.attach_id as "attachId",n.create_time as
+		"createTime",n.status as "status",(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='noticeType' and s.key_value=n.notice_type) as "noticeTypeName",
+		u.user_name as "createUser",n.send_time as "sendTime",n.end_time as "endTime",n.subheading as "subheading",n.onclick_count as "onclickCount",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.attach_role as "attachRole",n.content as "content",
+		case when position(concat(',',#{accountId},',') in concat(',',n.reader,',')) > 0 then 'true' else 'false' end as "readStatus",u.avatar as "avatar"
+		from notice n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		and n.status = '1'
+		and(
+		n.user_role = '@all'
+		or n.dept_role = '@all'
+		or n.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',n.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',n.level_role,',')) > 0
+		</if>
+		)
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (n.notice_title like #{keyword} or n.subheading like #{keyword})
+		</if>
+		order by n.create_time asc limit ${page},10
+	</select>
+
+
+	<select id="getMyNoticeList" resultType="java.util.HashMap">
+		select n.notice_id as "noticeId",n.notice_title as "noticeTitle",n.notice_type as "noticeType",n.attach_id as "attachId",n.create_time as
+		"createTime",n.status as "status",(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='noticeType' and s.key_value=n.notice_type) as "noticeTypeName",
+		u.user_name as "createUser",n.send_time as "sendTime",n.end_time as "endTime",n.subheading as "subheading",n.onclick_count as "onclickCount",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.attach_role as "attachRole",n.content as "content",
+		case when position(concat(',',#{accountId},',') in concat(',',n.reader,',')) > 0 then 'true' else 'false' end as "readStatus"
+		from notice n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		and n.status = '1'
+		and(
+		n.user_role = '@all'
+		or n.dept_role = '@all'
+		or n.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',n.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',n.level_role,',')) > 0
+		</if>
+		)
+		<if test="noticeType!=''.toString() and noticeType!=null">
+			and n.notice_type = #{noticeType}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and n.send_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and n.send_time > #{beginTime} and n.send_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="status=='1'.toString()">
+			and position(concat(',',#{accountId},',') in concat(',',n.reader,',')) >= 0
+		</if>
+		<if test="status=='2'.toString()">
+			and position(concat(',',#{accountId},',') in concat(',',n.reader,',')) &lt; 0
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (n.notice_title like #{keyword} or n.subheading like #{keyword})
+		</if>
+	</select>
+
+	<select id="getMyNoticeById" resultType="java.util.HashMap">
+		select n.notice_id as "noticeId",n.notice_title as "noticeTitle",n.notice_type as "noticeType",n.attach_id as "attachId",n.create_time as
+		"createTime",n.status as "status",(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='noticeType' and s.key_value=n.notice_type) as "noticeTypeName",
+		u.user_name as "createUser",n.send_time as "sendTime",n.end_time as "endTime",n.subheading as "subheading",n.onclick_count as "onclickCount",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.attach_role as "attachRole",n.content as "content",
+		case when position(concat(',',#{accountId},',') in concat(',',n.reader,',')) > 0 then 'true' else 'false' end as "readStatus"
+		from notice n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		and n.status = '1'
+		<if test="opFlag!='1'.toString()">
+			and(
+			n.user_role = '@all'
+			or n.dept_role = '@all'
+			or n.level_role = '@all'
+			<if test="accountId!=''.toString() and accountId!=null">
+				or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+			</if>
+			<if test="deptId!=''.toString() and deptId!=null">
+				or position(concat(',',#{deptId},',') in concat(',',n.dept_role,',')) > 0
+			</if>
+			<if test="userLevel!=''.toString() and userLevel!=null">
+				or position(concat(',',#{userLevel},',') in concat(',',n.level_role,',')) > 0
+			</if>
+			)
+		</if>
+		and n.notice_id=#{noticeId}
+	</select>
+	<select id="getMyNoticeListForDesk" resultType="java.util.HashMap">
+		select n.notice_id as "noticeId",n.notice_title as "noticeTitle",n.notice_type as "noticeType",n.attach_id as "attachId",n.create_time as
+		"createTime",n.status as "status",(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='noticeType' and s.key_value=n.notice_type) as "noticeTypeName",
+		u.user_name as "createUser",n.send_time as "sendTime",n.end_time as "endTime",n.subheading as "subheading",n.onclick_count as "onclickCount",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.attach_role as "attachRole",n.content as "content",
+		case when position(concat(',',#{accountId},',') in concat(',',n.reader,',')) > 0 then '1' else '0' end as "readStatus"
+		from notice n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		and n.status = '1'
+		and(
+		n.user_role = '@all'
+		or n.dept_role = '@all'
+		or n.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',n.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',n.level_role,',')) > 0
+		</if>
+		)
+		and
+		(
+		n.end_time is null or n.end_time ='' or n.end_time &gt;=#{endTime}
+		)
+		and n.send_time &lt;= #{endTime}
+		order by readStatus asc,n.create_time desc limit 0,5
+	</select>
+
+	<select id="getNoticeListForApproval" resultType="java.util.HashMap">
+		select n.notice_id as "noticeId",n.notice_title as "noticeTitle",n.notice_type as "noticeType",n.attach_id as "attachId",n.create_time as
+		"createTime",n.status as "status",(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='noticeType' and s.key_value=n.notice_type) as "noticeTypeName",
+		u.user_name as "createUser",n.send_time as "sendTime",n.end_time as "endTime",n.subheading as "subheading",n.onclick_count as "onclickCount",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.attach_role as "attachRole",n.content as "content"
+		from notice n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		and n.status = '0'
+		and (n.approval_staff is null or n.approval_staff = '')
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and n.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and n.create_time > #{beginTime} and n.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="noticeType!=''.toString() and noticeType!=null">
+			and n.notice_type = #{noticeType}
+		</if>
+		and n.notice_type in(
+		select c.notice_type
+		from
+		notice_config c
+		where
+		c.org_id=org_id
+		<if test="accountId!=''.toString() and accountId!=null">
+			and position(concat(',',#{accountId},',') in concat(',',approver,',')) > 0
+		</if>
+		)
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (n.notice_title like #{keyword} or n.subheading like #{keyword})
+		</if>
+	</select>
+
+	<select id="isNoSendStatus" resultType="java.lang.Integer">
+		select count(1) as ZS
+		from notice
+		where org_id = #{orgId}
+		  and notice_id = #{noticeId}
+		  and status='0'
+        and end_time &lt;=#{endTime}
+	</select>
+
+	<select id="getNoticeReadStatus" resultType="java.util.HashMap">
+		select
+		u.account_id as "accountId",
+		u.user_name as "userName",
+		u.dept_id as "deptId",
+		(case when position(concat(',',u.account_id,',') in concat(',',n.reader,','))>0
+		then 'true' else 'false' end) as "isRead"
+		from user_info u left join notice n on u.org_id=n.org_id
+		<if test="list!=null and list.size()>0">
+			and u.account_id in
+			<foreach collection="list" index="index" item="item" open="("
+					 separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		where
+		u.org_id=#{orgId}
+		and n.notice_id=#{noticeId}
+	</select>
+
+</mapper>
+

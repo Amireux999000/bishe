@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.crm.CrmQuotationMapper">
+    <resultMap id="CrmQuotation" type="com.core136.bean.crm.CrmQuotation">
+        <result column="quotation_id" property="quotationId" jdbcType="VARCHAR"/>
+        <result column="quotation_code" property="quotationCode" jdbcType="VARCHAR"/>
+        <result column="inquiry_id" property="inquiryId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="total_price" property="totalPrice" jdbcType="DOUBLE"/>
+        <result column="tax" property="tax" jdbcType="DOUBLE"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="form_json" property="formJson" jdbcType="VARCHAR"/>
+        <result column="approved_user" property="approvedUser" jdbcType="VARCHAR"/>
+        <result column="approved_time" property="approvedTime" jdbcType="VARCHAR"/>
+        <result column="close_time" property="closeTime" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getMyCrmQuotationList" resultType="java.util.HashMap">
+        select i.quotation_id as "quotationId",i.quotation_code as "quotationCode",i.title as "title",i.total_price as "totalPrice",i.tax as "tax",i.close_time as "closeTime",i.inquiry_id as "inquiryId",
+    	i.remark as "remark",i.status as "status",i.attach_id as "attachId",i.form_json as "formJson",i.approved_user as "approvedUser",i.approved_time as "approvedTime",i.create_time as "createTime",
+		q.title as "inquiryTitle",(select u.user_name from user_info u where u.org_id=i.org_id and u.account_id=i.approved_user) as "approvedUserName"
+        from crm_quotation i left join crm_inquiry q on i.org_id=q.org_id and q.inquiry_id=i.inquiry_id
+        where
+        i.org_id=#{orgId}
+        and i.create_user=#{accountId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and i.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and i.create_time > #{beginTime} and i.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="status!=''.toString() and status!=null">
+            and i.status=#{status}
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (i.title like #{keyword} or i.quotation_code like #{keyword})
+        </if>
+    </select>
+
+    <select id="getMyApprovedList" resultType="java.util.HashMap">
+		select i.quotation_id as "quotationId",i.quotation_code as "quotationCode",i.title as "title",i.total_price as "totalPrice",i.tax as "tax",i.close_time as "closeTime",i.inquiry_id as "inquiryId",
+		i.remark as "remark",i.status as "status",i.attach_id as "attachId",i.form_json as "formJson",i.approved_user as "approvedUser",i.approved_time as "approvedTime",i.create_time as "createTime",
+		q.title as "inquiryTitle",(select u.user_name from user_info u where u.org_id=i.org_id and u.account_id=i.approved_user) as "approvedUserName"
+		from crm_quotation i left join crm_inquiry q on i.org_id=q.org_id and q.inquiry_id=i.inquiry_id
+        where
+        i.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and i.approved_user=#{accountId}
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and i.status=#{status}
+		</if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (i.title like #{keyword} or i.quotation_code like #{keyword})
+        </if>
+    </select>
+
+	<select id="getCrmQuotationFormJsonById" resultType="java.util.HashMap">
+		select form_json as "formJson"
+		from crm_quotation
+		where org_id=#{orgId}
+		  and create_user=#{accountId}
+		  and quotation_id=#{quotationId}
+	</select>
+	<select id="getCrmQuotationListForSelect" resultType="java.util.HashMap">
+		select quotation_id as "value",concat(quotation_code,'-',title) as "label"
+		from
+		crm_quotation
+		where org_id=#{orgId}
+		and create_user=#{accountId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (quotation_code like #{keyword} or title like #{keyword})
+		</if>
+		order by create_time desc
+	</select>
+
+</mapper>
+

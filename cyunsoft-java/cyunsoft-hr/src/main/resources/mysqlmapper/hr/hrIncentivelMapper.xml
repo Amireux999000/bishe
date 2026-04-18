@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrIncentiveMapper">
+    <resultMap id="HrIncentive" type="com.core136.bean.hr.HrIncentive">
+        <result column="incentive_id" property="incentiveId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="incentive_type" property="incentiveType" jdbcType="VARCHAR"/>
+        <result column="incentive_item" property="incentiveItem" jdbcType="VARCHAR"/>
+        <result column="incentive_amount" property="incentiveAmount" jdbcType="DOUBLE"/>
+        <result column="incentive_time" property="incentiveTime" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrIncentiveList" resultType="java.util.HashMap">
+        select h.sort_no as "sortNo",h.incentive_id as "incentiveId",h.user_id as "userId",h.incentive_type as "incentiveType",h.incentive_item as "incentiveItem",h.incentive_amount as "incentiveAmount",
+               h.incentive_time as "incentiveTime",h.attach_id as "attachId",h.remark as "remark",h.create_time as "createTime",u.user_name as "userName",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='incentiveItem' and c1.key_value=h.incentive_item) as "incentiveItemName",
+		(select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='incentiveType' and c2.key_value=h.incentive_type) as "incentiveTypeName"
+        from hr_incentive h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="userId!=null and userId!=''.toString()">
+            and h.user_id=#{userId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.incentive_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.incentive_time > #{beginTime} and h.incentive_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="incentiveType!=null and incentiveType!=''.toString()">
+            and h.incentive_type=#{incentiveType}
+        </if>
+        <if test="incentiveItem!=null and incentiveItem!=''.toString()">
+            and h.incentive_item=#{incentiveItem}
+        </if>
+    </select>
+
+    <select id="getMyHrIncentiveList" resultType="java.util.HashMap">
+		select h.sort_no as "sortNo",h.incentive_id as "incentiveId",h.user_id as "userId",h.incentive_type as "incentiveType",h.incentive_item as "incentiveItem",h.incentive_amount as "incentiveAmount",
+			   h.incentive_time as "incentiveTime",h.attach_id as "attachId",h.remark as "remark",h.create_time as "createTime",u.user_name as "userName",
+			   (select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='incentiveItem' and c1.key_value=h.incentive_item) as "incentiveItemName",
+			   (select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='incentiveType' and c2.key_value=h.incentive_type) as "incentiveTypeName"
+		from hr_incentive h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        and u.account_id=#{accountId}
+    </select>
+
+
+</mapper>
+

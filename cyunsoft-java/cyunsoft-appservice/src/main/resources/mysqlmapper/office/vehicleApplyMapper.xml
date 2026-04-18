@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.VehicleApplyMapper">
+    <resultMap id="VehicleApply" type="com.core136.bean.office.VehicleApply">
+        <result column="apply_id" property="applyId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="car_type " property="carType" jdbcType="VARCHAR"/>
+        <result column="used_user" property="usedUser" jdbcType="VARCHAR"/>
+        <result column="cause" property="cause" jdbcType="VARCHAR"/>
+        <result column="source_address" property="sourceAddress" jdbcType="VARCHAR"/>
+        <result column="destination" property="destination" jdbcType="VARCHAR"/>
+        <result column="mileage" property="mileage" jdbcType="DOUBLE"/>
+        <result column="card" property="card" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="passenger" property="passenger" jdbcType="INTEGER"/>
+        <result column="driver" property="driver" jdbcType="VARCHAR"/>
+        <result column="opt_user" property="optUser" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="oil_card" property="oilCard" jdbcType="VARCHAR"/>
+        <result column="vehicle_id" property="vehicleId" jdbcType="VARCHAR"/>
+        <result column="target_driver" property="targetDriver" jdbcType="VARCHAR"/>
+        <result column="return_flag" property="returnFlag" jdbcType="VARCHAR"/>
+        <result column="return_time" property="returnTime" jdbcType="VARCHAR"/>
+        <result column="return_remark" property="returnRemark" jdbcType="VARCHAR"/>
+        <result column="return_user" property="returnUser" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getVehicleApplyList" resultType="java.util.HashMap">
+        select a.apply_id as "applyId",a.title as "title",a.car_type as "carType",a.used_user as "usedUser",a.begin_time as "beginTime",temp.vehicle_number as "vehicleNumber",a.cause as "cause",
+               a.source_address as "sourceAddress",a.destination as "destination",a.mileage as "mileage",a.card as "card",a.end_time as "endTime",a.passenger as "passenger",
+               a.driver as "driver",a.opt_user as "optUser",a.status as "status",a.oil_card as "oilCard", a.vehicle_id as "vehicleId",a.target_driver as "targetDriver",a.remark as "remark",
+               a.create_time as "createTime",a.create_user as "createUser",a.return_flag as "returnFlag",a.return_time as "returnTime", a.return_remark as "returnRemark",a.return_user as "returnUser",
+		(select u1.user_name from user_info u1 where u1.org_id=a.org_id and a.return_user=u1.account_id) as returnUserName,
+		(select d.name from sys_dic d where d.org_id=a.org_id and d.code='vehicleType' and d.key_value=a.car_type ) as "typeName",
+        (select u.user_name from user_info u where u.org_id=a.org_id and a.used_user=u.account_id) as usedUserName
+        from vehicle_apply a left join vehicle_info temp on a.org_id=temp.org_id and a.vehicle_id=temp.vehicle_id
+        where a.org_id=#{orgId}
+		<if test="carType!=''.toString() and carType!=null">
+			and a.car_type=#{carType}
+		</if>
+        <if test="status!=''.toString() and status!=null">
+            and a.status=#{status}
+        </if>
+        <if test="opFlag!='1'.toString()">
+			and a.create_user =#{accountId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and a.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and a.create_time > #{beginTime} and a.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (a.source_address like #{keyword} or a.destination like #{keyword})
+        </if>
+    </select>
+
+
+    <select id="getVehicleApprovedList" resultType="java.util.HashMap">
+		select a.apply_id as "applyId",a.title as "title",a.car_type as "carType",a.used_user as "usedUser",a.begin_time as "beginTime",temp.vehicle_number as "vehicleNumber",a.cause as "cause",
+		a.source_address as "sourceAddress",a.destination as "destination",a.mileage as "mileage",a.card as "card",a.end_time as "endTime",a.passenger as "passenger",
+		a.driver as "driver",a.opt_user as "optUser",a.status as "status",a.oil_card as "oilCard", a.vehicle_id as "vehicleId",a.target_driver as "targetDriver",a.remark as "remark",
+		a.create_time as "createTime",a.create_user as "createUser",a.return_flag as "returnFlag",a.return_time as "returnTime", a.return_remark as "returnRemark",a.return_user as "returnUser",
+		(select u1.user_name from user_info u1 where u1.org_id=a.org_id and a.return_user=u1.account_id) as returnUserName,
+		(select d.name from sys_dic d where d.org_id=a.org_id and d.code='vehicleType' and d.key_value=a.car_type) as "typeName",
+		(select u.user_name from user_info u where u.org_id=a.org_id and a.used_user=u.account_id) as usedUserName
+		from vehicle_apply a left join vehicle_info temp on a.org_id=temp.org_id and a.vehicle_id=temp.vehicle_id
+        where a.org_id=#{orgId}
+		<if test="status!=''.toString() and status!=null">
+			and a.status=#{status}
+		</if>
+		<if test="carType!=''.toString() and carType!=null">
+			and a.car_type=#{carType}
+		</if>
+        and a.opt_user=#{accountId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and a.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and a.create_time > #{beginTime} and a.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (a.source_address like #{keyword} or a.destination like #{keyword})
+        </if>
+    </select>
+
+	<select id="getVehicleApprovalResult" resultType="java.util.HashMap">
+		select  temp.vehicle_number as "vehicleNumber",a.status as "status",
+				(select u.user_name from user_info u where u.org_id=a.org_id and u.account_id=a.target_driver) as "driverName",
+				(select u1.user_name from user_info u1 where u1.org_id=a.org_id and u1.account_id=a.opt_user) as "optUserName",
+				(select c.card_no from vehicle_oil_card c where c.org_id=a.org_id and c.card_id=a.oil_card) as "cardNo"
+		from vehicle_apply a left join vehicle_info temp on a.org_id=temp.org_id and a.vehicle_id=temp.vehicle_id
+		where
+		a.org_id=#{orgId}
+		and a.apply_id=#{applyId}
+	</select>
+
+    <select id="getVehicleReturnList" resultType="java.util.HashMap">
+        select a.apply_id as "applyId",a.title as "title",a.car_type as "carType",a.used_user as "usedUser",a.begin_time as "beginTime", a.end_time as "endTime",a.vehicle_id as "vehicleId",
+        a.create_time as "createTime",a.create_user as "createUser",a.mileage as "mileage",a.source_address as "sourceAddress",a.destination as "destination",
+		(select d.name from sys_dic d where d.org_id=a.org_id and d.code='vehicleType' and d.key_value=a.car_type) as "typeName",a.return_flag as "returnFlag",
+        (select u1.user_name from user_info u1 where u1.org_id=a.org_id and a.used_user=u1.account_id) as "usedUserName",temp.vehicle_number as "vehicleNumber",
+		(select u2.user_name from user_info u2 where u2.org_id=a.org_id and a.create_user=u2.account_id) as "createUserName",a.return_time as "returnTime",
+		(select u3.user_name from user_info u3 where u3.org_id=a.org_id and a.target_driver=u3.account_id) as "targetDriverName",
+		(select u4.user_name from user_info u4 where u4.org_id=a.org_id and a.return_user=u4.account_id) as "returnUserName"
+        from vehicle_apply a left join vehicle_info temp on a.org_id=temp.org_id and a.vehicle_id=temp.vehicle_id
+        where a.org_id=#{orgId}
+        and a.status='1'
+		<if test="returnFlag!=''.toString() and returnFlag!=null">
+			and a.return_flag=#{returnFlag}
+		</if>
+		<if test="carType!=''.toString() and carType!=null">
+			and a.car_type=#{carType}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and a.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and a.create_time > #{beginTime} and a.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (a.source_address like #{keyword} or a.destination like #{keyword})
+        </if>
+    </select>
+
+
+</mapper>
+

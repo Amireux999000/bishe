@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.invite.InviteDicMapper">
+    <resultMap id="InviteDic" type="com.core136.bean.invite.InviteDic">
+        <result column="dic_id" property="dicId" jdbcType="VARCHAR"/>
+        <result column="code" property="code" jdbcType="VARCHAR"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="key_value" property="keyValue" jdbcType="VARCHAR"/>
+        <result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getInviteDicParentList" resultType="java.util.HashMap">
+		select dic_id as "dicId", name as "name"
+		from invite_dic
+		where org_id=#{orgId}
+		  and parent_id='0'
+		order by sort_no asc
+	</select>
+
+
+	<select id="getInviteDicList" resultType="java.util.HashMap">
+		select d.sort_no as "sortNo",d.dic_id as "dicId", d.name as "name",d.code as "code",d.create_time as "createTime",d.create_user as "createUser",
+		       u.user_name as "userName",d.status as "status",d.key_value as "keyValue",d.parent_id as "parentId"
+		from invite_dic d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+		where d.org_id=#{orgId}
+		  and d.parent_id=#{parentId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (d.name like #{keyword} or d.code like #{keyword})
+		</if>
+	</select>
+
+
+
+
+    <select id="getInviteDicByCode" resultType="java.util.HashMap">
+        select key_value as "value", name as "label"
+        from invite_dic
+        where org_id=#{orgId}
+          	and code=#{code}
+        	and status='1'
+        	and parent_id!='0'
+        order by sort_no desc
+    </select>
+
+
+</mapper>
+

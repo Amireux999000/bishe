@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesRoomMapper">
+	<resultMap id="ArchivesRoom" type="com.core136.bean.archives.ArchivesRoom">
+		<result column="room_id" property="roomId" jdbcType="VARCHAR"/>
+		<result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+		<result column="room_number" property="roomNumber" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="address" property="address" jdbcType="VARCHAR"/>
+		<result column="manager" property="manager" jdbcType="VARCHAR"/>
+		<result column="pic" property="pic" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<select id="getArchivesRoomListForSelect" resultType="java.util.HashMap">
+		select room_id as "value", concat(room_number,address) as "label"
+		from archives_room
+		where org_id=#{orgId}
+		  and status='1'
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (room_number like #{keyword} or address like #{keyword})
+		</if>
+		order by sort_no asc
+	</select>
+
+</mapper>
+

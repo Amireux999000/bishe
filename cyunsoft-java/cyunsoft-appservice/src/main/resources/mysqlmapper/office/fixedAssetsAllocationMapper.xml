@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.FixedAssetsAllocationMapper">
+    <resultMap id="FixedAssetsAllocation" type="com.core136.bean.office.FixedAssetsAllocation">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="assets_id" property="assetsId" jdbcType="VARCHAR"/>
+        <result column="old_own_dept" property="oldOwnDept" jdbcType="VARCHAR"/>
+        <result column="new_own_dept" property="newOwnDept" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getFixedAssetsAllocationOldList" resultType="java.util.HashMap">
+        select a.record_id as "recordId",a.assets_id as "assetsId",a.old_own_dept as "oldOwnDept",a.new_own_dept as "newOwnDept",f.status as "status",
+        (select d.dept_name from unit_dept d where d.org_id=a.org_id and a.old_own_dept=d.dept_id) as "oldOwnDeptName",
+        (select d1.dept_name from unit_dept d1 where d1.org_id=a.org_id and a.new_own_dept=d1.dept_id) as "newOwnDeptName",
+        (select s.sort_name from fixed_assets_sort s where s.org_id=a.org_id and s.sort_id=f.sort_id) as "sortName",
+        f.assets_name as "assetsName",f.assets_code as "assetsCode",f.model as "model",f.brand as "brand",a.create_time as "createTime",a.create_user as "createUser"
+        from
+        fixed_assets_allocation a left join fixed_assets f
+        on a.org_id=f.org_id and a.assets_id=f.assets_id
+        where
+        a.org_id=#{orgId}
+        <if test="deptId!=''.toString() and deptId!=null">
+            and a.new_own_dept=#{deptId}
+        </if>
+        <if test="sortId!=''.toString() and sortId!=null">
+            and f.sort_id=#{sortId}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and a.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and a.create_time > #{beginTime} and a.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword!=null and keyword!='%%'.toString()">
+            and (f.assets_code like #{keyword} or f.assets_name like #{keyword})
+        </if>
+    </select>
+
+
+</mapper>
+

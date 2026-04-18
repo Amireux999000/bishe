@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.ExamTestMapper">
+	<resultMap id="ExamTest" type="com.core136.bean.office.ExamTest">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="dept_id" property="deptId" jdbcType="VARCHAR"/>
+		<result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+		<result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+		<result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="duration" property="duration" jdbcType="DOUBLE"/>
+		<result column="pass_mark" property="passMark" jdbcType="DOUBLE"/>
+		<result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+		<result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="attach_role" property="attachRole" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="is_open" property="isOpen" jdbcType="VARCHAR"/>
+		<result column="question_record_id" property="questionRecordId" jdbcType="VARCHAR"/>
+		<result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<select id="getMyExamTestById" resultType="java.util.HashMap">
+		select t.record_id as "recordId",t.title as "title",t.duration as "duration",t.pass_mark as "passMark",t.begin_time as "beginTime",t.end_time as "endTime",g.status as "status",
+		(select d.dept_name from unit_dept d where d.org_id=t.org_id and d.dept_id=t.dept_id) as "deptName",t.is_open as "isOpen",t.remark as "remark",
+		( case when ( t.status = '1' and (select count(*) from exam_grade g where g.org_id=#{orgId} and g.account_id=#{accountId} and g.exam_test_id=t.record_id)=0 and t.begin_time &lt;= #{nowTime} and t.end_time
+		&gt; #{nowTime} ) then 'true' else 'false' end ) as "openStatus"
+		from exam_test t left join exam_grade g on t.org_id=g.org_id and t.record_id=g.exam_test_id
+		where t.org_id=#{orgId}
+		and t.status='1'
+		<if test="opFlag!='1'.toString()">
+			and(
+			t.user_role = '@all'
+			or t.dept_role = '@all'
+			or t.level_role = '@all'
+			or position(concat(',',#{accountId},',') in concat(',',t.user_role,',')) > 0
+			or t.create_user=#{accountId}
+			<if test="deptId!=''.toString() and deptId!=null">
+				or position(concat(',',#{deptId},',') in concat(',',t.dept_role,',')) > 0
+			</if>
+			<if test="userLevel!=''.toString() and userLevel!=null">
+				or position(concat(',',#{userLevel},',') in concat(',',t.level_role,',')) > 0
+			</if>
+			)
+		</if>
+		and t.record_id = #{recordId}
+	</select>
+
+	<select id="getExamTestListForSelect" resultType="java.util.HashMap">
+		select record_id as "value", title as "label"
+		from exam_test
+		where org_id = #{orgId}
+		order by create_time desc
+	</select>
+
+	<select id="getExamTestManageList" resultType="java.util.HashMap">
+		select t.record_id as "recordId",t.title as "title",t.dept_id as "deptId",t.user_role as "userRole",t.dept_role as "deptRole",t.level_role as "levelRole",
+		t.remark as "remark",t.duration as "duration",t.pass_mark as "passMark",t.begin_time as "beginTime",t.end_time as "endTime",t.attach_id as "attachId",t.attach_role as "attachRole",
+		t.status as "status",t.is_open as "isOpen",t.question_record_id as "questionRecordId",t.create_time as "createTime",t.create_user as "createUser",u.avatar as "avatar",t.msg_type as "msgType",
+		(select d.dept_name from unit_dept d where d.org_id=t.org_id and d.dept_id=t.dept_id) as "deptName",u.user_name as "createUserName"
+		from exam_test t left join user_info u on t.org_id=u.org_id and t.create_user=u.account_id
+		where t.org_id=#{orgId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and t.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and t.create_time > #{beginTime} and t.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and t.title like#{keyword}
+		</if>
+	</select>
+
+
+	<select id="getMyExamTestList" resultType="java.util.HashMap">
+		select t.record_id as "recordId",t.title as "title",t.duration as "duration",t.pass_mark as "passMark",t.begin_time as "beginTime",t.end_time as "endTime",g.status as "status",
+		(select d.dept_name from unit_dept d where d.org_id=t.org_id and d.dept_id=t.dept_id) as "deptName",t.is_open as "isOpen",t.remark as "remark",
+		( case when ( t.status = '1' and (select count(*) from exam_grade g where g.org_id=#{orgId} and g.account_id=#{accountId} and g.exam_test_id=t.record_id)=0 and t.begin_time &lt;= #{nowTime} and t.end_time
+		&gt; #{nowTime} ) then 'true' else 'false' end ) as "openStatus"
+		from exam_test t left join exam_grade g on t.org_id=g.org_id and t.record_id=g.exam_test_id
+		where t.org_id=#{orgId}
+		and t.status='1'
+		and(
+		t.user_role = '@all'
+		or t.dept_role = '@all'
+		or t.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',t.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',t.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',t.level_role,',')) > 0
+		</if>
+		)
+		order by t.begin_time asc
+	</select>
+
+</mapper>
+

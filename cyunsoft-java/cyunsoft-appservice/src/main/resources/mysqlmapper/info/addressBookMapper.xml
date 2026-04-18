@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.AddressBookMapper">
+    <resultMap id="AddressBook" type="com.core136.bean.info.AddressBook">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_name" property="userName" jdbcType="VARCHAR"/>
+        <result column="pin_yin" property="pinYin" jdbcType="VARCHAR"/>
+        <result column="dept_name" property="deptName" jdbcType="VARCHAR"/>
+        <result column="level_name" property="levelName" jdbcType="VARCHAR"/>
+        <result column="tel" property="tel" jdbcType="VARCHAR"/>
+        <result column="sex" property="sex" jdbcType="VARCHAR"/>
+        <result column="avatar" property="avatar" jdbcType="VARCHAR"/>
+        <result column="mobile_no" property="mobileNo" jdbcType="VARCHAR"/>
+        <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="book_type" property="bookType" jdbcType="VARCHAR"/>
+        <result column="is_share" property="isShare" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getMyAddressBook" resultType="java.util.HashMap">
+        select sort_no as "sortNo",record_id as "recordId",user_name as "userName",pin_yin as "pinYin",dept_name as "deptName",level_name as "levelName",
+               mobile_no as "mobileNo",email as "email",address as "address",avatar as "avatar",sex as "sex",tel as "tel"
+        from
+            address_book
+        where org_id=#{orgId}
+          and create_user=#{accountId}
+        <if test="bookType!=''.toString() and bookType!=null">
+            and book_type=#{bookType}
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (user_name like #{keyword} or mobile_no like #{keyword})
+        </if>
+        order by sort_no desc
+    </select>
+    <select id="getMyShareAddressBookList" resultType="java.util.HashMap">
+        select sort_no as "sortNo",record_id as "recordId",user_name as "userName",pin_yin as "pinYin",dept_name as "deptName",level_name as "levelName",
+               mobile_no as "mobileNo",email as "email",address as "address",avatar as "avatar",sex as "sex",tel as "tel"
+        from
+            address_book
+        where org_id=#{orgId}
+          and is_share='1'
+          and create_user!=#{accountId}
+        <if test="bookType!=''.toString() and bookType!=null">
+            and book_type=#{bookType}
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (user_name like #{keyword} or mobile_no like #{keyword})
+        </if>
+        order by sort_no desc
+    </select>
+    <select id="getMyFriendsByLevel" resultType="java.util.HashMap">
+        select u.user_name as "userName",u.pin_yin as "pinYin",u.account_id as "accountId",u.phone as "mobileNo",u.address as "address",u.email as "email",u.sex as "sex",
+        d.dept_name as "deptName",(select l.level_name from user_level l where l.org_id=u.org_id and l.level_id=u.user_level) as "levelName",u.avatar as "avatar",u.tel as "tel"
+        from user_info u left join unit_dept d on u.org_id=d.org_id and u.dept_id=d.dept_id
+        where
+        u.org_id=#{orgId}
+        and u.status = '0'
+        <if test="levelId!=''.toString() and levelId!=null">
+            and u.user_level=#{levelId}
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+        and (u.user_name like #{keyword} or u.alias like #{keyword} or u.phone like #{keyword})
+        </if>
+    </select>
+
+    <select id="getMyFriendsInfo" resultType="java.util.HashMap">
+        select u.user_name as "userName",u.pin_yin as "pinYin",d.dept_name as "deptName",u.tel as "tel",u.phone as
+        "phone",u.email as "email",u.address as "address","同事" as "bookType",u.lead_id as levelId
+        from user_info u left join unit_dept d on u.org_id=d.org_id and u.dept_id=d.dept_id
+        where u.org_id=#{orgId}
+        and u.account_id=#{accountId}
+    </select>
+
+</mapper>
+

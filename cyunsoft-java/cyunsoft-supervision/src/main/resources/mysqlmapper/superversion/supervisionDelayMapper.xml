@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+        namespace="com.core136.mapper.supervision.SupervisionDelayMapper">
+    <resultMap id="SupervisionDelay" type="com.core136.bean.supervision.SupervisionDelay">
+        <result column="delay_id" property="delayId" jdbcType="VARCHAR"/>
+        <result column="process_id" property="processId" jdbcType="VARCHAR"/>
+        <result column="lead_id" property="leadId" jdbcType="VARCHAR"/>
+        <result column="delay_time" property="delayTime" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="pass_status" property="passStatus" jdbcType="VARCHAR"/>
+        <result column="idea_text" property="ideaText" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="apply_time" property="applyTime" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getDelayApplyList" resultType="java.util.HashMap">
+        select d.delay_id as "delayId",d.process_id as "processId",d.lead_id as "leadId",s.title as "title",s.begin_time as "beginTime",s.end_time as "endTime",
+        d.delay_time as "delayTime",d.attach_id as "attachId",d.content as "content",d.pass_status as "passStatus",d.idea_text as "ideaText",d.apply_time as "applyTime",
+        d.create_time as "createTime",d.create_user as "createUser",d.remark as "remark",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=d.create_user) as "createUserName"
+        from
+        supervision_delay d left join supervision_process s on d.org_id=s.org_id and d.process_id=s.process_id
+        where
+        d.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			d.lead_id=#{accountId}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and d.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and d.create_time > #{beginTime} and d.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="status!= ''.toString() and status!=null ">
+            and d.pass_status = #{status}
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and s.title like#{keyword}
+        </if>
+    </select>
+</mapper>
+

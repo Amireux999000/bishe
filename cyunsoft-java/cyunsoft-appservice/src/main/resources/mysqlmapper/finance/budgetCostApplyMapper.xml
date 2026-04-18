@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.BudgetCostApplyMapper">
+    <resultMap id="BudgetCostApply" type="com.core136.bean.finance.BudgetCostApply">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="project_id" property="projectId" jdbcType="VARCHAR"/>
+        <result column="apply_user" property="applyUser" jdbcType="VARCHAR"/>
+        <result column="approval_user" property="approvalUser" jdbcType="VARCHAR"/>
+        <result column="approval_time" property="approvalTime" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="total_cost" property="totalCost" jdbcType="DOUBLE"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="budget_account" property="budgetAccount" jdbcType="VARCHAR"/>
+        <result column="pay_time" property="payTime" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getBudgetCostApplyList" resultType="java.util.HashMap">
+        select c.record_id as "recordId",c.title as "title",c.project_id as "projectId",c.approval_user as "approvalUser",c.apply_user as "applyUser",c.approval_time as "approvalTime",c.status as "status",
+               c.total_cost as "cTotalCost",c.attach_id as "attachId",c.budget_account as "budgetAccount",c.pay_time as "payTime",c.remark as "remark",p.title as "pTitle",p.project_code as "projectCode",
+               p.total_cost as "pTotalCost",(select u1.user_name from user_info u1 where u1.org_id=c.org_id and u1.account_id=c.apply_user) as "applyUserName",
+		(select u2.user_name from user_info u2 where u2.org_id=c.org_id and u2.account_id=c.approval_user) as "approvalUserName",c.create_time as "createTime",
+        (select s.title from budget_account s where s.org_id=c.org_id and s.budget_account_id=c.budget_account)as "budgetAccountName"
+        from budget_cost_apply c left join budget_project p on c.org_id=p.org_id and c.project_id=p.project_id
+        where c.org_id=#{orgId}
+        <if test="opFlag!='1'.toString()">
+            and c.create_user=#{accountId}
+        </if>
+        <if test="projectId!=''.toString() and projectId!=null">
+			and c.project_id in (select t.project_id from budget_project t where t.org_id=#{orgId} and position(#{projectId} in t.level_id) > 0)
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and c.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and c.create_time > #{beginTime} and c.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="status!=''.toString() and status!=null">
+            and c.status=#{status}
+        </if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (c.title like #{keyword} or p.title like #{keyword} or p.project_code like #{keyword})
+        </if>
+    </select>
+
+    <select id="getBudgetCostApprovalList" resultType="java.util.HashMap">
+		select c.record_id as "recordId",c.title as "title",c.project_id as "projectId",c.approval_user as "approvalUser",c.apply_user as "applyUser",c.approval_time as "approvalTime",c.status as "status",
+		c.total_cost as "cTotalCost",c.attach_id as "attachId",c.budget_account as "budgetAccount",c.pay_time as "payTime",c.remark as "remark",p.title as "pTitle",p.project_code as "projectCode",
+		p.total_cost as "pTotalCost",(select u1.user_name from user_info u1 where u1.org_id=c.org_id and u1.account_id=c.apply_user) as "applyUserName",
+		(select u2.user_name from user_info u2 where u2.org_id=c.org_id and u2.account_id=c.approval_user) as "approvalUserName",c.create_time as "createTime",
+		(select s.title from budget_account s where s.org_id=c.org_id and s.budget_account_id=c.budget_account)as "budgetAccountName"
+		from budget_cost_apply c left join budget_project p on c.org_id=p.org_id and c.project_id=p.project_id
+        where c.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and c.approval_user=#{accountId}
+		</if>
+		<if test="projectId!=''.toString() and projectId!=null">
+			and c.project_id in (select t.project_id from budget_project t where t.org_id=#{orgId} and position(#{projectId} in t.level_id) > 0)
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and c.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and c.create_time > #{beginTime} and c.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and c.status=#{status}
+		</if>
+		<if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+			and (c.title like #{keyword} or p.title like #{keyword} or p.project_code like #{keyword})
+		</if>
+    </select>
+
+</mapper>
+

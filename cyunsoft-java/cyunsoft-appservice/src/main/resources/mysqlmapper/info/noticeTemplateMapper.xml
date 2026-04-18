@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.NoticeTemplateMapper">
+    <resultMap id="NoticeTemplate" type="com.core136.bean.info.NoticeTemplate">
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="template_id" property="templateId" jdbcType="VARCHAR"/>
+        <result column="notice_type" property="noticeType" jdbcType="VARCHAR"/>
+        <result column="template_name" property="templateName" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_name" property="createName" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getNoticeTemplateList" resultType="java.util.HashMap">
+        select n.sort_no as "sortNo",n.template_id as "templateId",n.notice_type as "noticeType",n.template_name as "templateName",n.status as "status",
+        n.attach_id as "attachId",n.create_time as "createTime",n.create_user as "createUser",u.user_name as "createUserName",n.remark as "remark",
+		(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='noticeType' and s.key_value=n.notice_type) as "noticeTypeName"
+        from notice_template n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+        where n.org_id = #{orgId}
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and n.template_name like #{keyword}
+        </if>
+    </select>
+
+    <select id="getNoticeTemplateListByType" resultType="java.util.HashMap">
+        select template_id as "templateId",template_name as "templateName",attach_id as "attachId"
+        from notice_template
+        where org_id = #{orgId}
+          and status='1'
+        and notice_type = #{noticeType}
+		order by sort_no asc
+    </select>
+
+
+</mapper>
+

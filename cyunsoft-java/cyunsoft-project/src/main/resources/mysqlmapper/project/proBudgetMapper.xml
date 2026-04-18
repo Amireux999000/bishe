@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.ProBudgetMapper">
+    <resultMap id="ProBudget" type="com.core136.bean.project.ProBudget">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="pro_id" property="proId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="funds" property="funds" jdbcType="DOUBLE"/>
+        <result column="cost_id" property="costId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getProBudgetListByProId" resultType="java.util.HashMap">
+        select f.record_id as "recordId", f.pro_id as "proId",f.sort_no as "sortNo",f.funds as "funds",f.cost_id as "costId",f.title as "title",f.attach_id as "attachId",
+               f.remark as "remark",u.user_name as "userName",f.create_time as "createTime",
+        (select p.title from pro_record p where p.org_id=f.org_id and p.pro_id=f.pro_id) as "proTitle",
+		(select c1.name from pro_dic c1 where c1.org_id=f.org_id and c1.code='costType' and c1.key_value=f.cost_id) as "costTypeName"
+        from pro_budget f left join user_info u on f.org_id=u.org_id and f.create_user=u.account_id
+        where
+        f.org_id=#{orgId}
+        <if test="proId!=''.toString() and proId!=null">
+            and f.pro_id=#{proId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and f.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and f.create_time > #{beginTime} and f.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="sortId!=''.toString() and sortId!=null">
+			and f.pro_id in (select t.pro_id from pro_record t where t.org_id=f.org_id and t.pro_sort=#{sortId})
+		</if>
+
+        <if test="keyword!='%%' and keyword!=''.toString() and keyword!=null">
+            and f.title like #{keyword}
+        </if>
+    </select>
+
+
+</mapper>
+

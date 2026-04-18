@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.DutyRecordMapper">
+    <resultMap id="DutyRecord" type="com.core136.bean.office.DutyRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+        <result column="sort_id" property="sortId" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="tel" property="tel" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+	<select id="getDutyRecordList" resultType="java.util.HashMap">
+		select r.record_id as "recordId",r.title as "title",r.account_id as "accountId",r.sort_id as "sortId",r.status as "status",r.begin_time as "beginTime",
+		       r.end_time as "endTime",r.tel as "tel",r.create_time as "createTime",s.sort_name as "sortName",r.sort_no as "sortNo",
+		(select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=r.create_user) as "createUserName",
+		(select u1.user_name from user_info u1 where u1.org_id=r.org_id and u1.account_id=r.account_id) as "dutyUserName"
+		from duty_record r left join duty_sort s on r.org_id=s.org_id and r.sort_id=s.sort_id
+		where r.org_id=#{orgId}
+		<if test="sortId!=null and sortId !=''.toString()">
+			and r.sort_id=#{sortId}
+		</if>
+		<if test="status!=null and status !=''.toString()">
+			and r.status=#{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.create_time > #{beginTime} and r.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and r.title like #{keyword}
+		</if>
+	</select>
+
+
+	<select id="getDutyRecordListForApproval" resultType="java.util.HashMap">
+		select r.record_id as "recordId",r.title as "title",r.account_id as "accountId",r.sort_id as "sortId",r.status as "status",r.begin_time as "beginTime",
+			   r.end_time as "endTime",r.tel as "tel",r.create_time as "createTime",s.sort_name as "sortName",r.sort_no as "sortNo",
+			   (select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=r.create_user) as "createUserName",
+			   (select u1.user_name from user_info u1 where u1.org_id=r.org_id and u1.account_id=r.account_id) as "dutyUserName"
+		from duty_record r left join duty_sort s on r.org_id=s.org_id and r.sort_id=s.sort_id
+		where r.org_id=#{orgId} and r.status='0'
+	</select>
+
+	<select id="getDutyListBySortId" resultType="java.util.HashMap">
+		select r.record_id as "recordId",r.title as "title",r.account_id as "accountId",r.sort_id as "sortId",r.status as "status",r.begin_time as "beginTime",
+			   r.end_time as "endTime",r.tel as "tel",r.create_time as "createTime",r.sort_no as "sortNo",u.avatar as "avatar",u.sex as "sex",
+			  u.user_name as "dutyUserName",(select s.sort_name from duty_sort s where s.org_id=r.org_id and s.sort_id=r.sort_id) as "sortName"
+		from duty_record r left join user_info u on r.org_id=u.org_id and r.account_id=u.account_id
+		where r.org_id=#{orgId} and r.status='1'
+		and r.sort_id=#{sortId}
+		and r.begin_time &lt; #{nowTime}
+		and r.end_time > #{nowTime}
+		order by r.begin_time desc limit 0,5
+	</select>
+
+
+	<select id="getDutyRecordById" resultType="java.util.HashMap">
+		select r.record_id as "recordId",r.title as "title",r.account_id as "accountId",r.sort_id as "sortId",r.status as "status",r.begin_time as "beginTime",
+			   r.end_time as "endTime",r.tel as "tel",r.create_time as "createTime",s.sort_name as "sortName",r.sort_no as "sortNo",
+			   (select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=r.create_user) as "createUserName",
+			   (select u1.user_name from user_info u1 where u1.org_id=r.org_id and u1.account_id=r.account_id) as "dutyUserName"
+		from duty_record r left join duty_sort s on r.org_id=s.org_id and r.sort_id=s.sort_id
+		where r.org_id=#{orgId} and r.record_id=#{recordId}
+	</select>
+
+
+</mapper>
+

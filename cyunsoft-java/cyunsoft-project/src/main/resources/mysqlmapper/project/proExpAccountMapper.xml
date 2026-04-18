@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.ProExpAccountMapper">
+    <resultMap id="ProExpAccount" type="com.core136.bean.project.ProExpAccount">
+        <result column="exp_id" property="expId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="exp_name" property="expName" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getAllProExpAccount" resultMap="ProExpAccount">
+		select * from pro_exp_account
+		where org_id=#{orgId}
+		<if test="keyword!='%%'.toString() and keyword!=''.toString() and keyword!=null">
+			and exp_name like #{keyword}
+		</if>
+		order by sort_no asc
+	</select>
+
+    <select id="isExistChild" resultType="Integer">
+        select count(1) as "ZS" from pro_exp_account where level_id=#{sortId} and org_id=#{orgId}
+    </select>
+
+
+</mapper>
+

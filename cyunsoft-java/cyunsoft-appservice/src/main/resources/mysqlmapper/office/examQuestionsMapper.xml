@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.ExamQuestionsMapper">
+    <resultMap id="ExamQuestions" type="com.core136.bean.office.ExamQuestions">
+        <result column="record_id" property="sortId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="sort_id" property="sortId" jdbcType="VARCHAR"/>
+        <result column="exam_type" property="examType" jdbcType="VARCHAR"/>
+		<result column="questions_list" property="questionsList" jdbcType="VARCHAR"/>
+        <result column="grade" property="grade" jdbcType="DOUBLE"/>
+        <result column="answer" property="answer" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getExamQuestionsListBySortId" resultType="java.util.HashMap">
+        select q.record_id as "recordId",q.sort_no as "sortNo",q.title as "title",q.exam_type as "examType",q.grade as "grade",q.answer as "answer",
+               q.remark as "remark",s.name as "sortName",q.questions_list as "questionsList"
+        from exam_questions q left join exam_sort s on q.org_id=s.org_id and q.sort_id=s.sort_id
+        where
+        q.org_id=#{orgId}
+        <if test="sortId!=''.toString() and sortId!=null">
+            and q.sort_id = #{sortId}
+        </if>
+		<if test="examType!=''.toString() and examType!=null">
+			and q.exam_type = #{examType}
+		</if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (q.title like #{keyword} or q.remark like #{keyword})
+        </if>
+    </select>
+
+    <select id="getExamQuestListForSelectBySortId" resultType="java.util.HashMap">
+        select q.record_id as "recordId",q.title as "title",q.exam_type as "examType",q.grade as "grade"
+        from exam_questions q
+        where
+        q.org_id=#{orgId}
+        <if test="sortId!=''.toString() and sortId!=null">
+            and q.sort_id = #{sortId}
+        </if>
+    </select>
+
+
+</mapper>
+

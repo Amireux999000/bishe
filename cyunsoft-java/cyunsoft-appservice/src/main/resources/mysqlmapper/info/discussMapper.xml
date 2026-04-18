@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.DiscussMapper">
+    <resultMap id="Discuss" type="com.core136.bean.info.Discuss">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="discuss_type" property="discussType" jdbcType="VARCHAR"/>
+        <result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+        <result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+        <result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+        <result column="edition" property="edition" jdbcType="VARCHAR"/>
+        <result column="need_approval" property="needApproval" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="read_role" property="readRole" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getDiscussList" resultType="java.util.HashMap">
+        select d.record_id as "recordId",d.title as "title",d.sort_no as "sortNo",d.user_role as "userRole",d.dept_role as "deptRole",d.level_role as "levelRole",
+               d.discuss_type as "discussType",d.edition as "edition",d.status as "status",d.need_approval as "needApproval",u.user_name as "userName",
+		(select c.name from sys_dic c where c.org_id=d.org_id and c.code='discussType' and c.key_value=d.discuss_type) as "discussTypeName",d.read_role as "readRole",
+               d.remark as "remark",d.create_time as "createTime"
+        from discuss d left join user_info u on d.org_id=u.org_id and d.edition = u.account_id
+        where d.org_id=#{orgId}
+		order by d.sort_no desc
+    </select>
+
+    <select id="getMyDiscussList" resultType="java.util.HashMap">
+        select d.record_id as "recordId",d.title as "title",d.discuss_type as "discussType",d.edition as "edition",d.status as "status",
+		(select c.name from sys_dic c where c.org_id=d.org_id and c.code='discussType' and c.key_value=d.discuss_type) as "discussTypeName",
+        u.user_name as "userName",d.create_time as "createTime",
+        (select count(1) from discuss_record r where r.org_id=d.org_id and r.discuss_id=d.record_id) as "zs",
+        (select max(r1.create_time) from discuss_record r1 where r1.org_id=d.org_id and r1.discuss_id=d.record_id and status = '1')  as "lastSendTime"
+        from discuss d left join user_info u on d.org_id=u.org_id and d.edition = u.account_id
+        where d.org_id=#{orgId}
+        and d.status = '1'
+        and(
+        d.user_role = '@all'
+        or d.dept_role = '@all'
+        or d.level_role = '@all'
+        <if test="accountId!=''.toString() and accountId!=null">
+            or position(concat(',',#{accountId},',') in concat(',',d.user_role,',')) > 0
+        </if>
+        <if test="deptId!=''.toString() and deptId!=null">
+            or position(concat(',',#{deptId},',') in concat(',',d.dept_role,',')) > 0
+        </if>
+        <if test="userLevel!=''.toString() and userLevel!=null">
+            or position(concat(',',#{userLevel},',') in concat(',',d.level_role,',')) > 0
+        </if>
+        )
+        order by d.sort_no desc
+    </select>
+
+</mapper>
+

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesSortMapper">
+    <resultMap id="ArchivesSort" type="com.core136.bean.archives.ArchivesSort">
+        <result column="sort_id" property="sortId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+        <result column="manager" property="manager" jdbcType="VARCHAR"/>
+        <result column="manager_name" property="managerName" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getAllArchivesSort" resultMap="ArchivesSort">
+        select s.sort_id as "sort_id", s.sort_no as "sort_no",s.name as "name",s.status as "status",s.parent_id as "parent_id",s.manager as "manager",u.user_name as "manager_name",
+               s.create_user as "create_user",s.create_time as "create_time",s.remark as "remark",s.org_id as "org_id"
+        from archives_sort s left join user_info u on s.org_id=u.org_id and s.manager=u.account_id
+        where s.org_id=#{orgId}
+        order by s.sort_no asc
+    </select>
+
+    <select id="getAllArchivesSortForSelect" resultMap="ArchivesSort">
+        select sort_id as "sort_id", sort_no as "sort_no",name as "name",parent_id as "parent_id"
+        from archives_sort
+        where org_id=#{orgId}
+        and status='1'
+        order by sort_no asc
+    </select>
+
+
+
+</mapper>
+

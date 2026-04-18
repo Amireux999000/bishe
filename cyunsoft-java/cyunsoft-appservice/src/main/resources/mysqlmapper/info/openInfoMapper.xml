@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.OpenInfoMapper">
+	<resultMap id="OpenInfo" type="com.core136.bean.info.OpenInfo">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+		<result column="content" property="content" jdbcType="VARCHAR"/>
+		<result column="subheading" property="subheading" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="send_time" property="sendTime" jdbcType="VARCHAR"/>
+		<result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+		<result column="info_type" property="infoType" jdbcType="VARCHAR"/>
+		<result column="attach_role" property="attachRole" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="reader" property="reader" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<select id="getOpenInfoListForManage" resultType="java.util.HashMap">
+		select o.record_id as "recordId",o.title as "title",o.sort_no as "sortNo",o.content as "content",o.subheading as "subheading",o.status as "status",
+		       o.send_time as "sendTime",o.info_type as "infoType",o.attach_role as "attachRole",o.attach_id as "attachId",o.reader as "reader",o.end_time as "endTime",
+		(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='infoType' and s.key_value=o.info_type) as "infoTypeName",o.create_time as "createTime",
+		(select u.user_name from user_info u where u.org_id=o.org_id and u.account_id=o.create_user) as "createUserName",
+		case when position(concat(',',#{accountId},',') in concat(',',o.reader,',')) > 0 then 'true' else 'false' end as "readStatus"
+		from open_info o left join user_info u on o.org_id=u.org_id and o.create_user=u.account_id
+		where o.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and o.create_user=#{accountId}
+		</if>
+		<if test="infoType!= ''.toString() and infoType!=null ">
+			and o.info_type = #{infoType}
+		</if>
+		<if test="status!= ''.toString() and status!=null ">
+			and o.status=#{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and o.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and o.create_time > #{beginTime} and o.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and o.title like#{keyword}
+		</if>
+	</select>
+
+
+	<select id="getOpenInfoListForDesk" resultType="java.util.HashMap">
+		select o.record_id as "recordId",o.title as "title",o.sort_no as "sortNo",o.content as "content",o.subheading as "subheading",o.status as "status",
+		o.send_time as "sendTime",o.info_type as "infoType",o.attach_role as "attachRole",o.attach_id as "attachId",o.reader as "reader",o.end_time as "endTime",
+		(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='infoType' and s.key_value=o.info_type) as "infoTypeName",o.create_time as "createTime",
+		case when position(concat(',',#{accountId},',') in concat(',',o.reader,',')) > 0 then '1' else '0' end as "readStatus"
+		from open_info o left join user_info u on o.org_id=u.org_id and o.create_user=u.account_id
+		where o.org_id=#{orgId}
+		and o.status='1'
+		and (
+			o.end_time is null or o.end_time ='' or o.end_time &gt;=#{endTime}
+		)
+		order by readStatus desc,o.create_time desc limit 0,5
+	</select>
+
+
+	<select id="getMyOpenInfoList" resultType="java.util.HashMap">
+		select o.record_id as "recordId",o.title as "title",o.sort_no as "sortNo",o.content as "content",o.subheading as "subheading",o.status as "status",
+		o.send_time as "sendTime",o.info_type as "infoType",o.attach_role as "attachRole",o.attach_id as "attachId",o.reader as "reader",o.end_time as "endTime",
+		(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='infoType' and s.key_value=o.info_type) as "infoTypeName",o.create_time as "createTime",
+		(select u.user_name from user_info u where u.org_id=o.org_id and u.account_id=o.create_user) as "createUserName",
+		case when position(concat(',',#{accountId},',') in concat(',',o.reader,',')) > 0 then '1' else '0' end as "readStatus"
+		from open_info o left join user_info u on o.org_id=u.org_id and o.create_user=u.account_id
+		where o.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and o.create_user=#{accountId}
+		</if>
+		<if test="infoType!= ''.toString() and infoType!=null ">
+			and o.info_type = #{infoType}
+		</if>
+		<if test="readStatus== '0'.toString()">
+			and (position(concat(',',#{accountId},',') in concat(',',o.reader,',')) = 0
+			or o.reader is null or o.reader='')
+		</if>
+		<if test="readStatus== '1'.toString()">
+			and position(concat(',',#{accountId},',') in concat(',',o.reader,',')) > 0
+		</if>
+		  <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and o.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and o.create_time > #{beginTime} and o.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and o.title like#{keyword}
+		</if>
+	</select>
+
+	<select id="getOpenInfoById" resultType="java.util.HashMap">
+		select o.record_id as "recordId",o.title as "title",o.sort_no as "sortNo",o.content as "content",o.subheading as "subheading",o.status as "status",
+		o.send_time as "sendTime",o.info_type as "infoType",o.attach_role as "attachRole",o.attach_id as "attachId",o.reader as "reader",o.end_time as "endTime",
+		(select s.name from sys_dic s where s.org_id=#{orgId} and s.code='infoType' and s.key_value=o.info_type) as "infoTypeName",o.create_time as "createTime",
+		(select u.user_name from user_info u where u.org_id=o.org_id and u.account_id=o.create_user) as "createUserName"
+		from open_info o left join user_info u on o.org_id=u.org_id and o.create_user=u.account_id
+		where o.org_id=#{orgId}
+		and o.record_id=#{recordId}
+	</select>
+</mapper>
+

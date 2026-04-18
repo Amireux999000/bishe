@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesFrameMapper">
+	<resultMap id="ArchivesFrame" type="com.core136.bean.archives.ArchivesFrame">
+		<result column="frame_id" property="frameId" jdbcType="VARCHAR"/>
+		<result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+		<result column="code_no" property="codeNo" jdbcType="VARCHAR"/>
+		<result column="room_id" property="roomId" jdbcType="VARCHAR"/>
+		<result column="manager" property="manager" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<select id="getArchivesFrameListForManage" resultType="java.util.HashMap">
+		select f.frame_id as "frameId",f.sort_no as "sortNo",f.code_no as "codeNo",f.status as "status",f.remark as "remark",f.create_time as "createTime",f.room_id as "roomId",
+		(select u.user_name from user_info u where u.org_id=f.org_id and u.account_id=f.manager) as "managerUserName",r.room_number as "roomNumber",r.address as "address"
+		from archives_frame f left join archives_room r on f.org_id=r.org_id and f.room_id=r.room_id
+		where f.org_id=#{orgId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and f.code_no like #{keyword}
+		</if>
+	</select>
+
+	<select id="getArchivesFrameListForSelect" resultType="java.util.HashMap">
+		select frame_id as "value", code_no as "label"
+		from archives_frame
+		where org_id=#{orgId}
+		  and status='1'
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (code_no like #{keyword} or room_id in (select r.room_id from archives_room r where r.org_id=#{orgId} and r.code_no like #{keyword}))
+		</if>
+		order by sort_no asc
+	</select>
+
+</mapper>
+

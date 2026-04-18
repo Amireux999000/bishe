@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesMoveMapper">
+    <resultMap id="ArchivesMove" type="com.core136.bean.archives.ArchivesMove">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="source_room_id" property="sourceRoomId" jdbcType="VARCHAR"/>
+        <result column="target_room_id" property="targetRoomId" jdbcType="VARCHAR"/>
+		<result column="archives_id" property="archivesId" jdbcType="VARCHAR"/>
+        <result column="move_time" property="moveTime" jdbcType="VARCHAR"/>
+        <result column="move_type" property="moveType" jdbcType="VARCHAR"/>
+        <result column="move_user" property="moveUser" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getArchivesMoveList" resultType="java.util.HashMap">
+        select m.record_id as "recordId",m.title as "title",m.source_room_id as "sourceRoomId",m.target_room_id as "targetRoomId",m.archives_id as "archivesId",
+               m.move_time as "moveTime",m.move_user as "moveUser",m.move_type as "moveType",m.remark as "remark",u.user_name as "moveUserName",
+               (select a.code_no from archives_record a where a.org_id=m.org_id and a.record_id=m.archives_id) as "archivesCodeNo",
+               (select r1.room_number from archives_room r1 where r1.org_id=m.org_id and r1.room_id=m.source_room_id) as "sourceCodeNo",
+               (select r2.room_number from archives_room r2 where r2.org_id=m.org_id and r2.room_id=m.target_room_id) as "targetCodeNo",
+               (select d.name from archives_dic d where d.org_id=m.org_id and d.code='moveType' and d.key_value=m.move_type) as "moveTypeName"
+        from archives_move m left join user_info u on m.org_id=u.org_id and m.move_user=u.account_id
+        where m.org_id=#{orgId}
+        <if test="moveType!=''.toString() and moveType!=null">
+            and m.move_type = #{moveType}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and m.move_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and m.move_time > #{beginTime} and m.move_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (m.title like #{keyword}
+                     or m.archives_id in (select r3.room_id from archives_record r3 where r3.org_id=#{orgId} and (r3.code_no like #{keyword} or r3.title like  #{keyword}))
+        </if>
+    </select>
+
+</mapper>
+

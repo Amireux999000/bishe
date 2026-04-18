@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.invite.InviteEntMapper">
+    <resultMap id="InviteEnt" type="com.core136.bean.invite.InviteEnt">
+        <result column="ent_id" property="entId" jdbcType="VARCHAR"/>
+		<result column="name" property="name" jdbcType="VARCHAR"/>
+		<result column="code_no" property="codeNo" jdbcType="VARCHAR"/>
+        <result column="credit_code" property="creditCode" jdbcType="VARCHAR"/>
+		<result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+		<result column="legal_person" property="legalPerson" jdbcType="VARCHAR"/>
+		<result column="business_cope" property="businessScope" jdbcType="VARCHAR"/>
+        <result column="enterprise_size" property="enterpriseSize" jdbcType="VARCHAR"/>
+		<result column="registered_capital" property="registeredCapital" jdbcType="VARCHAR"/>
+		<result column="registration_date" property="registrationDate" jdbcType="VARCHAR"/>
+		<result column="registered_address" property="registeredAddress" jdbcType="VARCHAR"/>
+		<result column="credit_rating" property="creditRating" jdbcType="VARCHAR"/>
+		<result column="address" property="address" jdbcType="VARCHAR"/>
+		<result column="link_tel" property="linkTel" jdbcType="VARCHAR"/>
+		<result column="link_man" property="linkMan" jdbcType="VARCHAR"/>
+		<result column="email" property="email" jdbcType="VARCHAR"/>
+		<result column="ent_type" property="entType" jdbcType="VARCHAR"/>
+		<result column="ent_level" property="entLevel" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getInviteEntListForSelect" resultType="java.util.HashMap">
+		select ent_id as "value",concat(name,'-',code_no) as "label"
+		from invite_ent
+		where org_id=#{orgId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (name like #{keyword} or credit_code like #{keyword} or code_no like #{keyword})
+		</if>
+		order by sort_no desc
+	</select>
+
+
+	<select id="getInviteEntList" resultType="java.util.HashMap">
+		select e.ent_id as "entId",e.code_no as "codeNo", e.name as "name",e.sort_no as "sortNo",e.credit_code as "creditCode",e.legal_person as "legalPerson",e.business_scope as "businessScope",
+		       e.enterprise_size as "enterpriseSize",e.registered_capital as "registeredCapital",e.registration_date as "registrationDate",e.registered_address as "registeredAddress",
+		       e.credit_rating as "creditRating",e.address as "address",e.link_tel as "linkTel",e.link_man as "linkMan",e.email as "email",e.ent_type as "entType",e.ent_level as "entLevel",
+		       e.remark as "remark",e.status as "status",e.create_time as "createTime",
+		(select d1.name from invite_dic d1 where d1.org_id=e.org_id and d1.code='entLevel' and d1.key_value=e.ent_level) as "levelName",
+		(select d2.name from invite_dic d2 where d2.org_id=e.org_id and d2.code='enterpriseSize' and d2.key_value=e.enterprise_size) as "enterpriseSizeName",
+		(select d3.name from invite_dic d3 where d3.org_id=e.org_id and d3.code='entType' and d3.key_value=e.enterprise_size) as "entTypeName",
+		(select d4.name from invite_dic d4 where d4.org_id=e.org_id and d4.code='creditRating' and d4.key_value=e.credit_rating) as "creditRatingName"
+		from invite_ent e
+		where e.org_id=#{orgId}
+		<if test="entLevel!=null and entLevel!=''.toString()">
+			and e.ent_level=#{entLevel}
+		</if>
+		<if test="status!=null and status!=''.toString()">
+			and e.status=#{status}
+		</if>
+		<if test="entType!=null and entType!=''.toString()">
+			and e.ent_type=#{entType}
+		</if>
+		<if test="creditRating!=null and creditRating!=''.toString()">
+			and e.credit_rating=#{creditRating}
+		</if>
+		<if test="enterpriseSize!=null and enterpriseSize!=''.toString()">
+			and e.enterprise_size=#{enterpriseSize}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (e.name like #{keyword} or e.credit_code like #{keyword} or e.code_no like #{keyword})
+		</if>
+	</select>
+
+
+
+
+
+</mapper>
+

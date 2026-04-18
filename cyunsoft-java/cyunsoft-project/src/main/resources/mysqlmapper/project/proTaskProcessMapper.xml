@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.ProTaskProcessMapper">
+    <resultMap id="ProTaskProcess" type="com.core136.bean.project.ProTaskProcess">
+        <result column="process_id" property="processId" jdbcType="VARCHAR"/>
+        <result column="task_id" property="taskId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="finish_time" property="finishTime" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="progress" property="progress" jdbcType="DOUBLE"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getProTaskProcessList" resultType="java.util.HashMap">
+        select p.process_id as "processId",p.task_id as "taskId",p.title as "title",p.finish_time as
+        "finishTime",p.attach_id as "attachId",p.progress as "progress",p.remark as "remark",u.user_name as
+        "userName"
+        from pro_task_process p left join user_info u on p.org_id=u.org_id and p.create_user=u.account_id
+        where p.org_id=#{orgId}
+        and p.task_id=#{taskId}
+        <if test="keyword!='%%' and keyword!=''.toString() and keyword!=null">
+            and p.title like #{keyword}
+        </if>
+    </select>
+
+</mapper>
+

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.supervision.EchartsSupervisionMapper">
+
+    <select id="getBiSupervisionTypePie" resultType="java.util.HashMap">
+        select
+        i.event_type,
+        (select c.type_name from supervision_config c where c.org_id=#{orgId} and c.config_id = i.event_type) as "name",
+        count(1) as "value"
+        from
+        supervision i
+        where
+        i.org_id = #{orgId} group by i.event_type
+        order by value desc limit  0,10
+    </select>
+
+
+    <select id="getBiSupervisionStatusTypePie" resultType="java.util.HashMap">
+        select case c.status when '0' then '进行中' when '1' then '延期' when '2' then '结束' else '其它' end as "name",
+        count(1) as "value"
+        from supervision c
+        where
+        c.org_id=#{orgId} group by c.status
+    </select>
+
+    <select id="getBiSupervisionByLeadPie" resultType="java.util.HashMap">
+        select
+        c.lead_id,
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=c.lead_id) as "name",
+        count(1) as "value"
+        from
+        supervision c
+        where
+        c.org_id = #{orgId}
+        group by
+        c.lead_id
+        order by value desc
+        limit  0,10
+    </select>
+
+    <select id="getBiSupervisionByMonthLine" resultType="java.util.HashMap">
+        select count(1) as total,createTime
+        from
+        (select left(create_time, 7) as createTime
+        from supervision where org_id=#{orgId}) temp
+        where temp.createTime&gt;#{beginTime} and temp.createTime&lt;=#{endTime} group by temp.createTime
+    </select>
+
+</mapper>
+

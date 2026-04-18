@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.crm.CrmContractRecordMapper">
+    <resultMap id="CrmContractRecord" type="com.core136.bean.crm.CrmContractRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="link_man_id" property="linkManId" jdbcType="VARCHAR"/>
+        <result column="customer_id" property="customerId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="send_file" property="sendFile" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="record_type" property="recordType" jdbcType="VARCHAR"/>
+        <result column="next_visit" property="nextVisit" jdbcType="VARCHAR"/>
+        <result column="link_type" property="linkType" jdbcType="VARCHAR"/>
+        <result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getRecordListByCustomerId" resultType="java.util.HashMap">
+        select r.record_id as "recordId",r.link_man_id as "linkManId",
+        (select l.link_name from crm_link_man l where r.org_id=l.org_id and r.link_man_id=l.link_man_id) as "linkName",
+        (select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=r.create_user) as "createUserStr",
+        r.content as "content",r.attach as "attach",r.next_visit as "nextVisit",r.record_type as "recordType",r.msg_type
+        as "msgType",
+        r.create_user as "createUser",r.create_time as "createTime",r.org_id as "orgId"
+        from
+        crm_contract_record r
+        where
+        r.org_id=#{orgId} and r.customer_id = #{customerId} order by create_time desc
+    </select>
+
+	<select id="getContractRecordList" resultType="java.util.HashMap">
+		select r.record_id as "recordId",r.sort_no as "sortNo",r.link_man_id as "linkManId",r.remark as "remark",r.send_file as "sendFile",r.attach_id as "attachId",r.record_type as "recordType",
+		       r.next_visit as "nextVisit",r.link_type as "linkType",r.msg_type as "msgType",r.create_time as "createTime",r.create_user as "createUser",c.customer_code as "customerCode",c.cn_name as "cnName",
+		(select d1.name from crm_dic d1 where d1.org_id=r.org_id and d1.code='linkType' and d1.key_value=r.link_type) as "linkTypeName",r.customer_id as "customerId",
+		(select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=r.create_user) as "userName",
+		(select t.link_name from crm_link_man t where t.org_id=r.org_id and t.link_man_id=r.link_man_id) as "linkManName"
+		from crm_contract_record r left join crm_customer c on r.org_id=c.org_id and r.customer_id = c.customer_id
+		where r.org_id=#{orgId}
+		<if test="linkType!=''.toString() and linkType!=null">
+			and r.link_type =#{linkType}
+		</if>
+		<if test="recordType!=''.toString() and recordType!=null">
+			and r.record_type =#{recordType}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.create_time > #{beginTime} and r.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="opFlag!='1'.toString()">
+			and (c.keep_user=#{accountId} or c.create_user=#{accountId})
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (c.cn_name like #{keyword} or c.en_name like #{keyword} or c.customer_code like #{keyword})
+		</if>
+	</select>
+
+</mapper>
+

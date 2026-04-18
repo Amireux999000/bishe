@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.TaskProcessMapper">
+    <resultMap id="TaskProcess" type="com.core136.bean.office.TaskProcess">
+        <result column="process_id" property="processId" jdbcType="VARCHAR"/>
+        <result column="task_data_id" property="taskDataId" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="complete_time" property="completeTime" jdbcType="DOUBLE"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getProcessInfo" resultType="java.util.HashMap">
+        select p.process_id as "processId", p.content as "content",p.attach_id as "attachId",p.complete_time as "completeTime",p.progress as "pProgress",
+        d.text as "text",d.start_date as "startDate",d.progress as "progress", d.duration as "duration",d.task_data_id as "taskDataId",
+		case when p.create_user=#{accountId} then '1' else '0' end as "isMe"
+        from task_process p left join task_gantt_data d on p.org_id=d.org_id and p.task_data_id=d.task_data_id
+        where p.org_id=#{orgId}
+        and p.create_user=#{accountId}
+        and d.task_id=#{taskId}
+		order by p.complete_time desc
+    </select>
+
+
+    <select id="getMyTaskProcessList" resultType="java.util.HashMap">
+        select d.task_id as "taskId",p.process_id as "processId",d.text as "text",p.progress as
+        "progress",p.complete_time as "completeTime",
+        d.start_date as "startDate",p.progress as "pProgress",d.duration as "duration",
+        (select t5.task_type from task t5 where t5.org_id=#{orgId} and t5.task_id=d.task_id) as "taskType",
+        (select t1.task_name from task t1 where t1.org_id=#{orgId} and t1.task_id=d.task_id) as "taskName"
+        from
+        task_process p left join task_gantt_data d on p.org_id=d.org_id and p.task_data_id=d.task_data_id left join task
+        t3 on t3.org_id=p.org_id and t3.task_id=d.task_id
+        where
+        p.org_id=#{orgId}
+        and p.create_user=#{accountId}
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (t3.task_name like #{keyword} or d.text like #{keyword})
+        </if>
+        <if test="taskType!=''.toString() and taskType!=null">
+            and t3.task_type = #{taskType}
+        </if>
+        <if test="createUser!=''.toString() and createUser!=null">
+            and t3.charge_account_id=#{createUser}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and p.complete_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and p.complete_time > #{beginTime} and p.complete_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (t3.task_name like #{keyword} or d.text like #{keyword})
+        </if>
+    </select>
+
+</mapper>
+

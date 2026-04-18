@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesEnterMapper">
+	<resultMap id="ArchivesEnter" type="com.core136.bean.archives.ArchivesEnter">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="subject" property="subject" jdbcType="VARCHAR"/>
+		<result column="file_quantity" property="fileQuantity" jdbcType="INTEGER"/>
+		<result column="pages" property="pages" jdbcType="INTEGER"/>
+		<result column="archives_enter_type" property="archivesEnterType" jdbcType="VARCHAR"/>
+		<result column="archives_source" property="archivesSource" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<select id="getArchivesEnterList" resultType="java.util.HashMap">
+		select e.title as "title",e.record_id as "recordId",e.attach_id as "attachId",e.subject as "subject",e.file_quantity as "fileQuantity",
+		       e.pages as "pages",e.archives_enter_type as "archivesEnterType",e.remark as "remark",e.status as "status",e.create_time as "createTime",
+		(select d.name from archives_dic d where d.org_id=e.org_id and d.code='archivesSource' and d.key_value=e.archives_source) as "archivesSourceName",
+		(select d1.name from archives_dic d1 where d1.org_id=e.org_id and d1.code='archivesEnterType' and d1.key_value=e.archives_enter_type) as "archivesEnterTypeName",
+		u.user_name as "createUserName"
+		from archives_enter e left join user_info u on e.org_id=u.org_id and e.create_user=u.account_id
+		where e.org_id=#{orgId}
+		<if test="status!=''.toString() and status!=null">
+			and e.status = #{status}
+		</if>
+		<if test="opFlag!='1'.toString()">
+			and e.create_user=#{accountId}
+		</if>
+		<if test="archivesSource!=''.toString() and archivesSource!=null">
+			and e.archives_source = #{archivesSource}
+		</if>
+		<if test="archivesEnterType!=''.toString() and archivesEnterType!=null">
+			and e.archives_enter_type = #{archivesEnterType}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and e.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and e.create_time > #{beginTime} and e.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (e.title like #{keyword} or e.subject like #{keyword})
+		</if>
+	</select>
+
+
+</mapper>
+

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrTrainRecordMapper">
+    <resultMap id="HrTrainRecord" type="com.core136.bean.hr.HrTrainRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="train_code" property="trainCode" jdbcType="VARCHAR"/>
+        <result column="channel" property="channel" jdbcType="VARCHAR"/>
+        <result column="course_type" property="courseType" jdbcType="VARCHAR"/>
+        <result column="hold_dept" property="holdDept" jdbcType="VARCHAR"/>
+        <result column="charge_person" property="chargePerson" jdbcType="VARCHAR"/>
+        <result column="user_count" property="userCount" jdbcType="INTEGER"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="institution_name" property="institutionName" jdbcType="VARCHAR"/>
+        <result column="institution_user" property="institutionUser" jdbcType="VARCHAR"/>
+        <result column="institution_contact" property="institutionContact" jdbcType="VARCHAR"/>
+        <result column="course_name" property="courseName" jdbcType="VARCHAR"/>
+        <result column="course_time" property="courseTime" jdbcType="VARCHAR"/>
+        <result column="founds" property="founds" jdbcType="DOUBLE"/>
+        <result column="approved_user" property="approvedUser" jdbcType="VARCHAR"/>
+        <result column="join_dept" property="joinDept" jdbcType="VARCHAR"/>
+        <result column="join_user" property="joinUser" jdbcType="VARCHAR"/>
+        <result column="join_user_level " property="joinUserLevel" jdbcType="VARCHAR"/>
+        <result column="train_requires" property="trainRequires" jdbcType="VARCHAR"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="approved_time" property="approvedTime" jdbcType="VARCHAR"/>
+        <result column="idea_text" property="ideaText" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="DOUBLE"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrTrainRecordList" resultType="java.util.HashMap">
+        select h.record_id as "recordId",h.sort_no as "sortNo",h.title as "title",h.train_code as "trainCode",h.channel as "channel", h.course_type as "courseType",h.hold_dept as "holdDept",
+        h.charge_person as "chargePerson",h.user_count as "userCount",h.address as "address",h.institution_name as "institutionName",h.institution_user as "institutionUser",h.institution_contact as "institutionContact",
+    	h.course_name as "courseName",h.course_time as "courseTime",h.founds as "founds",h.approved_user as "approvedUser",h.join_user as "joinUser",h.join_dept as "joinDept",h.join_user_level as "joinUserLevel",
+        h.train_requires as "trainRequires",h.description as "description",h.status as "status",h.approved_time as "approvedTime",h.idea_text as "ideaText",h.attach_id as "attachId",h.begin_time as "beginTime",
+        h.end_time as "endTime",h.remark as "remark",h.create_time as "createTime",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='channelType' and c1.key_value=h.channel) as "channelName",
+		(select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='courseType' and c2.key_value=h.course_type) as "courseTypeName"
+        from hr_train_record h
+        where h.org_id=#{orgId}
+        and h.create_user=#{createUser}
+        <if test="channel!=null and channel!=''.toString()">
+            and h.channel=#{channel}
+        </if>
+        <if test="courseType!=null and courseType!=''.toString()">
+            and h.course_type=#{courseType}
+        </if>
+        <if test="status!=null and status!=''.toString()">
+            and h.status=#{status}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.begin_time > #{beginTime} and h.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and h.title like #{keyword}
+        </if>
+    </select>
+
+
+    <select id="getHrTrainRecordApprovedList" resultType="java.util.HashMap">
+		select h.record_id as "recordId",h.sort_no as "sortNo",h.title as "title",h.train_code as "trainCode",h.channel as "channel", h.course_type as "courseType",h.hold_dept as "holdDept",
+		h.charge_person as "chargePerson",h.user_count as "userCount",h.address as "address",h.institution_name as "institutionName",h.institution_user as "institutionUser",h.institution_contact as "institutionContact",
+		h.course_name as "courseName",h.course_time as "courseTime",h.founds as "founds",h.approved_user as "approvedUser",h.join_user as "joinUser",h.join_dept as "joinDept",h.join_user_level as "joinUserLevel",
+		h.train_requires as "trainRequires",h.description as "description",h.status as "status",h.approved_time as "approvedTime",h.idea_text as "ideaText",h.attach_id as "attachId",h.begin_time as "beginTime",
+		h.end_time as "endTime",h.remark as "remark",h.create_time as "createTime",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='channelType' and c1.key_value=h.channel) as "channelName",
+		(select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='courseType' and c2.key_value=h.course_type) as "courseTypeName"
+		from hr_train_record h
+		where h.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and h.approved_user=#{accountId}
+		</if>
+		<if test="channel!=null and channel!=''.toString()">
+			and h.channel=#{channel}
+		</if>
+		<if test="courseType!=null and courseType!=''.toString()">
+			and h.course_type=#{courseType}
+		</if>
+		<if test="status!=null and status!=''.toString()">
+			and h.status=#{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.begin_time > #{beginTime} and h.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+			and h.title like #{keyword}
+		</if>
+    </select>
+
+</mapper>
+

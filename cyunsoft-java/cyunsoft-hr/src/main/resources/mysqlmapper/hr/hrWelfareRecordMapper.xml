@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrWelfareRecordMapper">
+    <resultMap id="HrWelfareRecord" type="com.core136.bean.hr.HrWelfareRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="welfare_type" property="welfareType" jdbcType="VARCHAR"/>
+        <result column="year" property="year" jdbcType="VARCHAR"/>
+        <result column="month" property="mont" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="DOUBLE"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getHrWelfareRecordList" resultType="java.util.HashMap">
+        select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.title as "title",h.year as "year",h.month as "month",h.amount as "amount",
+        h.remark as "remark",h.create_time as "createTime",h.welfare_type as "welfareType",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='welfareType' and c1.key_value=h.welfare_type) as "welfareTypeName",
+        (select u.user_name from hr_user u where u.org_id=#{orgId} and u.user_id=h.user_id) as "userName"
+        from hr_welfare_record h
+        where h.org_id=#{orgId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.create_time > #{beginTime} and h.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="welfareType!=null and welfareType!=''.toString()">
+            and h.welfare_type=#{welfareType}
+        </if>
+        <if test="userId!=null and userId!=''.toString()">
+            and h.user_id=#{userId}
+        </if>
+        <if test="keyword!='%%'.toString() and keyword!=null and keyword!=''.toString()">
+            and h.title like #{keyword}
+        </if>
+    </select>
+
+
+</mapper>
+

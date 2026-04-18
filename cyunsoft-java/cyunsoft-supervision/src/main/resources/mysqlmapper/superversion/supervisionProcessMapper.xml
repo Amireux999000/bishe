@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+        namespace="com.core136.mapper.supervision.SupervisionProcessMapper">
+    <resultMap id="SupervisionProcess" type="com.core136.bean.supervision.SupervisionProcess">
+        <result column="process_id" property="processId" jdbcType="INTEGER"/>
+        <result column="supervision_id" property="supervisionId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="score" property="score" jdbcType="INTEGER"/>
+        <result column="holder" property="holder" jdbcType="VARCHAR"/>
+        <result column="operator" property="operator" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="progress" property="progress" jdbcType="DOUBLE"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="finish_time" property="finishTime" jdbcType="VARCHAR"/>
+        <result column="change_user" property="changeUser" jdbcType="VARCHAR"/>
+        <result column="change_time" property="changeTime" jdbcType="VARCHAR"/>
+        <result column="change_status" property="changeStatus" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getSupervisionProcessForSelect" resultType="java.util.HashMap">
+		select process_id as "value",title as "label"
+		from supervision_process
+		where org_id=#{orgId}
+		<if test="processId!= ''.toString() and processId!=null ">
+			and process_id = #{processId}
+		</if>
+		<if test="opFlag!='1'.toString()">
+			and holder=#{accountId}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and title like#{keyword}
+		</if>
+		order by create_time desc
+	</select>
+
+    <select id="getSupervisionProcessList" resultType="java.util.HashMap">
+        select tmp.process_id as "processId",tmp.supervision_id as "supervisionId",tmp.title as "title",tmp.begin_time as "beginTime",tmp.score as "score",tmp.progress as "progress",
+               tmp.end_time as "endTime",tmp.status as "status",s.event_type as "eventType",tmp.create_time as "createTime",tmp.attach_id as "attachId",
+        (select c.type_name from supervision_config c where c.org_id=tmp.org_id and c.config_id=s.event_type) as "typeName",tmp.remark as "remark",tmp.operator as "operator",
+        (select u.user_name from user_info u where u.org_id=tmp.org_id  and u.account_id=s.lead_id) as "leadUserName",
+        (select u1.user_name from user_info u1 where u1.org_id=tmp.org_id  and u1.account_id=tmp.holder) as "holderUserName"
+        from supervision_process tmp left join supervision s on tmp.org_id=s.org_id and tmp.supervision_id=s.supervision_id
+        where tmp.org_id=#{orgId}
+        and tmp.holder = #{accountId}
+        and (tmp.status = '0' or tmp.status='1')
+        <if test="eventType!= ''.toString() and eventType!=null ">
+            and s.event_type = #{eventType}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and tmp.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and tmp.create_time > #{beginTime} and tmp.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and tmp.title like#{keyword}
+        </if>
+    </select>
+
+	<select id="getSupervisionProcessForChangeList" resultType="java.util.HashMap">
+		select tmp.process_id as "processId",tmp.supervision_id as "supervisionId",tmp.title as "title",tmp.begin_time as "beginTime",tmp.score as "score",tmp.progress as "progress",
+		tmp.end_time as "endTime",tmp.status as "status",s.event_type as "eventType",tmp.create_time as "createTime",tmp.attach_id as "attachId",
+		(select c.type_name from supervision_config c where c.org_id=tmp.org_id and c.config_id=s.event_type) as "typeName",tmp.remark as "remark",tmp.operator as "operator",
+		(select u.user_name from user_info u where u.org_id=tmp.org_id  and u.account_id=s.lead_id) as "leadUserName",
+		(select u1.user_name from user_info u1 where u1.org_id=tmp.org_id  and u1.account_id=tmp.holder) as "holderUserName"
+		from supervision_process tmp left join supervision s on tmp.org_id=s.org_id and tmp.supervision_id=s.supervision_id
+		where tmp.org_id=#{orgId}
+		and tmp.change_user = #{accountId}
+		and tmp.change_status='0'
+		<if test="eventType!= ''.toString() and eventType!=null ">
+			and s.event_type = #{eventType}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and tmp.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and tmp.create_time > #{beginTime} and tmp.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and tmp.title like#{keyword}
+		</if>
+	</select>
+
+	<select id="getControlProcessList" resultType="java.util.HashMap">
+		select tmp.process_id as "processId",tmp.supervision_id as "supervisionId",tmp.title as "title",tmp.begin_time as "beginTime",tmp.score as "score",tmp.progress as "progress",
+		tmp.end_time as "endTime",tmp.status as "status",s.event_type as "eventType",tmp.create_time as "createTime",tmp.attach_id as "attachId",
+		(select c.type_name from supervision_config c where c.org_id=tmp.org_id and c.config_id=s.event_type) as "typeName",tmp.remark as "remark",tmp.operator as "operator",
+		(select u.user_name from user_info u where u.org_id=tmp.org_id  and u.account_id=s.lead_id) as "leadUserName",
+		(select u1.user_name from user_info u1 where u1.org_id=tmp.org_id  and u1.account_id=tmp.holder) as "holderUserName"
+		from supervision_process tmp left join supervision s on tmp.org_id=s.org_id and tmp.supervision_id=s.supervision_id
+		where tmp.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and s.lead_id=#{accountId}
+		</if>
+		<if test="supervisionId!=null and supervisionId!=''.toString()">
+			and tmp.supervision_id=#{supervisionId}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and tmp.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and tmp.create_time > #{beginTime} and tmp.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and(tmp.title like #{keyword})
+		</if>
+	</select>
+
+    <select id="getSupervisionProcessListForSelect" resultType="java.util.HashMap">
+        select p.process_id as "processId",p.title as "title",s.title as "sTitle"
+        from supervision_process p left join supervision s on p.org_id=s.org_id and  p.supervision_id=s.supervision_id
+        where p.org_id=#{orgId}
+          and p.holder = #{accountId}
+          and p.status!='2'
+    </select>
+    <select id="getAllSupervisionProcessForDesk" resultType="java.util.HashMap">
+        select p.supervision_id as "supervisionId",p.process_id as "processId",p.title as "title",p.change_time as
+        "changTime",p.change_user as "changeUser",u.user_name as "changeUesrName",
+        p.end_time as "endTime",p.begin_time as "beginTime"
+        from supervision_process p left join user_info u on p.org_id=u.org_id and u.account_id=p.change_user
+        where p.org_id=#{orgId}
+        and p.change_status='1'
+    </select>
+
+    <select id="getOldProcessList" resultType="java.util.HashMap">
+        select tmp.process_id as "processId",tmp.supervision_id as "supervisionId",tmp.title as "title",tmp.begin_time
+        as "beginTime",tmp.end_time as "endTime",
+        tmp.status as "status",tmp.progress as "progress",tmp.finish_time as "finishTime",
+        (select c.type_name from supervision_config c where c.org_id=#{orgId} and c.config_id=s.event_type) as
+        "typeName",tmp.create_time as "createTime",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=tmp.create_user) as
+        "createUserName"
+        from supervision_process tmp left join supervision s on tmp.org_id=s.org_id and
+        tmp.supervision_id=s.supervision_id
+        where tmp.org_id=#{orgId}
+        and tmp.holder = #{accountId}
+        and tmp.status='2'
+        <if test="beginTime!=null and beginTime!=''.toString()">
+            and tmp.create_time &gt;=#{beginTime}
+        </if>
+        <if test="endTime!=''.toString() and endTime!=null">
+            and tmp.create_time &lt;=#{endTime}
+        </if>
+        <if test="eventType!=null and eventType!=''.toString()">
+            and s.event_type=#{eventType}
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and(s.title like #{keyword})
+        </if>
+    </select>
+
+    <select id="getSupervisionProcessListForDesk" resultType="java.util.HashMap">
+		select tmp.process_id as "processId",tmp.supervision_id as "supervisionId",tmp.title as "title",tmp.begin_time as "beginTime",tmp.score as "score",tmp.progress as "progress",
+			   tmp.end_time as "endTime",tmp.status as "status",s.event_type as "eventType",tmp.create_time as "createTime",tmp.attach_id as "attachId",
+			   (select c.type_name from supervision_config c where c.org_id=tmp.org_id and c.config_id=s.event_type) as "typeName",tmp.remark as "remark",tmp.operator as "operator",
+			   (select u.user_name from user_info u where u.org_id=tmp.org_id  and u.account_id=s.lead_id) as "leadUserName",
+			   (select u1.user_name from user_info u1 where u1.org_id=tmp.org_id  and u1.account_id=tmp.holder) as "holderUserName"
+		from supervision_process tmp left join supervision s on tmp.org_id=s.org_id and tmp.supervision_id=s.supervision_id
+        where tmp.org_id=#{orgId}
+        and tmp.holder = #{accountId}
+        and (tmp.status = '0' or tmp.status='1')
+        order by tmp.create_time desc limit  0,5
+    </select>
+
+    <select id="getQuerySupervisionForDept" resultType="java.util.HashMap">
+        select d.dept_id as "deptId",d.parent_id as "parentId", (select count(1) from supervision s1 where s1.org_id=#{orgId}
+        and s1.create_user in(select u.account_id from user_info u where u.org_id=#{orgId} and u.dept_id=d.dept_id)
+        )as "createCount",
+        (select count(1) from supervision s2 where s2.org_id=#{orgId}
+        and s2.lead_id in(select u.account_id from user_info u where u.org_id=#{orgId} and u.dept_id=d.dept_id)
+        )as "leadCount",
+        (select count(1) from supervision s3 where s3.org_id=#{orgId}
+        and s3.handed_user in(select u.account_id from user_info u where u.org_id=#{orgId} and u.dept_id=d.dept_id)
+        )as "handedCount",
+        (select count(1) from supervision s4 where s4.org_id=#{orgId} and s4.status='0'
+        and s4.lead_id in(select u.account_id from user_info u where u.org_id=#{orgId} and u.dept_id=d.dept_id)
+        )as "doinCount",
+        (select count(1) from supervision S5 where S5.org_id=#{orgId} and S5.status='1'
+        and S5.lead_id in(select u.account_id from user_info u where u.org_id=#{orgId} and u.dept_id=d.dept_id)
+        )as "delayCount",
+        (select count(1) from supervision S6 where S6.org_id=#{orgId} and S6.status='2'
+        and S6.lead_id in(select u.account_id from user_info u where u.org_id=#{orgId} and u.dept_id=d.dept_id)
+        )as "endCount",d.dept_name as "name"
+        from unit_dept d
+        where
+        d.org_id=#{orgId}
+        order by d.sort_no asc
+    </select>
+
+</mapper>
+

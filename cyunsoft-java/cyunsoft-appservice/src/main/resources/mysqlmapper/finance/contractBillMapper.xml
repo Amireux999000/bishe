@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.ContractBillMapper">
+    <resultMap id="ContractBill" type="com.core136.bean.finance.ContractBill">
+        <result column="bill_id" property="billId" jdbcType="VARCHAR"/>
+        <result column="bill_code" property="billCode" jdbcType="VARCHAR"/>
+        <result column="contract_id" property="contractId" jdbcType="VARCHAR"/>
+        <result column="contract_json" property="contractJson" jdbcType="VARCHAR"/>
+        <result column="bill_type" property="billType" jdbcType="VARCHAR"/>
+        <result column="is_open" property="isOpen" jdbcType="VARCHAR"/>
+        <result column="total" property="total" jdbcType="DOUBLE"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="bill_time" property="billTime" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getContractBillTop" resultType="java.util.HashMap">
+        select b.bill_id as "billId",c.title as "title",b.bill_code as "billCode",c.title as "customerName",b.total as
+        "total",b.bill_type as "billType",b.is_open as "isOpen",b.bill_time as "billTime",
+        (select d.name from sys_dic d where d.org_id=b.org_id and d.code='billType' and d.key_value=b.bill_type) as "billTypeName"
+        from contract_bill b left join contract c on b.org_id=c.org_id and b.contract_id=c.contract_id
+        where b.org_id=#{orgId}
+        order by b.bill_time desc limit  0,10
+    </select>
+
+    <select id="getContractBillList" resultType="java.util.HashMap">
+        select b.bill_id as "billId",b.bill_code as "billCode",b.contract_id as "contractId",b.is_open as "isOpen",b.total as "total",b.contract_json as "contractJson",
+        (select d.name from sys_dic d where d.org_id=b.org_id and d.code='billType' and d.key_value=b.bill_type) as "billTypeName",
+        b.bill_time as "billTime",b.bill_type as "billType",c.title as "title",c.contract_type as "contractType",b.remark as "remark",b.status as "status",b.attach_id as "attachId"
+        from
+        contract_bill b left join contract c on b.org_id=c.org_id and b.contract_id=c.contract_id
+        where
+        b.org_id=#{orgId}
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and b.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and b.create_time > #{beginTime} and b.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="isOpen!=''.toString() and isOpen!=null">
+            and b.is_open = #{isOpen}
+        </if>
+        <if test="billType!=''.toString() and billType!=null">
+            and b.bill_type=#{billType}
+        </if>
+        <if test="status!=''.toString() and status!=null">
+            and b.status=#{status}
+        </if>
+        <if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+            and(b.bill_code like #{keyword} or c.title like #{keyword} or b.total like #{keyword})
+        </if>
+    </select>
+
+</mapper>
+

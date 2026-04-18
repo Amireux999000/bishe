@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesLibraryMapper">
+	<resultMap id="ArchivesLibrary" type="com.core136.bean.archives.ArchivesLibrary">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+		<result column="code_no" property="codeNo" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="manager" property="manager" jdbcType="VARCHAR"/>
+		<result column="frame_id" property="frameId" jdbcType="VARCHAR"/>
+		<result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+		<result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+		<result column="classified_level" property="classifiedLevel" jdbcType="VARCHAR"/>
+		<result column="storage_period" property="storagePeriod" jdbcType="INTEGER"/>
+		<result column="begin_num" property="beginNum" jdbcType="INTEGER"/>
+		<result column="end_num" property="endNum" jdbcType="INTEGER"/>
+		<result column="current_num" property="currentNum" jdbcType="INTEGER"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+	<select id="getArchivesLibraryList" resultType="java.util.HashMap">
+		select l.record_id as "recordId",l.sort_no as "sortNo",l.title as "title",l.manager as "manager",l.code_no as "codeNo",
+		       l.frame_id as "frameId",l.begin_time as "beginTime",l.end_time as "endTime",l.classified_level as "classifiedLevel",
+		       l.storage_period as "storagePeriod",l.begin_num as "beginNum",l.end_num as "endNum",l.current_num as "currentNum",l.status as "status",
+		       l.remark as "remark",l.status as "status",l.create_time as "createTime",l.create_user as "createUser",u.user_name as "managerUserName",
+			   (select f.code_no from archives_frame f where f.org_id=l.org_id and f.frame_id=l.frame_id) as "frameCodeNo",
+			   (select d.name from archives_dic d where d.org_id=l.org_id and d.code='archivesSmLevel' and d.key_value=l.classified_level) as "classifiedLevelName"
+		from archives_library l left join user_info u on l.org_id=u.org_id and l.manager=u.account_id
+		where l.org_id=#{orgId}
+		<if test="status!=''.toString() and status!=null">
+			and l.status = #{status}
+		</if>
+		<if test="storagePeriod!=null">
+			<choose>
+				<when test="storagePeriod>10">
+					and l.storage_period > #{storagePeriod}
+				</when>
+				<otherwise>
+					and l.storage_period = #{storagePeriod}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="classifiedLevel!=''.toString() and classifiedLevel!=null">
+			and l.classified_level = #{classifiedLevel}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (l.title like #{keyword} or l.code_no like #{keyword})
+		</if>
+	</select>
+
+
+</mapper>
+

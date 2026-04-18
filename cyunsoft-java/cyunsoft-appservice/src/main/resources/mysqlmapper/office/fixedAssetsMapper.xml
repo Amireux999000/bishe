@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.FixedAssetsMapper">
+    <resultMap id="FixedAssets" type="com.core136.bean.office.FixedAssets">
+        <result column="assets_id" property="assetsId" jdbcType="VARCHAR"/>
+        <result column="sort_id" property="sortId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="assets_name" property="assetsName" jdbcType="VARCHAR"/>
+        <result column="assets_code" property="assetsCode" jdbcType="VARCHAR"/>
+        <result column="own_dept" property="ownDept" jdbcType="VARCHAR"/>
+        <result column="model" property="model" jdbcType="VARCHAR"/>
+        <result column="brand" property="brand" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="unit" property="unit" jdbcType="VARCHAR"/>
+        <result column="storage_id" property="storageId" jdbcType="VARCHAR"/>
+        <result column="purchase_price" property="purchasePrice" jdbcType="VARCHAR"/>
+        <result column="depreciation" property="depreciation" jdbcType="VARCHAR"/>
+        <result column="purchase_time" property="purchaseTime" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getFixedAssetsList" resultType="java.util.HashMap">
+        select f.assets_id as "assetsId",f.sort_no as "sortNo",f.assets_name as "assetsName",f.assets_code as "assetsCode",f.own_dept as "ownDept",f.brand as brand,f.model as "model",
+               f.attach_id as "attachId",f.remark as "remark",f.unit as "unit",f.storage_id as "storageId",f.depreciation as "depreciation",f.purchase_time as "purchaseTime",f.status as "status",
+               f.create_time as "createTime",f.sort_id as "sortId", s.sort_name as "sortName",f.purchase_price as "purchasePrice",
+        (select st.storage_name from fixed_assets_storage st where st.org_id=f.org_id and st.storage_id=f.storage_id) as "storageName",
+		(select d.name from sys_dic d where d.org_id=f.org_id and d.code='unit' and d.key_value=f.unit) as "unitName",
+        (select d1.dept_name from unit_dept d1 where d1.org_id=f.org_id and d1.dept_id=f.own_dept) as "ownDeptName",f.status as "status"
+        from fixed_assets f left join fixed_assets_sort s on s.org_id=f.org_id and s.sort_id=f.sort_id
+        where
+        f.org_id=#{orgId}
+        <if test="sortId!=null and sortId!=''.toString()">
+            and f.sort_id = #{sortId}
+        </if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (f.assets_name like #{keyword} or f.assets_code like #{keyword})
+		</if>
+    </select>
+
+    <select id="getFixedAssetsById" resultType="java.util.HashMap">
+        select f.assets_id as "assetsId",f.sort_no as "sortNo",f.assets_name as "assetsName",f.assets_code as "assetsCode",f.own_dept as "ownDept",f.brand as brand,f.model as "model",
+        f.attach_id as "attachId",f.remark as "remark",f.unit as "unit",f.storage_id as "storageId",f.depreciation as "depreciation",f.purchase_time as "purchaseTime",f.status as "status",
+        f.create_time as "createTime",f.sort_id as "sortId", s.sort_name as "sortName",f.purchase_price as "purchasePrice",
+        (select st.storage_name from fixed_assets_storage st where st.org_id=f.org_id and st.storage_id=f.storage_id) as "storageName",
+        (select d.name from sys_dic d where d.org_id=f.org_id and d.code='unit' and d.key_value=f.unit) as "unitName",
+        (select d1.dept_name from unit_dept d1 where d1.org_id=f.org_id and d1.dept_id=f.own_dept) as "ownDeptName",f.status as "status"
+        from fixed_assets f left join fixed_assets_sort s on s.org_id=f.org_id and s.sort_id=f.sort_id
+        where
+        f.org_id=#{orgId}
+        and f.assets_id=#{assetsId}
+    </select>
+
+
+	<select id="getApplyFixedAssetsList" resultType="java.util.HashMap">
+		select f.assets_id as "assetsId",f.sort_no as "sortNo",f.assets_name as "assetsName",f.assets_code as "assetsCode",f.own_dept as "ownDept",f.brand as brand,f.model as "model",
+		f.attach_id as "attachId",f.remark as "remark",f.unit as "unit",f.storage_id as "storageId",f.depreciation as "depreciation",f.purchase_time as "purchaseTime",f.status as "status",
+		f.create_time as "createTime",f.sort_id as "sortId", s.sort_name as "sortName",f.purchase_price as "purchasePrice",
+		(select st.storage_name from fixed_assets_storage st where st.org_id=f.org_id and st.storage_id=f.storage_id) as "storageName",
+		(select d.name from sys_dic d where d.org_id=f.org_id and d.code='unit' and d.key_value=f.unit) as "unitName",
+		(select d1.dept_name from unit_dept d1 where d1.org_id=f.org_id and d1.dept_id=f.own_dept) as "ownDeptName",f.status as "status"
+		from fixed_assets f left join fixed_assets_sort s on s.org_id=f.org_id and s.sort_id=f.sort_id
+		where
+		f.org_id=#{orgId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (f.assets_name like #{keyword} or f.assets_code like #{keyword})
+		</if>
+		<if test="sortId!=''.toString() and sortId!=null">
+			and f.sort_id = #{sortId}
+		</if>
+		and f.status = '0'
+	</select>
+
+
+
+	<select id="queryFixedAssetsList" resultType="java.util.HashMap">
+		select f.assets_id as "assetsId",f.sort_no as "sortNo",f.assets_name as "assetsName",f.assets_code as "assetsCode",f.own_dept as "ownDept",f.brand as brand,f.model as "model",
+		f.attach_id as "attachId",f.remark as "remark",f.unit as "unit",f.storage_id as "storageId",f.depreciation as "depreciation",f.purchase_time as "purchaseTime",f.status as "status",
+		f.create_time as "createTime",f.sort_id as "sortId", s.sort_name as "sortName",f.purchase_price as "purchasePrice",
+		(select st.storage_name from fixed_assets_storage st where st.org_id=f.org_id and st.storage_id=f.storage_id) as "storageName",
+		(select d.name from sys_dic d where d.org_id=f.org_id and d.code='unit' and d.key_value=f.unit) as "unitName",
+		(select d1.dept_name from unit_dept d1 where d1.org_id=f.org_id and d1.dept_id=f.own_dept) as "ownDeptName",f.status as "status"
+		from fixed_assets f left join fixed_assets_sort s on s.org_id=f.org_id and s.sort_id=f.sort_id
+        where
+        f.org_id=#{orgId}
+        <if test="sortId!=''.toString() and sortId!=null">
+            and f.sort_id = #{sortId}
+        </if>
+        <if test="ownDept!=''.toString() and ownDept!=null">
+            and f.own_dept = #{ownDept}
+        </if>
+        <if test="status!=''.toString() and status!=null">
+            and f.status = #{status}
+        </if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (f.assets_name like #{keyword} or f.assets_code like #{keyword})
+		</if>
+    </select>
+
+    <select id="getAllocationList" resultType="java.util.HashMap">
+        select a.apply_id as "applyId",a.title as "title",f.assets_name as "assetsName",f.assets_code as "assetsCode",f.brand as brand,f.model as "model",f.own_dept as "ownDept",f.status as "status",
+        (select temp.dept_name from unit_dept temp where temp.org_id=#{orgId} and temp.dept_id=f.own_dept) as "ownDeptName",
+        f.attach_id as "attachId",f.remark as "remark",f.unit as "unit",f.storage_id as "storageId",f.depreciation as "depreciation",f.purchase_time as "purchaseTime",
+        f.create_time as "createTime",f.sort_id as "sortId", f.purchase_price as "purchasePrice",
+        (select d.name from sys_dic d where d.org_id=f.org_id and d.code='unit' and d.key_value=f.unit) as "unitName",
+        (select temp.dept_name from unit_dept temp where temp.org_id=#{orgId} and temp.dept_id=a.used_dept) as "usedDeptName"
+        from fixed_assets_apply a left join fixed_assets f on a.org_id=#{orgId} and f.assets_id=a.assets_id
+        where a.org_id=#{orgId} and f.status='0' and a.status='1'
+        and f.assets_id in (select assets_id from fixed_assets_apply b where b.org_id=#{orgId} and b.status='1')
+        <if test="applyUser!=''.toString() and applyUser!=null">
+            and a.create_user=#{applyUser}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and a.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and a.create_time > #{beginTime} and a.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="sortId!=''.toString() and sortId!=null">
+            and f.sort_id = #{sortId}
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (f.assets_name like #{keyword} or f.assets_code like #{keyword})
+        </if>
+    </select>
+
+
+</mapper>
+

@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+        namespace="com.core136.mapper.supervision.SupervisionMapper">
+    <resultMap id="Supervision" type="com.core136.bean.supervision.Supervision">
+        <result column="supervision_id" property="supervisionId" jdbcType="VARCHAR"/>
+        <result column="lead_id" property="leadId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="level_id" property="levelId" jdbcType="VARCHAR"/>
+        <result column="subheading" property="subheading" jdbcType="VARCHAR"/>
+        <result column="event_type" property="eventType" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="handed_user" property="handedUser" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="join_user" property="joinUser" jdbcType="VARCHAR"/>
+        <result column="finish_time" property="finishTime" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="finish_remark" property="finishRemark" jdbcType="VARCHAR"/>
+        <result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+	<select id="getSupervisionById" resultType="java.util.HashMap">
+		select tmp.supervision_id as "supervisionId",tmp.sort_no as "sortNo",tmp.lead_id as "leadId",tmp.title as "title",tmp.level_id as "levelId",
+		tmp.subheading as "subheading",tmp.event_type as "eventType",tmp.begin_time as "beginTime",tmp.end_time as "endTime",tmp.handed_user as "handedUser",
+		tmp.status as "status",tmp.join_user as "joinUser",tmp.finish_time as "finishTime",tmp.attach_id as "attachId",tmp.remark as "remark",
+		tmp.msg_type as "msgType",tmp.create_time as createTime,t.type_name as "typeName",tmp.finish_remark as "finishRemark",
+		(select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=tmp.handed_user) as "handedUserName",
+		(select s.user_name from user_info s where s.org_id=#{orgId} and s.account_id=tmp.lead_id) as "leadUserName",
+		(select d.name from sys_dic d where d.org_id=tmp.org_id and d.code='supervisionLevel' and d.key_value=tmp.level_id) as "levelName"
+		from supervision tmp left join supervision_config t on t.org_id=#{orgId} and t.config_id=tmp.event_type
+		where tmp.org_id=#{orgId}
+		and tmp.supervision_id=#{supervisionId}
+	</select>
+
+
+	<select id="getSupervisionListByType" resultType="java.util.HashMap">
+		select supervision_id as "id", title as "name",'false' as "isParent",event_type as "parentId"
+		from supervision
+		where org_id=#{orgId}
+		and event_type = #{eventType}
+		order by sort_no desc
+	</select>
+
+	<select id="getSupervisionList" resultType="java.util.HashMap">
+		select tmp.supervision_id as "supervisionId",tmp.sort_no as "sortNo",tmp.lead_id as "leadId",tmp.title as "title",tmp.level_id as "levelId",
+		tmp.subheading as "subheading",tmp.event_type as "eventType",tmp.begin_time as "beginTime",tmp.end_time as "endTime",tmp.handed_user as "handedUser",
+		tmp.status as "status",tmp.join_user as "joinUser",tmp.finish_time as "finishTime",tmp.attach_id as "attachId",tmp.remark as "remark",
+		tmp.msg_type as "msgType",tmp.create_time as createTime,t.type_name as "typeName",tmp.finish_remark as "finishRemark",
+		(select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=tmp.handed_user) as "handedUserName",
+		(select s.user_name from user_info s where s.org_id=#{orgId} and s.account_id=tmp.lead_id) as "leadUserName",
+		(select d.name from sys_dic d where d.org_id=tmp.org_id and d.code='supervisionLevel' and d.key_value=tmp.level_id) as "levelName"
+		from supervision tmp left join supervision_config t on t.org_id=#{orgId} and t.config_id=tmp.event_type
+		where tmp.org_id=#{orgId}
+		and tmp.create_user = #{accountId}
+		<if test="eventType!= ''.toString() and eventType!=null ">
+			and tmp.event_type = #{eventType}
+		</if>
+		<if test="handedUser!= ''.toString() and handedUser!=null ">
+			and tmp.handed_user = #{handedUser}
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and tmp.status =#{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and tmp.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and tmp.create_time > #{beginTime} and tmp.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (tmp.title like#{keyword} or tmp.subheading like #{keyword})
+		</if>
+	</select>
+
+    <select id="getQueryOldSupervisionList" resultType="java.util.HashMap">
+		select tmp.supervision_id as "supervisionId",tmp.sort_no as "sortNo",tmp.lead_id as "leadId",tmp.title as "title",tmp.level_id as "levelId",
+		tmp.subheading as "subheading",tmp.event_type as "eventType",tmp.begin_time as "beginTime",tmp.end_time as "endTime",tmp.handed_user as "handedUser",
+		tmp.status as "status",tmp.join_user as "joinUser",tmp.finish_time as "finishTime",tmp.attach_id as "attachId",tmp.remark as "remark",
+		tmp.msg_type as "msgType",tmp.create_time as createTime,t.type_name as "typeName",tmp.finish_remark as "finishRemark",
+		(select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=tmp.handed_user) as "handedUserName",
+		(select s.user_name from user_info s where s.org_id=#{orgId} and s.account_id=tmp.lead_id) as "leadUserName",
+		(select d.name from sys_dic d where d.org_id=tmp.org_id and d.code='supervisionLevel' and d.key_value=tmp.level_id) as "levelName"
+		from supervision tmp left join supervision_config t on t.org_id=#{orgId} and t.config_id=tmp.event_type
+        where tmp.org_id=#{orgId}
+        <if test="eventType!= ''.toString() and eventType!=null ">
+            and tmp.event_type = #{eventType}
+        </if>
+        <if test="handedUser!= ''.toString() and handedUser!=null ">
+            and tmp.handed_user = #{handedUser}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and tmp.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and tmp.create_time > #{beginTime} and tmp.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and tmp.status =#{status}
+		</if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (tmp.title like#{keyword} or tmp.subheading like #{keyword})
+        </if>
+    </select>
+
+	<select id="getLeadManageSupervisionList" resultType="java.util.HashMap">
+		select tmp.supervision_id as "supervisionId",tmp.sort_no as "sortNo",tmp.lead_id as "leadId",tmp.title as "title",tmp.level_id as "levelId",
+		tmp.subheading as "subheading",tmp.event_type as "eventType",tmp.begin_time as "beginTime",tmp.end_time as "endTime",tmp.handed_user as "handedUser",
+		tmp.status as "status",tmp.join_user as "joinUser",tmp.finish_time as "finishTime",tmp.attach_id as "attachId",tmp.remark as "remark",
+		tmp.msg_type as "msgType",tmp.create_time as createTime,t.type_name as "typeName",tmp.finish_remark as "finishRemark",
+		(select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=tmp.handed_user) as "handedUserName",
+		(select s.user_name from user_info s where s.org_id=#{orgId} and s.account_id=tmp.lead_id) as "leadUserName",
+		(select d.name from sys_dic d where d.org_id=tmp.org_id and d.code='supervisionLevel' and d.key_value=tmp.level_id) as "levelName"
+		from supervision tmp left join supervision_config t on t.org_id=#{orgId} and t.config_id=tmp.event_type
+		where tmp.org_id=#{orgId}
+		and tmp.lead_id = #{accountId}
+		<if test="eventType!= ''.toString() and eventType!=null ">
+			and tmp.event_type = #{eventType}
+		</if>
+		<if test="handedUser!= ''.toString() and handedUser!=null ">
+			and tmp.handed_user = #{handedUser}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and tmp.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and tmp.create_time > #{beginTime} and tmp.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and tmp.status =#{status}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and tmp.title like#{keyword}
+		</if>
+	</select>
+	<select id="getSupervisionFinishList" resultType="java.util.HashMap">
+		select tmp.supervision_id as "supervisionId",tmp.sort_no as "sortNo",tmp.lead_id as "leadId",tmp.title as "title",tmp.level_id as "levelId",
+		tmp.subheading as "subheading",tmp.event_type as "eventType",tmp.begin_time as "beginTime",tmp.end_time as "endTime",tmp.handed_user as "handedUser",
+		tmp.status as "status",tmp.join_user as "joinUser",tmp.finish_time as "finishTime",tmp.attach_id as "attachId",tmp.remark as "remark",
+		tmp.msg_type as "msgType",tmp.create_time as createTime,t.type_name as "typeName",tmp.finish_remark as "finishRemark",
+		(select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=tmp.handed_user) as "handedUserName",
+		(select s.user_name from user_info s where s.org_id=#{orgId} and s.account_id=tmp.lead_id) as "leadUserName",
+		(select d.name from sys_dic d where d.org_id=tmp.org_id and d.code='supervisionLevel' and d.key_value=tmp.level_id) as "levelName",
+		(select count(1) from supervision_score c where c.org_id=#{orgId} and c.supervision_id=tmp.supervision_id and c.user_score is not null) as "pfflag"
+		from supervision tmp left join supervision_config t on t.org_id=#{orgId} and t.config_id=tmp.event_type
+		where tmp.org_id=#{orgId}
+		and tmp.status ='2'
+		<if test="eventType!= ''.toString() and eventType!=null ">
+			and tmp.event_type = #{eventType}
+		</if>
+		<if test="handedUser!= ''.toString() and handedUser!=null ">
+			and tmp.handed_user = #{handedUser}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and tmp.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and tmp.create_time > #{beginTime} and tmp.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and tmp.title like#{keyword}
+		</if>
+	</select>
+
+
+    <select id="getAllSupervisionForDesk" resultType="java.util.HashMap">
+        select tmp.supervision_id as "supervisionId",tmp.lead_id as "leadId",tmp.title as "title",tmp.begin_time as
+        "beginTime",tmp.end_time as "endTime",
+        tmp.handed_user as "handedUser",tmp.create_time as "createTime",tmp.event_type as "eventType",tmp.join_user as
+        "joinUser",tmp.status as "status",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=tmp.lead_id) as "leadUserName",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=tmp.handed_user) as
+        "handedUserName",
+        (select t.type_name from supervision_config T where t.org_id=#{orgId} and t.config_id=tmp.event_type) as "typeName"
+        from supervision tmp
+        where tmp.org_id=#{orgId}
+        order by tmp.begin_time desc limit  0,5
+    </select>
+
+    <select id="getAllFinishSupervisionForDesk" resultType="java.util.HashMap">
+        select tmp.supervision_id as "supervisionId",tmp.lead_id as "leadId",tmp.title as "title",tmp.begin_time as
+        "beginTime",tmp.end_time as "endTime",tmp.finish_time as "finishTime",
+        tmp.handed_user as "handedUser",tmp.create_time as "createTime",tmp.event_type as "evenType",tmp.join_user as
+        "joinUser",tmp.status as "status",
+        (select t.type_name from supervision_config T where t.org_id=#{orgId} and t.config_id=tmp.event_type) as "typeName"
+        from supervision tmp
+        where tmp.org_id=#{orgId}
+        and tmp.status='2'
+        order by tmp.begin_time desc limit  0,5
+    </select>
+
+    <select id="getSupervisionForTree" resultType="java.util.HashMap">
+        select supervision_id as "id", title as "name",'false' as "isParent", event_type as "parentId"
+        from supervision
+        where org_id=#{orgId} and event_type = #{eventType}
+    </select>
+
+    <select id="getManageSupervisionListForDesk" resultType="java.util.HashMap">
+		select tmp.supervision_id as "supervisionId",tmp.sort_no as "sortNo",tmp.lead_id as "leadId",tmp.title as "title",tmp.level_id as "levelId",
+			   tmp.subheading as "subheading",tmp.event_type as "eventType",tmp.begin_time as "beginTime",tmp.end_time as "endTime",tmp.handed_user as "handedUser",
+			   tmp.status as "status",tmp.join_user as "joinUser",tmp.finish_time as "finishTime",tmp.attach_id as "attachId",tmp.remark as "remark",
+			   tmp.msg_type as "msgType",tmp.create_time as createTime,t.type_name as "typeName",tmp.finish_remark as "finishRemark",
+			   (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=tmp.handed_user) as "handedUserName",
+			   (select s.user_name from user_info s where s.org_id=#{orgId} and s.account_id=tmp.lead_id) as "leadUserName",
+			   (select d.name from sys_dic d where d.org_id=tmp.org_id and d.code='supervisionLevel' and d.key_value=tmp.level_id) as "levelName"
+		from supervision tmp left join supervision_config t on t.org_id=#{orgId} and t.config_id=tmp.event_type
+        where tmp.org_id=#{orgId}
+        and tmp.lead_id = #{accountId}
+        and tmp.status !='2' order by tmp.create_time desc limit  0,5
+    </select>
+
+
+    <select id="getMobileMySupervisionList" resultType="java.util.HashMap">
+        select tmp.supervision_id as "supervisionId",tmp.lead_id as "leadId",tmp.title as "title",tmp.subheading as
+        "subheading",tmp.begin_time as "beginTime",tmp.end_time as "endTime",tmp.handed_user as "handedUser",
+        tmp.create_time as "createTime",tmp.event_type as "eventType",tmp.join_user as "joinUser",tmp.status as "status",
+        (select s.user_name from user_info s where s.org_id=#{orgId} and s.account_id=tmp.lead_id) as "leadUserName",
+        (select t.type_name from supervision_config t where t.org_id=#{orgId} and t.config_id=tmp.event_type) as "typeName"
+        from supervision tmp
+        where tmp.org_id=#{orgId}
+        <if test="accountId!=''.toString() and accountId!=null">
+            and (position(concat(',',#{accountId},',') in concat(',',tmp.join_user,',')) > 0 or tmp.handed_user =
+            #{accountId})
+        </if>
+        order by tmp.create_time asc limit  ${page},10
+    </select>
+
+</mapper>
+

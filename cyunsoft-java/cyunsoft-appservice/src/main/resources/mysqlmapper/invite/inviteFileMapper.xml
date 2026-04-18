@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.invite.InviteFileMapper">
+    <resultMap id="InviteFile" type="com.core136.bean.invite.InviteFile">
+        <result column="file_id" property="fileId" jdbcType="VARCHAR"/>
+        <result column="invite_id" property="inviteId" jdbcType="VARCHAR"/>
+        <result column="edit_dept" property="editDept" jdbcType="VARCHAR"/>
+		<result column="edit_time" property="editTime" jdbcType="VARCHAR"/>
+		<result column="file_type" property="fileType" jdbcType="VARCHAR"/>
+        <result column="version" property="version" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="price" property="price" jdbcType="DOUBLE"/>
+		<result column="quantity" property="quantity" jdbcType="INTEGER"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getInviteFileList" resultType="java.util.HashMap">
+		select f.file_id as "fileId",f.invite_id as "inviteId",f.edit_dept as "editDept",f.edit_time as "editTime",f.file_type as "fileType",
+		       f.version as "version",f.attach_id as "attachId",f.price as "price",f.quantity as "quantity",f.remark as "remark",f.status as "status",
+		       f.create_time as "creatTime",r.title as "title",r.code_no as "codeNo",f.create_time as "createTime",
+			   (select d1.name from invite_dic d1 where d1.org_id=f.org_id and d1.code='fileType' and d1.key_value=f.file_type) as "fileTypeName",
+			   (select t.dept_name from unit_dept t where t.org_id=f.org_id and t.dept_id=f.edit_dept) as "editDeptName"
+		from invite_file f left join invite_record r on f.org_id=r.org_id and f.invite_id=r.record_id
+		where f.org_id=#{orgId}
+		<if test="status!=null and status!=''.toString()">
+			and f.status=#{status}
+		</if>
+		<if test="fileType!=null and fileType!=''.toString()">
+			and f.file_type=#{fileType}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (r.title like #{keyword} or r.code_no like #{keyword})
+		</if>
+	</select>
+
+
+	<select id="getInviteFileListForSelect" resultType="java.util.HashMap">
+		select f.file_id as "value",concat(r.title,'-',r.code_no) as "label"
+		from invite_file f left join invite_record r on f.org_id=r.org_id and f.invite_id=r.record_id
+		where f.org_id=#{orgId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (r.title like #{keyword} or r.code_no like #{keyword})
+		</if>
+	</select>
+
+
+
+</mapper>
+

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrTitleEvaluationMapper">
+    <resultMap id="HrTitleEvaluation" type="com.core136.bean.hr.HrTitleEvaluation">
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="post_name" property="postName" jdbcType="VARCHAR"/>
+        <result column="get_type" property="getType" jdbcType="VARCHAR"/>
+        <result column="apply_time" property="applyTime" jdbcType="VARCHAR"/>
+        <result column="receive_time" property="receiveTime" jdbcType="VARCHAR"/>
+        <result column="next_post_name" property="nextPostName" jdbcType="VARCHAR"/>
+        <result column="next_apply_time" property="nextApplyTime" jdbcType="VARCHAR"/>
+        <result column="employ_post" property="employPost" jdbcType="VARCHAR"/>
+        <result column="employ_comp" property="employComp" jdbcType="VARCHAR"/>
+        <result column="employ_begin_time" property="employBeginTime" jdbcType="VARCHAR"/>
+        <result column="employ_end_time" property="employEndTime" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getHrTitleEvaluationList" resultType="java.util.HashMap">
+        select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.post_name as "postName",h.get_type as "getType",h.apply_time as "applyTime",
+        h.receive_time as "receiveTime",h.next_post_name as "nextPostName",h.next_apply_time as "nextApplyTime",h.employ_post as "employPost",h.employ_comp as "employComp",
+        h.employ_begin_time as "employBeginTime",h.employ_end_time as "employEndTime",h.attach_id as "attachId",h.remark as "remark",h.create_time as "createTime",u.user_name as "userName",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='getType' and c1.key_value=h.get_type) as "getTypeName"
+        from hr_title_evaluation h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="userId!=null and userId!=''.toString()">
+            and h.user_id=#{userId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.receive_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.receive_time > #{beginTime} and h.receive_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="getType!=null and getType!=''.toString()">
+            and h.get_type=#{getType}
+        </if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and h.post_name like #{keyword}
+        </if>
+    </select>
+
+</mapper>
+

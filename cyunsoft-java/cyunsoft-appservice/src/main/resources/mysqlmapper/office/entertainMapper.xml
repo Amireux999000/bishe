@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.EntertainMapper">
+	<resultMap id="Entertain" type="com.core136.bean.office.Entertain">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="entertain_type" property="entertainType" jdbcType="VARCHAR"/>
+		<result column="entertain_time" property="entertainTime" jdbcType="VARCHAR"/>
+		<result column="dining_type" property="diningType" jdbcType="VARCHAR"/>
+		<result column="entertain_user" property="entertainUser" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="user_count" property="userCount" jdbcType="INTEGER"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<select id="getEntertainListForManage" resultType="java.util.HashMap">
+		select e.record_id as "recordId",e.title as "title",e.entertain_type as "entertainType",e.dining_type as "diningType",e.entertain_user as "entertainUser",
+		       e.status as "status",e.remark as "remark",e.user_count as "userCount",e.create_time as "createTime",e.entertain_time as "entertainTime",e.status as "status",
+			   (select d.name from sys_dic d where d.org_id=e.org_id and d.code='diningType' and d.key_value=e.dining_type) as "diningTypeName",
+			   (select d1.name from sys_dic d1 where d1.org_id=e.org_id and d1.code='entertainType' and d1.key_value=e.entertain_type) as "entertainTypeName",
+			   u.user_name as "userName"
+		from entertain e left join user_info u on e.org_id=u.org_id and e.entertain_user=u.account_id
+		where e.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+		  	e.create_user=#{accountId}
+		</if>
+		<if test="diningType!=''.toString() and diningType!=null">
+			and e.dining_type = #{diningType}
+		</if>
+		<if test="entertainType!=''.toString() and entertainType!=null">
+			and e.entertain_type = #{entertainType}
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and e.status = #{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and e.entertain_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and e.entertain_time > #{beginTime} and e.entertain_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and e.title like #{keyword}
+		</if>
+	</select>
+
+
+	<select id="getEntertainListForApprove" resultType="java.util.HashMap">
+		select e.record_id as "recordId",e.title as "title",e.entertain_type as "entertainType",e.dining_type as "diningType",e.entertain_user as "entertainUser",
+		e.status as "status",e.remark as "remark",e.user_count as "userCount",e.create_time as "createTime",e.entertain_time as "entertainTime",e.status as "status",
+		(select d.name from sys_dic d where d.org_id=e.org_id and d.code='diningType' and d.key_value=e.dining_type) as "diningTypeName",
+		(select d1.name from sys_dic d1 where d1.org_id=e.org_id and d1.code='entertainType' and d1.key_value=e.entertain_type) as "entertainTypeName",
+		u.user_name as "userName"
+		from entertain e left join user_info u on e.org_id=u.org_id and e.entertain_user=u.account_id
+		where e.org_id=#{orgId}
+		and e.status = '0'
+		<if test="diningType!=''.toString() and diningType!=null">
+			and e.dining_type = #{diningType}
+		</if>
+		<if test="entertainType!=''.toString() and entertainType!=null">
+			and e.entertain_type = #{entertainType}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and e.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and e.create_time > #{beginTime} and e.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and e.title like #{keyword}
+		</if>
+	</select>
+
+	<select id="getEntertainListForSearch" resultType="java.util.HashMap">
+		select e.record_id as "recordId",e.title as "title",e.entertain_type as "entertainType",e.dining_type as "diningType",e.entertain_user as "entertainUser",
+		e.status as "status",e.remark as "remark",e.user_count as "userCount",e.create_time as "createTime",e.entertain_time as "entertainTime",e.status as "status",
+		(select d.name from sys_dic d where d.org_id=e.org_id and d.code='diningType' and d.key_value=e.dining_type) as "diningTypeName",
+		(select d1.name from sys_dic d1 where d1.org_id=e.org_id and d1.code='entertainType' and d1.key_value=e.entertain_type) as "entertainTypeName",
+		u.user_name as "userName"
+		from entertain e left join user_info u on e.org_id=u.org_id and e.entertain_user=u.account_id
+		where e.org_id=#{orgId}
+		<if test="diningType!=''.toString() and diningType!=null">
+			and e.dining_type = #{diningType}
+		</if>
+		<if test="entertainType!=''.toString() and entertainType!=null">
+			and e.entertain_type = #{entertainType}
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and e.status = #{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and e.entertain_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and e.entertain_time > #{beginTime} and e.entertain_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and e.title like #{keyword}
+		</if>
+	</select>
+
+	<select id="getMyEntertainListForDesk" resultType="java.util.HashMap">
+		select e.record_id as "recordId",e.title as "title",e.entertain_type as "entertainType",e.dining_type as "diningType",e.entertain_user as "entertainUser",
+		e.status as "status",e.remark as "remark",e.user_count as "userCount",e.create_time as "createTime",e.entertain_time as "entertainTime",e.status as "status",
+		(select d.name from sys_dic d where d.org_id=e.org_id and d.code='diningType' and d.key_value=e.dining_type) as "diningTypeName",
+		(select d1.name from sys_dic d1 where d1.org_id=e.org_id and d1.code='entertainType' and d1.key_value=e.entertain_type) as "entertainTypeName",
+		u.user_name as "userName"
+		from entertain e left join user_info u on e.org_id=u.org_id and e.entertain_user=u.account_id
+		where e.org_id=#{orgId}
+		and e.status='1' and e.entertain_time>=#{nowTime}
+		and e.entertain_user=#{accountId}
+		order by e.entertain_time desc limit 0,5
+	</select>
+
+</mapper>
+

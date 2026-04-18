@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.DynamicsCommentMapper">
+    <resultMap id="DynamicsComment" type="com.core136.bean.info.DynamicsComment">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getDynamicsCommentList" resultType="java.util.HashMap">
+		select d.record_id as "recordId",d.parent_id as "parentId",d.content as "content",d.create_user as "createUser",d.create_time as "createTime",u.user_name as "createUserName",u.avatar as "avatar"
+		from dynamics_comment d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+        where
+        d.org_id=#{orgId}
+		and d.parent_id=#{parentId}
+        order by d.create_time desc
+    </select>
+
+</mapper>
+

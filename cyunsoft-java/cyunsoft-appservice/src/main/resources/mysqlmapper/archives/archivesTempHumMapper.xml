@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesTempHumMapper">
+    <resultMap id="ArchivesTempHum" type="com.core136.bean.archives.ArchivesTempHum">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="temperature" property="temperature" jdbcType="INTEGER"/>
+        <result column="humidity" property="humidity" jdbcType="INTEGER"/>
+		<result column="room_id" property="roomId" jdbcType="VARCHAR"/>
+        <result column="check_time" property="checkTime" jdbcType="VARCHAR"/>
+        <result column="check_user" property="checkUser" jdbcType="VARCHAR"/>
+        <result column="check_type" property="checkType" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getArchivesTempHumList" resultType="java.util.HashMap">
+		select t.record_id as "recordId",t.temperature as "temperature",t.humidity as "humidity",t.check_time as "checkTime",
+		       t.check_user as "checkUser",t.check_type as "checkType",t.remark as "remark",t.create_time as "createTime",u.user_name as "checkUserName",
+		       (select r.room_number from archives_room r where r.org_id=t.org_id and t.room_id=r.room_id) as "roomNumber",
+		       (select d.name from archives_dic d where d.org_id=t.org_id and d.code='checkType' and d.key_value=t.check_type) as "checkTypeName"
+		from archives_temp_hum t left join user_info u on t.org_id=u.org_id and t.check_user=u.account_id
+		where t.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and t.create_user=#{accountId}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and t.check_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and t.check_time > #{beginTime} and t.check_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="checkType!=''.toString() and checkType!=null">
+			and t.check_type = #{checkType}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and t.room_id in (select s.room_id from archives_room s where s.org_id=t.org_id and s.room_number like #{keyword})
+		</if>
+	</select>
+
+
+</mapper>
+

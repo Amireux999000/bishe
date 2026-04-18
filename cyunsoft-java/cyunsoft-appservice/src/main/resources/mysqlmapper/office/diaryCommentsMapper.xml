@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.DiaryCommentsMapper">
+    <resultMap id="DiaryComments" type="com.core136.bean.office.DiaryComments">
+        <result column="comm_id" property="commId" jdbcType="VARCHAR"/>
+        <result column="diary_id" property="diaryId" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getDiaryCommentsList" resultType="java.util.HashMap">
+        select c.comm_id as "commId",c.diary_id as "diaryId",c.content as "content",c.create_time as "createTime",c.create_user as
+        "createUser",u.user_name as "userName",u.avatar as "avatar",case c.create_user when #{accountId} then '1' else '0' end as "isMe"
+        from
+        diary_comments c left join user_info u on c.org_id=u.org_id and c.create_user=u.account_id
+        where c.org_id=#{orgId}
+        and c.diary_id = #{diaryId}
+        order by c.create_time desc
+    </select>
+
+
+    <select id="getMyDiaryCommentsCount" resultType="Integer">
+        select count(1) as "ZS"
+        from
+        diary_comments
+        where
+        org_id=#{orgId}
+        and create_user=#{accountId}
+    </select>
+
+</mapper>
+

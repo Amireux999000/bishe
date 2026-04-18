@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrWorkRecordMapper">
+    <resultMap id="HrWorkRecord" type="com.core136.bean.hr.HrWorkRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="post" property="post" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="DOUBLE"/>
+        <result column="dept_name" property="deptName" jdbcType="VARCHAR"/>
+        <result column="cerifier" property="cerifier" jdbcType="VARCHAR"/>
+        <result column="industry" property="industry" jdbcType="VARCHAR"/>
+        <result column="nature" property="nature" jdbcType="VARCHAR"/>
+        <result column="comp_name" property="compName" jdbcType="VARCHAR"/>
+        <result column="job_content" property="jobContent" jdbcType="VARCHAR"/>
+        <result column="achievement" property="achievement" jdbcType="VARCHAR"/>
+        <result column="reason_for_leave" property="reasonForLeave" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrWorkRecordList" resultType="java.util.HashMap">
+        select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.post as "post",h.begin_time as "beginTime",h.end_time as "endTime",
+               h.dept_name as "deptName",h.cerifier as "cerifier",h.industry as "industry",h.nature as "nature",h.comp_name as "compName",h.job_content as "jobContent",
+               h.achievement as "achievement",h.reason_for_leave as "reasonForLeave",h.attach_id as "attachId",h.remark as "remark",h.create_time as "createTime",u.user_name as "userName",
+		(select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='natureType' and c2.key_value=h.nature) as "natureName"
+        from hr_work_record h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="userId!=null and userId!=''.toString()">
+            and h.user_id=#{userId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.begin_time > #{beginTime} and h.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="nature!=null and nature!=''.toString()">
+            and h.nature=#{nature}
+        </if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (h.comp_name like #{keyword} or h.post like #{keyword} or h.industry like #{keyword})
+        </if>
+    </select>
+
+
+    <select id="getMyHrWorkRecordList" resultType="java.util.HashMap">
+		select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.post as "post",h.begin_time as "beginTime",h.end_time as "endTime",
+			   h.dept_name as "deptName",h.cerifier as "cerifier",h.industry as "industry",h.nature as "nature",h.comp_name as "compName",h.job_content as "jobContent",
+			   h.achievement as "achievement",h.reason_for_leave as "reasonForLeave",h.attach_id as "attachId",h.remark as "remark",h.create_time as "createTime",u.user_name as "userName",
+			   (select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='natureType' and c2.key_value=h.nature) as "natureName"
+		from hr_work_record h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        and u.account_id=#{accountId}
+    </select>
+
+</mapper>
+

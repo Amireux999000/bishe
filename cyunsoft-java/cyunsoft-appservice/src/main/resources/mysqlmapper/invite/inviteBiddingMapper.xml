@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.invite.InviteBiddingMapper">
+    <resultMap id="InviteBidding" type="com.core136.bean.invite.InviteBidding">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="invite_id" property="inviteId" jdbcType="VARCHAR"/>
+        <result column="ent_id" property="entId" jdbcType="VARCHAR"/>
+		<result column="rev_time" property="revTime" jdbcType="VARCHAR"/>
+		<result column="link_man" property="linkMan" jdbcType="VARCHAR"/>
+		<result column="tel" property="tel" jdbcType="VARCHAR"/>
+		<result column="email" property="email" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getInviteBiddingList" resultType="java.util.HashMap">
+		select i.record_id as "recordId",i.invite_id as "inviteId",i.ent_id as "entId",i.rev_time as "revTime",i.remark as "remark",i.status as "status",
+		r.title as "title",r.code_no as "codeNo",i.tel as "tel",i.link_man as "linkMan",i.email as "email",i.attach_id as "attachId",i.create_time as "createTime",
+		(select e.name from invite_ent e where e.org_id=i.org_id and e.ent_id=i.ent_id) as "entName"
+		from invite_bidding i left join invite_record r on i.org_id=r.org_id and i.invite_id=r.record_id
+		where i.org_id=#{orgId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and i.rev_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and i.rev_time > #{beginTime} and i.rev_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="status!=null and status!=''.toString()">
+			and i.status=#{status}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (r.title like #{keyword} or r.code_no like #{keyword})
+		</if>
+	</select>
+
+
+	<select id="getInviteBiddingManageList" resultType="java.util.HashMap">
+		select i.record_id as "recordId",i.invite_id as "inviteId",i.ent_id as "entId",i.rev_time as "revTime",i.remark as "remark",i.status as "status",
+		r.title as "title",r.code_no as "codeNo",i.tel as "tel",i.link_man as "linkMan",i.email as "email",i.attach_id as "attachId",i.create_time as "createTime",
+		(select e.name from invite_ent e where e.org_id=i.org_id and e.ent_id=i.ent_id) as "entName"
+		from invite_bidding i left join invite_record r on i.org_id=r.org_id and i.invite_id=r.record_id
+		where i.org_id=#{orgId}
+		and r.status='0'
+		and r.team_id in(select t.team_id from invite_team t where t.org_id=i.org_id
+		and t.status='1' and (t.group_leader=#{accountId} or position(concat(',',#{accountId},',') in concat(',',t.member,',')) > 0))
+		and i.invite_id not in(select e.invite_id from invite_evaluation e where e.org_id=i.org_id and e.account_id=#{accountId})
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and i.rev_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and i.rev_time > #{beginTime} and i.rev_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (r.title like #{keyword} or r.code_no like #{keyword})
+		</if>
+	</select>
+
+</mapper>
+

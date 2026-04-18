@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.NewsMapper">
+	<resultMap id="News" type="com.core136.bean.info.News">
+		<result column="news_id" property="newsId" jdbcType="VARCHAR"/>
+		<result column="news_title" property="newsTitle" jdbcType="VARCHAR"/>
+		<result column="subheading" property="subheading" jdbcType="VARCHAR"/>
+		<result column="news_type" property="newsType" jdbcType="VARCHAR"/>
+		<result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+		<result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+		<result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+		<result column="content" property="content" jdbcType="VARCHAR"/>
+		<result column="onclick_count" property="onclickCount" jdbcType="VARCHAR"/>
+		<result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+		<result column="del_flag" property="delFlag" jdbcType="VARCHAR"/>
+		<result column="is_top" property="isTop" jdbcType="VARCHAR"/>
+		<result column="reader" property="reader" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+
+	<select id="getNewsManageList" resultType="java.util.HashMap">
+		select n.news_id as "newsId",n.news_title as "newsTitle",n.create_time as "createTime",n.del_flag as "delFlag",n.news_type as "newsType",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.status as "status",n.content as "content",
+		(select d.name from sys_dic d where d.org_id=n.org_id and d.code='newsType' and d.key_value=n.news_type) as "newsTypeName",n.is_top as "isTop",
+		n.subheading as "subheading",u.user_name as "createUser",n.onclick_count as "onclickCount"
+		from news n left join user_info u on n.org_id=u.org_id and n.create_user = u.account_id
+		where
+		n.org_id=#{orgId}
+		<if test="status!=''.toString() and status!=null">
+			and n.status = #{status}
+		</if>
+		<if test="opFlag!='1'.toString()">
+			and n.create_user=#{accountId}
+		</if>
+		<if test="newsType!= ''.toString() and newsType!=null">
+			and n.news_type = #{newsType}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and n.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and n.create_time > #{beginTime} and n.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and (n.news_title like #{keyword} or n.subheading like #{keyword})
+		</if>
+	</select>
+
+
+	<select id="getMyNewsList" resultType="java.util.HashMap">
+		select n.news_id as "newsId",n.news_title as "newsTitle",n.create_time as "createTime",n.del_flag as "delFlag",n.news_type as "newsType",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.status as "status",n.content as "content",
+		(select d.name from sys_dic d where d.org_id=n.org_id and d.code='newsType' and d.key_value=n.news_type) as "newsTypeName",n.is_top as "isTop",
+		n.subheading as "subheading",u.user_name as "createUser",n.onclick_count as "onclickCount",case when position(concat(',',#{accountId},',') in concat(',',n.reader,',')) > 0 then
+		'true' else 'false' end as "readStatus"
+		from news n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		and n.del_flag = '0'
+		and n.status = '1'
+		and(
+		n.user_role = '@all'
+		or n.dept_role = '@all'
+		or n.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null ">
+			or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null ">
+			or position(concat(',',#{deptId},',') in concat(',',n.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',n.level_role,',')) > 0
+		</if>
+		)
+		<if test="newsType!= ''.toString() and newsType!=null">
+			and n.news_type = #{newsType}
+		</if>
+		<if test="status=='1'.toString()">
+			and position(concat(',',#{accountId},',') in concat(',',n.reader,',')) > 0
+		</if>
+		<if test="status=='0'.toString()">
+			and position(concat(',',#{accountId},',') in concat(',',n.reader,',')) = 0
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and n.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and n.create_time > #{beginTime} and n.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and n.news_title like #{keyword}
+		</if>
+	</select>
+
+	<select id="getMyPicNewsListForDesk" resultType="java.util.HashMap">
+		select n.news_id as "newsId",n.news_title as "newsTitle",n.create_time as "createTime",n.del_flag as "delFlag",n.news_type as "newsType",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.status as "status",n.content as "content",
+		(select d.name from sys_dic d where d.org_id=n.org_id and d.code='newsType' and d.key_value=n.news_type) as "newsTypeName",n.is_top as "isTop",
+		n.subheading as "subheading",u.user_name as "createUser",n.onclick_count as "onclickCount",case when position(concat(',',#{accountId},',') in concat(',',n.reader,',')) > 0
+		then 'true' else 'false' end as "readStatus"
+		from news n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		and n.del_flag = '0'
+		and n.status = '1'
+		and(
+		n.user_role = '@all'
+		or n.dept_role = '@all'
+		or n.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null ">
+			or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null ">
+			or position(concat(',',#{deptId},',') in concat(',',n.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null ">
+			or position(concat(',',#{userLevel},',') in concat(',',n.level_role,',')) > 0
+		</if>
+		) order by readStatus desc,n.create_time desc limit 0,5
+	</select>
+
+	<select id="getMyNewsListForApp" resultType="java.util.HashMap">
+		select n.news_id as "newsId",n.news_title as "newsTitle",n.create_time as "createTime",n.del_flag as "delFlag",n.news_type as "newsType",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.status as "status",n.content as "content",
+		(select d.name from sys_dic d where d.org_id=n.org_id and d.code='newsType' and d.key_value=n.news_type) as "newsTypeName",n.is_top as "isTop",
+		n.subheading as "subheading",u.user_name as "createUser",n.onclick_count as "onclickCount",case when position(concat(',',#{accountId},',') in concat(',',n.reader,',')) > 0 then
+		'true' else 'false' end as "readStatus",u.avatar as "avatar"
+		from news n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		and n.del_flag = '0'
+		and n.status = '1'
+		and(
+		n.user_role = '@all'
+		or n.dept_role = '@all'
+		or n.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null ">
+			or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null ">
+			or position(concat(',',#{deptId},',') in concat(',',n.dept_role,','))> 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',n.level_role,',')) > 0
+		</if>
+		)
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and n.news_title like #{keyword}
+		</if>
+		order by n.create_time desc limit ${page},10
+	</select>
+
+
+	<select id="getMyNewsListForDesk" resultType="java.util.HashMap">
+		select n.news_id as "newsId",n.news_title as "newsTitle",n.create_time as "createTime",n.del_flag as "delFlag",n.news_type as "newsType",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.status as "status",n.content as "content",
+		(select d.name from sys_dic d where d.org_id=n.org_id and d.code='newsType' and d.key_value=n.news_type) as "newsTypeName",n.is_top as "isTop",
+		n.subheading as "subheading",u.user_name as "createUser",n.onclick_count as "onclickCount",case when position(concat(',',#{accountId},',') in concat(',',n.reader,',')) > 0
+		then 'true' else 'false' end as "readStatus"
+		from news n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		and n.del_flag = '0'
+		and n.status = '1'
+		and(
+		n.user_role = '@all'
+		or n.dept_role = '@all'
+		or n.level_role = '@all'
+		<if test="accountId!=''.toString() and accountId!=null ">
+			or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null ">
+			or position(concat(',',#{deptId},',') in concat(',',n.dept_role,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null ">
+			or position(concat(',',#{userLevel},',') in concat(',',n.level_role,',')) > 0
+		</if>
+		) order by readStatus desc,n.create_time desc limit 0,5
+	</select>
+
+	<select id="getNewsReadStatus" resultType="java.util.HashMap">
+		select
+		u.account_id as "accountId",
+		u.user_name as "userName",
+		u.dept_id as "deptId",
+		(case when position(concat(',',u.account_id,',') in concat(',',n.reader,','))>0
+		then 'true' else 'false' end) as "isRead"
+		from user_info u left join news n on u.org_id=n.org_id
+		<if test="list!=null and list.size()>0">
+			and u.account_id in
+			<foreach collection="list" index="index" item="item" open="("
+					 separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		where
+		u.org_id=#{orgId}
+		and n.news_id=#{newsId}
+	</select>
+
+
+	<select id="getMyNewsById" resultType="java.util.HashMap">
+		select n.news_id as "newsId",n.news_title as "newsTitle",n.create_time as "createTime",n.del_flag as "delFlag",n.news_type as "newsType",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.status as "status",n.content as "content",
+		(select d.name from sys_dic d where d.org_id=n.org_id and d.code='newsType' and d.key_value=n.news_type) as "newsTypeName",n.is_top as "isTop",
+		n.subheading as "subheading",u.user_name as "createUser",n.onclick_count as "onclickCount",case when position(concat(',',#{accountId},',') in concat(',',n.reader,',')) > 0 then
+		'true' else 'false' end as "readStatus"
+		from news n left join user_info u on n.org_id=u.org_id and n.create_user=u.account_id
+		where
+		n.org_id=#{orgId}
+		and n.del_flag = 0
+		and n.status = '1'
+		<if test="opFlag!='1'.toString()">
+			and(
+			n.user_role = '@all'
+			or n.dept_role = '@all'
+			or n.level_role = '@all'
+			<if test="accountId!=''.toString() and accountId!=null ">
+				or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+			</if>
+			<if test="deptId!=''.toString() and deptId!=null ">
+				or position(concat(',',#{deptId},',') in concat(',',n.dept_role,',')) > 0
+			</if>
+			<if test="userLevel!=''.toString() and userLevel!=null">
+				or position(concat(',',#{userLevel},',') in concat(',',n.level_role,',')) > 0
+			</if>
+			)
+		</if>
+		and n.news_id=#{newsId}
+	</select>
+</mapper>
+

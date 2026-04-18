@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.LicenceRecordMapper">
+    <resultMap id="LicenceRecord" type="com.core136.bean.office.LicenceRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="lic_code" property="licCode" jdbcType="VARCHAR"/>
+        <result column="authority" property="authority" jdbcType="VARCHAR"/>
+		<result column="lic_type" property="licType" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+		<result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="sms_flag" property="smsFlag" jdbcType="VARCHAR"/>
+		<result column="reminder" property="reminder" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getLicenceRecordListForSelect" resultType="java.util.HashMap">
+		select record_id as "value",concat(title,'-',lic_code) as "label"
+		from licence_record
+		where org_id=#{orgId}
+		and status='0'
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (title like #{keyword} or lic_code like #{keyword})
+		</if>
+		order by create_time desc
+	</select>
+
+	<select id="getLicenceRecordList" resultType="java.util.HashMap">
+		select r.record_id as "recordId",r.sort_no as "sortNo",r.lic_code as "licCode",r.authority as "authority",r.lic_type as "licType",
+		       r.title as "title",r.begin_time as "beginTime",r.end_time as "endTime",r.attach_id as "attachId",r.sms_flag as "smsFlag",r.reminder as "reminder",
+		       r.remark as "remark",r.status as "status",l.name as "licTypeName"
+		from licence_record r left join licence_type l on r.org_id=l.org_id and r.lic_type=l.type_id
+		where r.org_id=#{orgId}
+		<if test="licType!=null and licType!=''.toString()">
+			and r.lic_type=#{licType}
+		</if>
+		<if test="status!=null and status!=''.toString()">
+			and r.status=#{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.begin_time > #{beginTime} and r.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (r.title like #{keyword} or r.lic_code like #{keyword})
+		</if>
+	</select>
+
+</mapper>
+

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.LeadActivityMapper">
+    <resultMap id="LeadActivity" type="com.core136.bean.info.LeadActivity">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="leader" property="leader" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+        <result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+		<result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+		<result column="led_act_type" property="ledActType" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getLeadActivityById" resultType="java.util.HashMap">
+		select l.record_id as "recordId",l.leader as "leader",l.begin_time as "beginTime",l.end_time as "endTime",l.title as "title",u.user_name as "leaderUserName",l.create_time as "createTime",
+		l.user_role as "userRole",l.dept_role as "deptRole",l.level_role as "levelRole",l.led_act_type as "ledActType",l.remark as "remark",l.msg_type as "msgType",
+		(select d.name from sys_dic d where d.org_id=l.org_id and d.code='ledActType' and d.key_value=l.led_act_type) as "ledActTypeName",u.avatar as "avatar",l.status as "status"
+		from lead_activity l left join user_info u on l.org_id=u.org_id and l.leader=u.account_id
+		where l.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+		and(
+			l.user_role = '@all'
+			or l.dept_role = '@all'
+			or l.level_role = '@all'
+			or position(concat(',',#{accountId},',') in concat(',',l.user_role,',')) > 0
+			or l.create_user=#{accountId}
+			<if test="deptId!=''.toString() and deptId!=null ">
+				or position(concat(',',#{deptId},',') in concat(',',l.dept_role,',')) > 0
+			</if>
+			<if test="userLevel!=''.toString() and userLevel!=null ">
+				or position(concat(',',#{userLevel},',') in concat(',',l.level_role,',')) > 0
+			</if>
+			)
+		</if>
+		and l.record_id = #{recordId}
+	</select>
+
+
+    <select id="getLeadActivityList" resultType="java.util.HashMap">
+        select l.record_id as "recordId",l.leader as "leader",l.begin_time as "beginTime",l.end_time as "endTime",l.title as "title",u.user_name as "leaderUserName",l.create_time as "createTime",
+               l.user_role as "userRole",l.dept_role as "deptRole",l.level_role as "levelRole",l.led_act_type as "ledActType",l.remark as "remark",l.msg_type as "msgType",
+		(select d.name from sys_dic d where d.org_id=l.org_id and d.code='ledActType' and d.key_value=l.led_act_type) as "ledActTypeName",u.avatar as "avatar",l.status as "status"
+        from lead_activity l left join user_info u on l.org_id=u.org_id and l.leader=u.account_id
+        where l.org_id=#{orgId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and l.begin_time  > #{endTime}
+				</when>
+				<when test="dateQueryType=='1'.toString() or dateQueryType=='2'.toString()">
+					and l.begin_time = #{beginTime}
+				</when>
+				<otherwise>
+					and l.begin_time > #{endTime} and l.begin_time &lt;= #{beginTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="ledActType!=''.toString() and ledActType!=null">
+			and l.led_act_type = #{ledActType}
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and l.status = #{status}
+		</if>
+        <if test="leader!=''.toString() and leader!=null">
+            and l.leader = #{leader}
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (l.title like #{keyword} or l.remark like #{keyword})
+		</if>
+    </select>
+
+    <select id="getLeadActivityQueryList" resultType="java.util.HashMap">
+		select l.record_id as "recordId",l.leader as "leader",l.begin_time as "beginTime",l.end_time as "endTime",l.title as "title",u.user_name as "leaderUserName",
+		       l.led_act_type as "ledActType",l.remark as "remark",l.msg_type as "msgType",u.avatar as "avatar",l.status as "status",l.create_time as "createTime",
+		(select d.name from sys_dic d where d.org_id=l.org_id and d.code='ledActType' and d.key_value=l.led_act_type) as "ledActTypeName"
+        from lead_activity l left join user_info u on l.org_id=u.org_id and l.leader=u.account_id
+        where l.org_id=#{orgId}
+          and l.status='1'
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and l.begin_time  > #{endTime}
+				</when>
+				<otherwise>
+					and l.begin_time > #{endTime} and l.begin_time &lt;= #{beginTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="ledActType!=''.toString() and ledActType!=null">
+			and l.led_act_type = #{ledActType}
+		</if>
+        <if test="leader!=''.toString() and leader!=null">
+            and l.leader = #{leader}
+        </if>
+        and(
+        l.user_role = '@all'
+        or l.dept_role = '@all'
+        or l.level_role = '@all'
+        <if test="accountId!=''.toString() and accountId!=null ">
+            or position(concat(',',#{accountId},',') in concat(',',l.user_role,',')) > 0
+        </if>
+        <if test="deptId!=''.toString() and deptId!=null ">
+            or position(concat(',',#{deptId},',') in concat(',',l.dept_role,',')) > 0
+        </if>
+        <if test="userLevel!=''.toString() and userLevel!=null ">
+            or position(concat(',',#{userLevel},',') in concat(',',l.level_role,',')) > 0
+        </if>
+        )
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (l.title like #{keyword} or l.remark like #{keyword})
+        </if>
+    </select>
+
+
+    <select id="getLeadActivityListForDesk" resultType="java.util.HashMap">
+        select l.record_id as "recordId",l.leader as "leader",l.begin_time as "beginTime",l.end_time as "endTime",l.title as "title",
+               u.user_name as "leaderUserName",l.remark as "remark",u.avatar as "avatar",l.status as "status",
+		(select d.name from sys_dic d where d.org_id=l.org_id and d.code='ledActType' and d.key_value=l.led_act_type) as "ledActTypeName"
+        from lead_activity l left join user_info u on l.org_id=u.org_id and l.leader=u.account_id
+        where l.org_id=#{orgId}
+        <if test="nowTime!=''.toString() and nowTime!=null">
+            and l.begin_time &gt;= #{nowTime}
+        </if>
+          and l.status='1'
+        and(
+        l.user_role = '@all'
+        or l.dept_role = '@all'
+        or l.level_role = '@all'
+        <if test="accountId!=''.toString() and accountId!=null ">
+            or position(concat(',',#{accountId},',') in concat(',',l.user_role,',')) > 0
+        </if>
+        <if test="deptId!=''.toString() and deptId!=null ">
+            or position(concat(',',#{deptId},',') in concat(',',l.dept_role,',')) > 0
+        </if>
+        <if test="userLevel!=''.toString() and userLevel!=null ">
+            or position(concat(',',#{userLevel},',') in concat(',',l.level_role,',')) > 0
+        </if>
+        ) order by l.begin_time desc limit 0,5
+    </select>
+
+    <select id="getMyLeadActivityForApp" resultType="java.util.HashMap">
+		select l.record_id as "recordId",l.leader as "leader",l.begin_time as "beginTime",l.end_time as "endTime",l.title as "title",u.user_name as "leaderUserName",l.create_time as "createTime",
+		l.user_role as "userRole",l.dept_role as "deptRole",l.level_role as "levelRole",l.led_act_type as "ledActType",l.remark as "remark",l.msg_type as "msgType",
+		(select d.name from sys_dic d where d.org_id=l.org_id and d.code='ledActType' and d.key_value=l.led_act_type) as "ledActTypeName",u.avatar as "avatar",l.status as "status"
+		from lead_activity l left join user_info u on l.org_id=u.org_id and l.leader=u.account_id
+        where l.org_id=#{orgId}
+		and l.status='1'
+        <if test="nowTime!=''.toString() and nowTime!=null">
+            and l.begin_time &gt;= #{nowTime}
+        </if>
+        and(
+        l.user_role = '@all'
+        or l.dept_role = '@all'
+        or l.level_role = '@all'
+        <if test="accountId!=''.toString() and accountId!=null ">
+            or position(concat(',',#{accountId},',') in concat(',',l.user_role,',')) > 0
+        </if>
+        <if test="deptId!=''.toString() and deptId!=null ">
+            or position(concat(',',#{deptId},',') in concat(',',l.dept_role,',')) > 0
+        </if>
+        <if test="userLevel!=''.toString() and userLevel!=null ">
+            or position(concat(',',#{userLevel},',') in concat(',',l.level_role,',')) > 0
+        </if>
+        ) order by l.create_time desc limit ${page},10
+    </select>
+
+</mapper>
+

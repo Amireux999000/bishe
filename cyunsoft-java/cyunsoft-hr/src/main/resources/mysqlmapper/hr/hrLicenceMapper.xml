@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrLicenceMapper">
+    <resultMap id="HrLicence" type="com.core136.bean.hr.HrLicence">
+        <result column="licence_id" property="licenceId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+		<result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="licence_code" property="licenceCode" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="DOUBLE"/>
+        <result column="notified_body" property="notifiedBody" jdbcType="VARCHAR"/>
+        <result column="licence_type" property="licenceType" jdbcType="VARCHAR"/>
+        <result column="send_to_user" property="sendToUser" jdbcType="VARCHAR"/>
+        <result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="reminder" property="reminder" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrLicenceListForApp" resultType="java.util.HashMap">
+        select h.licence_id as "licenceId",h.sort_no as "sortNo",h.user_id as "userId",h.licence_code as "licenceCode",h.name as "name", h.begin_time as "beginTime",h.end_time as "endTime",h.notified_body as "notifiedBody",h.licence_type as "licenceType",
+               h.send_to_user as "sendToUser",h.attach_id as "attachId",h.remark as "remark",h.create_time as "createTime",u.user_name as "userName",u.avatar as "avatar",
+               (select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='licenceType' and c1.key_value=h.licence_type) as "licenceTypeName",h.reminder as "reminder"
+        from hr_licence h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        and u.account_id=#{accountId}
+        order by h.sort_no desc limit ${page},10
+    </select>
+
+
+    <select id="getHrLicenceList" resultType="java.util.HashMap">
+        select h.licence_id as "licenceId",h.sort_no as "sortNo",h.user_id as "userId",h.licence_code as "licenceCode",h.name as "name", h.begin_time as "beginTime",h.end_time as "endTime",h.notified_body as "notifiedBody",h.licence_type as "licenceType",
+		h.send_to_user as "sendToUser",h.attach_id as "attachId",h.remark as "remark",h.create_time as "createTime",u.user_name as "userName",u.avatar as "avatar",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='licenceType' and c1.key_value=h.licence_type) as "licenceTypeName",h.reminder as "reminder"
+        from hr_licence h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="userId!=null and userId!=''.toString()">
+            and h.user_id=#{userId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.end_time  > #{endTime}
+				</when>
+				<when test="dateQueryType=='1'.toString() or dateQueryType=='2'.toString()">
+					and h.end_time = #{beginTime}
+				</when>
+				<otherwise>
+					and h.end_time > #{beginTime} and h.end_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="licenceType!=null and licenceType!=''.toString()">
+            and h.licence_type=#{licenceType}
+        </if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (h.notified_body like #{keyword} or h.licence_code like #{keyword})
+        </if>
+    </select>
+
+    <select id="getHrLicenceById" resultType="java.util.HashMap">
+        select h.licence_id as "licenceId",h.sort_no as "sortNo",h.user_id as "userId",h.licence_code as "licenceCode",h.name as "name", h.begin_time as "beginTime",h.end_time as "endTime",h.notified_body as "notifiedBody",h.licence_type as "licenceType",
+        h.send_to_user as "sendToUser",h.attach_id as "attachId",h.remark as "remark",h.create_time as "createTime",u.user_name as "userName",u.avatar as "avatar",
+        (select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='licenceType' and c1.key_value=h.licence_type) as "licenceTypeName",h.reminder as "reminder"
+        from hr_licence h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        and h.licence_id=#{licenceId}
+    </select>
+
+    <select id="getMyHrLicenceList" resultType="java.util.HashMap">
+		select h.licence_id as "licenceId",h.sort_no as "sortNo",h.user_id as "userId",h.licence_code as "licenceCode",h.name as "name", h.begin_time as "beginTime",h.end_time as "endTime",h.notified_body as "notifiedBody",h.licence_type as "licenceType",
+			   h.send_to_user as "sendToUser",h.attach_id as "attachId",h.remark as "remark",h.create_time as "createTime",u.user_name as "userName",u.avatar as "avatar",
+			   (select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='licenceType' and c1.key_value=h.licence_type) as "licenceTypeName",h.reminder as "reminder"
+		from hr_licence h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        and u.account_id=#{accountId}
+    </select>
+
+</mapper>
+

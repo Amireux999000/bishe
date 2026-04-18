@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesPatrolMapper">
+    <resultMap id="ArchivesPatrol" type="com.core136.bean.archives.ArchivesPatrol">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="patrol_time" property="patrolTime" jdbcType="VARCHAR"/>
+        <result column="room_id" property="roomId" jdbcType="VARCHAR"/>
+        <result column="patrol_type" property="patrolType" jdbcType="VARCHAR"/>
+        <result column="patrol_user" property="patrolUser" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getArchivesPatrolList" resultType="java.util.HashMap">
+        select p.record_id as "recordId",p.title as "title",p.room_id as "roomId",p.patrol_type as "patrolType",p.patrol_time as "patrolTime",
+               p.patrol_user as "patrolUser",p.remark as "remark",p.create_time as "createTime",r.room_number as "roomNumber",
+               (select u.user_name from user_info u where u.org_id=p.org_id and u.account_id=p.patrol_user) as "patrolUserName",
+               (select d.name from archives_dic d where d.org_id=p.org_id and d.code='patrolType' and d.key_value=p.patrol_type) as "patrolTypeName"
+        from archives_patrol p left join archives_room r on p.org_id=r.org_id and p.room_id=r.room_id
+        where p.org_id=#{orgId}
+        <if test="opFlag!='1'.toString()">
+            and p.create_user=#{accountId}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and p.patrol_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and p.patrol_time > #{beginTime} and p.patrol_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="patrolType!=''.toString() and patrolType!=null">
+            and p.patrol_type = #{patrolType}
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (p.room_id in (select s.room_id from archives_room s where s.org_id=p.org_id and s.room_number like #{keyword}) or p.title like #{keyword})
+        </if>
+    </select>
+
+
+</mapper>
+

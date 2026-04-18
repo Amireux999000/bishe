@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.ContractReceivablesRecordMapper">
+    <resultMap id="ContractReceivablesRecord" type="com.core136.bean.finance.ContractReceivablesRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="receivables_id" property="receivablesId" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="DOUBLE"/>
+        <result column="payee" property="payee" jdbcType="VARCHAR"/>
+        <result column="payee_time" property="payeeTime" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="payee_type" property="payeeType" jdbcType="VARCHAR"/>
+		<result column="pay_received_type" property="payReceivedType" jdbcType="VARCHAR"/>
+		<result column="voucher_no" property="voucherNo" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getContractReceivablesRecordList" resultType="java.util.HashMap">
+        select r.record_id as "recordId", r.receivables_id as "receivablesId",r.amount as "amount",r.payee as "payee",r.payee_time as "payeeTime",r.remark as "remark",r.pay_received_type as "payReceivedType",
+			   (select d.name from sys_dic d where d.org_id=r.org_id and d.code='payReceivedType' and d.key_value=r.pay_received_type) as "payReceivedTypeName",r.voucher_no as "voucherNo",
+               (select d1.name from sys_dic d1 where d1.org_id=r.org_id and d1.code='payeeType' and d1.key_value=r.payee_type) as "payeeTypeName",u.user_name as "userName"
+        from contract_receivables_record r left join user_info u on r.org_id=u.org_id and r.payee=u.account_id
+        where r.org_id=#{orgId}
+        and r.receivables_id = #{receivablesId}
+    </select>
+
+    <select id="getAllContractReceivablesRecordList" resultType="java.util.HashMap">
+        select r.record_id as "recordId", r.receivables_id as "receivablesId",r.amount as "amount",r.payee as "payee",r.payee_time as "payeeTime",r.remark as "remark",r.pay_received_type as "payReceivedType",
+        r.voucher_no as "voucherNo",t.contract_json as "contractJson",t.contract_id as "contractId",
+        (select d.name from sys_dic d where d.org_id=r.org_id and d.code='payReceivedType' and d.key_value=r.pay_received_type) as "payReceivedTypeName",
+        (select d1.name from sys_dic d1 where d1.org_id=r.org_id and d1.code='payeeType' and d1.key_value=r.payee_type) as "payeeTypeName",
+        (select u.user_name from user_info u where u.org_id=r.org_id and r.payee=u.account_id) as "userName"
+        from contract_receivables_record r left join contract_receivables t on r.org_id=t.org_id and r.receivables_id = t.receivables_id
+        where r.org_id=#{orgId}
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and r.payee_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and r.payee_time > #{beginTime} and r.payee_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="payReceivedType!=''.toString() and payReceivedType!=null">
+            and r.pay_received_type = #{payReceivedType}
+        </if>
+        <if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+            and (t.contract_id in (
+            select c.contract_id from contract c where c.org_id=r.org_id
+            and (c.contract_code like #{keyword} or c.title like #{keyword} or c.customer_name like #{keyword}))
+            or r.voucher_no like #{keyword}
+            )
+        </if>
+    </select>
+
+    <select id="getReceivablesRecordTop" resultType="java.util.HashMap">
+        select r.record_id as "recordId", r.amount as "amount",r.payee as "payee",r.payee_time as "payeeTime",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=r.payee) as "payeeUserName",
+        (select temp.title from contract temp where temp.org_id=#{orgId} and temp.contract_id=c.contract_id) as "title"
+        from contract_receivables_record r left join contract_receivables C on r.org_id=c.org_id and
+        r.receivables_id=c.receivables_id
+        where r.org_id=#{orgId}
+        order by r.payee_time desc limit  0,10
+    </select>
+
+</mapper>
+

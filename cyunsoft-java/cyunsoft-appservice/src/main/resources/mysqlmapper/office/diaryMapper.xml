@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.DiaryMapper">
+	<resultMap id="Diary" type="com.core136.bean.office.Diary">
+		<result column="diary_id" property="diaryId" jdbcType="VARCHAR"/>
+		<result column="diary_day" property="diaryDay" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="subheading" property="subheading" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="content" property="content" jdbcType="VARCHAR"/>
+		<result column="attach_role" property="attachRole" jdbcType="VARCHAR"/>
+		<result column="diary_type" property="diaryType" jdbcType="VARCHAR"/>
+		<result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+		<result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+		<result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+		<result column="follow_user" property="followUser" jdbcType="VARCHAR"/>
+		<result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<select id="getMyDiaryById" resultType="java.util.HashMap">
+		select d.diary_id as "diaryId",d.diary_day as "diaryDay",d.title as "title", attach_id as "attachId",diary_type as "diaryType",content as "content",
+		d.create_time as"createTime",d.create_user as "createUser",u.user_name as "userName",u.avatar as "avatar"
+		from diary d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+		where d.org_id = #{orgId}
+		<if test="opFlag!='1'.toString()">
+			and(
+			position(concat(',',#{accountId},',') in concat(',',d.user_role,',')) > 0
+			<if test="deptId!=null and deptId!=''.toString()">
+				or position(concat(',',#{deptId},',') in concat(',',d.dept_role,','))> 0
+			</if>
+			<if test="userLevel!=''.toString() and userLevel!=null">
+				or position(concat(',',#{userLevel},',') in concat(',',d.level_role,',')) > 0
+			</if>
+			or d.user_role = '@all'
+			or d.dept_role = '@all'
+			or d.level_role = '@all'
+			or d.create_user = #{accountId}
+			)
+		</if>
+		and d.diary_id=#{diaryId}
+	</select>
+
+
+	<select id="getMyDiaryList" resultType="java.util.HashMap">
+		select d.diary_id as "diaryId",d.diary_day as "diaryDay",d.title as "title",d.attach_id as "attachId",d.content as "content",d.diary_type as "diaryType",d.attach_role as "attachRole",u.avatar as "avatar",
+		u.user_name as "createUserName",d.user_role as "userRole",d.dept_role as "deptRole",d.level_role as "levelRole",d.msg_type as "msgType",d.create_time as"createTime",d.create_user as "createUser"
+		from diary d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+		where d.org_id = #{orgId}
+		and d.create_user = #{accountId}
+		<if test="diaryDay!=null and diaryDay !=''.toString()">
+			and d.diary_day=#{diaryDay}
+		</if>
+		<choose>
+			<when test="dateQueryType=='5'.toString()">
+				and d.diary_day &lt;= #{endTime}
+			</when>
+			<when test="dateQueryType=='1'.toString() or dateQueryType=='2'.toString() ">
+				and d.diary_day = #{beginTime}
+			</when>
+			<otherwise>
+				and d.diary_day > #{beginTime} and d.diary_day &lt;= #{endTime}
+			</otherwise>
+		</choose>
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and d.title like #{keyword}
+		</if>
+	</select>
+
+	<select id="getMyDiaryListForApp" resultType="java.util.HashMap">
+		select d.diary_id    as "diaryId",
+			   d.diary_day   as "diaryDay",
+			   d.title       as "title",
+			   d.attach_id   as "attachId",
+			   d.content     as "content",
+			   d.diary_type  as "diaryType",
+			   d.attach_role as "attachRole",
+			   u.avatar      as "avatar",
+			   u.user_name   as "createUserName",
+			   d.user_role   as "userRole",
+			   d.dept_role   as "deptRole",
+			   d.level_role  as "levelRole",
+			   d.msg_type    as "msgType",
+			   d.create_time as "createTime",
+			   d.create_user as "createUser"
+		from diary d
+				 left join user_info u on d.org_id = u.org_id and d.create_user = u.account_id
+		where d.org_id = #{orgId}
+		  and d.create_user = #{accountId}
+		order by d.create_time desc limit ${page}, 10
+	</select>
+
+	<select id="getShareDiaryUserList" resultType="java.util.HashMap">
+		select b.account_id as "accountId",b.user_name as "userName",b.avatar as "avatar",l.level_name as "levelName",
+		(select d.dept_name from unit_dept d where d.org_id=b.org_id and d.dept_id=b.dept_id) as "deptName"
+		from user_info b left join user_level l on b.org_id=l.org_id and b.user_level=l.level_id
+		where
+		b.org_id=#{orgId} and
+		b.account_id in(select distinct d.create_user from diary d
+		where d.org_id = #{orgId}
+		and d.create_user != #{accountId}
+		and(
+		position(concat(',',#{accountId},',') in concat(',',d.user_role,',')) > 0
+		<if test="deptId!=null and deptId!=''.toString()">
+			or position(concat(',',#{deptId},',') in concat(',',d.dept_role,','))> 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',d.level_role,',')) > 0
+		</if>
+		or d.user_role = '@all'
+		or d.dept_role = '@all'
+		or d.level_role = '@all'
+		)
+		)
+	</select>
+
+	<select id="getShareDiaryList" resultType="java.util.HashMap">
+		select d.diary_id as "diaryId",d.diary_day as "diaryDay",d.title as "title", attach_id as "attachId",diary_type as "diaryType",content as "content",
+		d.create_time as"createTime",d.create_user as "createUser",u.user_name as "userName",u.avatar as "avatar",d.attach_role as "attachRole"
+		from diary d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+		where d.org_id = #{orgId}
+		and d.create_user != #{accountId}
+		<if test="createUser!=''.toString() and createUser!=null">
+			and d.create_user = #{createUser}
+		</if>
+		and d.diary_type='1'
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and d.diary_day &lt;= #{endTime}
+				</when>
+				<when test="dateQueryType=='1'.toString() or dateQueryType=='2'.toString() ">
+					and d.diary_day = #{beginTime}
+				</when>
+				<otherwise>
+					and d.diary_day > #{beginTime} and d.diary_day &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		and(
+		position(concat(',',#{accountId},',') in concat(',',d.user_role,',')) > 0
+		<if test="deptId!=null and deptId!=''.toString()">
+			or position(concat(',',#{deptId},',') in concat(',',d.dept_role,','))> 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',d.level_role,',')) > 0
+		</if>
+		or d.user_role = '@all'
+		or d.dept_role = '@all'
+		or d.level_role = '@all'
+		)
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and d.title like #{keyword}
+		</if>
+	</select>
+
+
+	<select id="getMySubordinatesDiaryList" resultType="java.util.HashMap">
+		select d.id as id,d.diary_id as "diaryId",d.title as "title",d.create_time as "createTime",d.attach_id as
+		"attachId",d.diary_type as "diaryType",u.user_name as "createUserName",diary_day as "diaryDay",d.attach_role as "attachRole"
+		from diary d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+		where d.org_id = #{orgId}
+		and d.diary_type='1'
+		<if test="createUser!=''.toString() and createUser!=null">
+			and d.create_user = #{createUser}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and d.diary_day &lt;= #{endTime}
+				</when>
+				<when test="dateQueryType=='1'.toString() or dateQueryType=='2'.toString() ">
+					and d.diary_day = #{beginTime}
+				</when>
+				<otherwise>
+					and d.diary_day > #{beginTime} and d.diary_day &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and d.title like #{keyword}
+		</if>
+	</select>
+
+	<select id="getOtherDiaryList" resultType="java.util.HashMap">
+		select id as id,diary_day as diaryDay,diary_id as diaryId,title as title,create_time as createTime,create_user
+		as createUser,
+		attach_id as "attachId",diary_type as diaryType,content as content,diary_type as diaryType,attach_role as attachRole
+		from diary
+		where org_id = #{orgId}
+		and create_user = #{accountId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and title like #{keyword}
+		</if>
+		<if test="(beginTime!='') and (beginTime!=null)">
+			and create_time &gt;=#{beginTime}
+		</if>
+		<if test="(endTime!='') and (endTime!=null)">
+			and create_time &lt;=#{endTime}
+		</if>
+	</select>
+
+
+	<select id="getMyDiaryCount" resultType="Integer">
+		select count(1) as total
+		from diary
+		where org_id = #{orgId}
+		  and create_user = #{accountId}
+	</select>
+
+
+	<select id="getDiaryCommentCount" resultType="Integer">
+		select count(1) as total
+		from diary
+		where org_id = #{orgId}
+		  and create_user = #{accountId}
+		  and diary_id in (select diary_id from diary_comments C where c.org_id = #{orgId})
+	</select>
+
+</mapper>
+

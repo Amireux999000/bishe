@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.TaskGanttDataMapper">
+    <resultMap id="TaskGanttData" type="com.core136.bean.office.TaskGanttData">
+        <result column="task_data_id" property="taskDataId" jdbcType="VARCHAR"/>
+        <result column="task_id" property="taskId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="text" property="text" jdbcType="VARCHAR"/>
+        <result column="start_date" property="startDate" jdbcType="VARCHAR"/>
+        <result column="duration" property="duration" jdbcType="VARCHAR"/>
+        <result column="progress" property="progress" jdbcType="DOUBLE"/>
+        <result column="open" property="open" jdbcType="VARCHAR"/>
+        <result column="parent" property="parent" jdbcType="VARCHAR"/>
+        <result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getGanttDataList" resultType="java.util.HashMap">
+        select g.task_data_id as "id",g.text as "text",g.start_date as "start_date",g.duration as "duration",g.open as "open",g.task_id as "taskId",g.progress as "progress",
+			   g.parent as "parent",g.account_id as "accountId",'#67c23a' as "color",u.user_name as "userName"
+        from task_gantt_data g left join user_info u on g.org_id=u.org_id and g.account_id=u.account_id
+        where g.org_id=#{orgId} and g.task_id=#{taskId}
+		order by g.start_date desc
+    </select>
+
+    <select id="getMyTaskWorkList" resultType="java.util.HashMap">
+        select t.task_id as "taskId",d.task_data_id as "taskDataId",t.task_name as "taskName",d.text as "text",d.duration as "duration",
+        d.start_date as "startDate",d.account_id as "accountId",t.task_type as "taskType",d.progress as "progress",t.status as "status",d.create_time as "createTime",
+		(select u1.user_name from user_info u1 where u1.org_id=t.org_id and u1.account_id=t.supervisor_account_id) as "supervisorUserName",
+		(select d.name from sys_dic d where d.org_id=t.org_id and d.code='taskType' and d.key_value=t.task_type) as "taskTypeName",
+        (select u.user_name from user_info u where u.org_id=d.org_id and u.account_id=d.create_user) as "createUserName"
+        from
+        task_gantt_data d left join task t on d.org_id=t.org_id and d.task_id=t.task_id
+        where
+        d.org_id=#{orgId}
+        and d.account_id=#{accountId}
+		<if test="status!=''.toString() and status!=null">
+			and t.status = #{status}
+		</if>
+        <if test="taskType!=''.toString() and taskType!=null">
+            and t.task_type = #{taskType}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and t.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and t.create_time > #{beginTime} and t.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (t.task_name like #{keyword} or d.text like #{keyword})
+        </if>
+    </select>
+
+	<select id="getMyTaskWorkListForApp" resultType="java.util.HashMap">
+		select t.task_id as "taskId",d.task_data_id as "taskDataId",t.task_name as "taskName",d.text as "text",d.duration as "duration",
+		d.start_date as "startDate",d.account_id as "accountId",t.task_type as "taskType",d.progress as "progress",t.status as "status",d.create_time as "createTime",
+		(select u1.user_name from user_info u1 where u1.org_id=t.org_id and u1.account_id=t.supervisor_account_id) as "supervisorUserName",
+		(select d.name from sys_dic d where d.org_id=t.org_id and d.code='taskType' and d.key_value=t.task_type) as "taskTypeName",
+		u.user_name as "createUserName",u.avatar as "avatar"
+		from
+		task_gantt_data d left join task t on d.org_id=t.org_id and d.task_id=t.task_id left join user_info u on u.org_id=d.org_id and u.account_id=d.create_user
+		where
+		d.org_id=#{orgId}
+		and d.account_id=#{accountId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (t.task_name like #{keyword} or d.text like #{keyword})
+		</if>
+		order by d.create_time desc limit ${page},10
+	</select>
+
+    <select id="getTaskListForDesk" resultType="java.util.HashMap">
+        select d.task_data_id as "taskDataId",d.text as "text1",d.duration as "duration",
+        d.start_date as "startDate",d.progress as "progress"
+        from
+        task_gantt_data d
+        where
+        d.org_id=#{orgId}
+        and d.account_id=#{accountId}
+        and d.task_id in(select t.task_id from task t where t.org_id=#{orgId} and t.status='0')
+    </select>
+
+
+    <select id="getMyTaskListForDesk" resultType="java.util.HashMap">
+        select d.task_data_id as "taskDataId",d.text as "text",t.task_name as "taskName",d.duration as "duration",d.start_date as "startDate",d.progress as "progress"
+        from
+        task_gantt_data d left join task t on d.org_id=#{orgId} and d.task_id=t.task_id
+        where
+        d.org_id=#{orgId}
+        and d.account_id=#{accountId}
+        and t.status='0'
+        order by d.start_date desc limit  0,5
+    </select>
+
+
+    <select id="getMobileMyTaskList" resultType="java.util.HashMap">
+        select t.task_id as "taskId",d.task_data_id as "taskDataId",t.task_name as "taskName",d.text as
+        "text",d.duration as "duration",
+        d.start_date as "startDate",d.account_id as "accountId",t.task_type as "taskType",d.progress as "progress",
+        (select u.user_name from user_info u where u.org_id=d.org_id and u.account_id=d.create_user) as "createUserName"
+        from
+        task_gantt_data d left join task t on d.org_id=t.org_id and d.task_id=t.task_id
+        where
+        d.org_id=#{orgId}
+        and d.account_id=#{accountId}
+        and t.status='0'
+        order by d.create_time asc limit  ${page},10
+    </select>
+
+</mapper>
+

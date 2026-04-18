@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.VehicleInfoMapper">
+    <resultMap id="VehicleInfo" type="com.core136.bean.office.VehicleInfo">
+        <result column="vehicle_id" property="vehicleId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="vehicle_number" property="vehicleNumber" jdbcType="VARCHAR"/>
+        <result column="brand" property="brand" jdbcType="VARCHAR"/>
+        <result column="model" property="model" jdbcType="VARCHAR"/>
+        <result column="displacement" property="displacement" jdbcType="VARCHAR"/>
+        <result column="color" property="color" jdbcType="VARCHAR"/>
+        <result column="seats" property="seats" jdbcType="INTEGER"/>
+        <result column="frame_no" property="frameNo" jdbcType="VARCHAR"/>
+        <result column="certification" property="certification" jdbcType="VARCHAR"/>
+        <result column="engine_no" property="engineNo" jdbcType="VARCHAR"/>
+        <result column="nature" property="nature" jdbcType="VARCHAR"/>
+        <result column="car_type" property="carType" jdbcType="VARCHAR"/>
+        <result column="manage_dept" property="manageDept" jdbcType="VARCHAR"/>
+        <result column="manage_phone" property="managePhone" jdbcType="VARCHAR"/>
+        <result column="onwer" property="onwer" jdbcType="VARCHAR"/>
+        <result column="onwer_phone" property="onwerPhone" jdbcType="VARCHAR"/>
+        <result column="caruser" property="caruser" jdbcType="VARCHAR"/>
+        <result column="caruser_phone" property="caruserPhone" jdbcType="VARCHAR"/>
+        <result column="price" property="price" jdbcType="DOUBLE"/>
+        <result column="tax" property="tax" jdbcType="DOUBLE"/>
+        <result column="buy_time" property="buyTime" jdbcType="VARCHAR"/>
+        <result column="mileage" property="mileage" jdbcType="VARCHAR"/>
+        <result column="yearly_time" property="yearlyTime" jdbcType="VARCHAR"/>
+        <result column="insure_time" property="insureTime" jdbcType="VARCHAR"/>
+        <result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+        <result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+        <result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="photo" property="photo" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+	<select id="getManageVehicleInfoList" resultType="java.util.HashMap">
+		select v.vehicle_id as "vehicleId",v.sort_no as "sortNo", v.vehicle_number as "vehicleNumber",v.brand as "brand",v.model as "model",v.displacement as "displacement",v.color as "color",
+		       v.seats as "seats",v.frame_no as "frameNo",v.certification as "certification",v.engine_no as "engineNo",v.nature as "nature",v.car_type as "carType",v.manage_dept as "manageDept",v.manage_phone as "managePhone",
+		       v.onwer as "onwer",v.onwer_phone as "onwerPhone",v.caruser as "caruser",v.caruser_phone as "caruserPhone",v.price as "price",v.tax as "tax",v.buy_time as "buyTime",v.mileage as "mileage",v.photo as "photo",
+		       v.yearly_time as "yearlyTime",v.insure_time as "insureTime",v.dept_role as "deptRole",v.user_role as "userRole",v.level_role as "levelRole",v.status as "status",v.attach_id as "attachId",v.remark as "remark",
+		(select d.name from sys_dic d where d.org_id=v.org_id and d.code='vehicleType' and d.key_value=v.car_type) as "typeName",u.user_name as "onwerUserName",
+		(select d1.name from sys_dic d1 where d1.org_id=v.org_id and d1.code='vehicleNature' and d1.key_value=v.nature) as "natureName",
+		(select u1.user_name from user_info u1 where v.org_id=u.org_id and v.caruser=u1.account_id)  as "caruserUserName",
+		(select d1.dept_name from unit_dept d1 where v.org_id=d1.org_id and v.manage_dept=d1.dept_id)  as "manageDeptName"
+		from
+		vehicle_info v left join user_info u on v.org_id=u.org_id and v.onwer=u.account_id
+		where v.org_id=#{orgId}
+		<if test="carType!=''.toString() and carType!=null">
+			and v.car_type=#{carType}
+		</if>
+		<if test="onwer!=''.toString() and onwer!=null">
+			and v.onwer=#{onwer}
+		</if>
+		<if test="nature!=''.toString() and nature!=null">
+			and v.nature=#{nature}
+		</if>
+		<if test="dateQueryType1!=null and dateQueryType1!=''.toString()">
+			<choose>
+				<when test="dateQueryType1=='5'.toString()">
+					and v.insure_time > #{endTime}
+				</when>
+				<otherwise>
+					and v.insure_time > #{beginTime} and v.insure_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="dateQueryType2!=null and dateQueryType2!=''.toString()">
+			<choose>
+				<when test="dateQueryType2=='5'.toString()">
+					and v.yearly_time > #{endTime1}
+				</when>
+				<otherwise>
+					and v.yearly_time > #{beginTime1} and v.yearly_time &lt;= #{endTime1}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and v.vehicle_number like#{keyword}
+		</if>
+	</select>
+
+    <select id="getCanUsedVehicleList" resultType="java.util.HashMap">
+        select vehicle_id as "value",vehicle_number as "label"
+        from vehicle_info
+        where org_id=#{orgId}
+        and status='0'
+        and car_type=#{carType}
+		order by sort_no desc
+    </select>
+
+	<select id="getVehicleListForSelect" resultType="java.util.HashMap">
+		select vehicle_id as "value",vehicle_number as "label"
+		from vehicle_info
+		where org_id=#{orgId}
+		order by sort_no desc
+	</select>
+
+
+
+</mapper>
+

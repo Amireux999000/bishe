@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.invite.InviteFileSellMapper">
+    <resultMap id="InviteFileSell" type="com.core136.bean.invite.InviteFileSell">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="file_id" property="fileId" jdbcType="VARCHAR"/>
+        <result column="ent_id" property="entId" jdbcType="VARCHAR"/>
+        <result column="sell_time" property="sellTime" jdbcType="VARCHAR"/>
+		<result column="receive_email" property="receiveEmail" jdbcType="VARCHAR"/>
+		<result column="quantity" property="quantity" jdbcType="INTEGER"/>
+		<result column="amount" property="amount" jdbcType="DOUBLE"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getInviteFileSellList" resultType="java.util.HashMap">
+		select f.record_id as "recordId",f.file_id as "fileId",f.ent_id as "entId",f.sell_time as "sellTime",f.receive_email as "receiveEmail",
+		       f.quantity as "quantity",f.amount as "amount",f.remark as "remark",r.name as "name",r.code_no as "codeNo"
+		from invite_file_sell f left join invite_ent r on f.org_id=r.org_id and f.ent_id=r.ent_id
+		where f.org_id=#{orgId}
+		<if test="entId!=null and entId!=''.toString()">
+			and f.ent_id=#{entId}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and f.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and f.create_time > #{beginTime} and f.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (r.name like #{keyword} or r.code_no like #{keyword})
+		</if>
+	</select>
+
+</mapper>
+

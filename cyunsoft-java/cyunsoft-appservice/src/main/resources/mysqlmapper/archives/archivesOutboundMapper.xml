@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesOutboundMapper">
+    <resultMap id="ArchivesOutbound" type="com.core136.bean.archives.ArchivesOutbound">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="archives_id" property="archivesId" jdbcType="VARCHAR"/>
+        <result column="outbound_type" property="outboundType" jdbcType="VARCHAR"/>
+        <result column="outbound_user" property="outboundUser" jdbcType="VARCHAR"/>
+        <result column="outbound_time" property="outboundTime" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getArchivesOutboundList" resultType="java.util.HashMap">
+        select t.record_id as "recordId",t.title as "title",t.archives_id as "archivesId",t.outbound_type as "outboundType",t.outbound_time as "outboundTime",
+               t.outbound_user as "outboundUser",t.remark as "remark",t.create_time as "createTime",r.code_no as "codeNo",
+               (select u.user_name from user_info u where u.org_id=t.org_id and u.account_id=t.outbound_user) as "outboundUserName",
+               (select d.name from archives_dic d where d.org_id=t.org_id and d.code='transferType' and d.key_value=t.outbound_type) as "outboundTypeName"
+        from archives_outbound t left join archives_record r on t.org_id=r.org_id and t.archives_id=r.record_id
+        where t.org_id=#{orgId}
+		<if test="outboundType!=''.toString() and outboundType!=null">
+			and t.outbound_type = #{outboundType}
+		</if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and t.outbound_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and t.outbound_time > #{beginTime} and t.outbound_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (t.title like #{keyword} or r.title like #{keyword} or r.code_no like #{keyword})
+        </if>
+    </select>
+
+
+</mapper>
+

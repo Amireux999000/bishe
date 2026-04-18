@@ -1,0 +1,236 @@
+<template>
+	<el-container>
+		<el-aside width="200px" v-loading="showGrouploading">
+			<el-container>
+				<el-header>
+					<el-input placeholder="输入关键字进行过滤" v-model="groupFilterText" clearable></el-input>
+				</el-header>
+				<el-main class="nopadding">
+					<el-tree ref="fixedSort" class="menu" node-key="sortId" :data="fixedSortList" :props="groupsProps" :current-node-key="''" :highlight-current="true" :expand-on-click-node="false"
+							 :filter-node-method="groupFilterNode" @node-click="groupClick">
+						<template #default="{node, data}">
+							<span class="custom-tree-node">
+								<span class="label">{{ node.label }}</span>
+								<span class="code">{{ data.code }}</span>
+							</span>
+						</template>
+					</el-tree>
+				</el-main>
+			</el-container>
+		</el-aside>
+		<el-container>
+			<el-header style="height: auto;">
+				<sc-select-filter :data="filterData" :label-width="80" @on-change="filterChange"></sc-select-filter>
+			</el-header>
+			<el-header>
+				<div class="left-panel">
+				</div>
+				<div class="right-panel">
+					<div class="right-panel-search">
+						<el-input v-model="search.keyword" placeholder="名称 / 编号" clearable></el-input>
+						<el-button type="primary" icon="el-icon-search" @click="upsearch"></el-button>
+					</div>
+				</div>
+			</el-header>
+			<el-main class="nopadding">
+				<scTable ref="table" :apiObj="apiObj" row-key="applyId" stripe remoteSort>
+					<el-table-column label="#" type="index" width="50"></el-table-column>
+					<el-table-column label="资产编号" prop="assetsCode" width="100" sortable='custom'></el-table-column>
+					<el-table-column label="资产名称" prop="assetsName" width="200" :show-overflow-tooltip="true"></el-table-column>
+					<el-table-column label="使用人" prop="usedUserName" width="100" :show-overflow-tooltip="true"></el-table-column>
+					<el-table-column label="使用部门" prop="usedDeptName" width="150" :show-overflow-tooltip="true"></el-table-column>
+					<el-table-column label="申请人" prop="createUserName" width="100"></el-table-column>
+					<el-table-column label="当前状态" prop="status" width="100">
+						<template #default="scope">
+							<el-tag type="success" effect="dark" v-if="scope.row.status=='1'">同意</el-tag>
+							<el-tag type="warning" effect="dark" v-else-if="scope.row.status=='0'">待审批</el-tag>
+							<el-tag type="danger" effect="dark" v-else-if="scope.row.status=='2'">不同意</el-tag>
+							<el-tag type="info" effect="dark" v-else>未知</el-tag>
+						</template>
+					</el-table-column>
+					<el-table-column label="申请时间" prop="createTime" width="150"></el-table-column>
+					<el-table-column label="备注" prop="remark" width="300" :show-overflow-tooltip="true"></el-table-column>
+					<el-table-column label="操作" fixed="right" align="right" width="120">
+						<template #default="scope">
+							<el-button-group>
+								<el-button text type="primary" size="small" @click="setApproval(scope.row, scope.$index)" v-if="scope.row.status=='0'">审批</el-button>
+								<el-button text type="primary" size="small" @click="table_show(scope.row, scope.$index)">查看</el-button>
+							</el-button-group>
+						</template>
+					</el-table-column>
+				</scTable>
+			</el-main>
+		</el-container>
+	</el-container>
+	<save-dialog v-if="dialog.save" ref="saveDialog" @success="handleSuccess" @closed="dialog.save=false"></save-dialog>
+	<fixed-details v-if="dialog.detailsSave" ref="detailsDialog" @closed="dialog.detailsSave=false"></fixed-details>
+</template>
+<script>
+
+import saveDialog from "./save";
+import FixedDetails from "./fixedDetails";
+import scSelectFilter from '@/components/scSelectFilter'
+export default {
+	name: 'Fixed Approval',
+	components: {
+		FixedDetails,
+		saveDialog,
+		scSelectFilter
+	},
+	data() {
+		return {
+			apiObj: this.$API.office.fixed.getFixedAssetsApplyList,
+			selection: [],
+			dialog: {
+				fixedSort: false,
+				save: false,
+			},
+			filterData: [
+				{
+					title: "日期范围",
+					key: "date",
+					multiple: false,
+					options: [
+						{
+							label: "全部",
+							value: ""
+						},
+						{
+							label: "今日",
+							value: "1"
+						},
+						{
+							label: "昨日",
+							value: "2"
+						},
+						{
+							label: "一周内",
+							value: "3"
+						},
+						{
+							label: "一月内",
+							value: "4"
+						},
+						{
+							label: "一月前",
+							value: "5"
+						}
+					]
+				},
+				{
+					title: "审批状态",
+					key: "status",
+					multiple: false,
+					options: [{
+						value: '',
+						label: '全部'
+					},{
+						value: '0',
+						label: '待审批'
+					},{
+						value: '1',
+						label: '同意'
+					},{
+						value: '2',
+						label: '不同意'
+					}],
+				}
+			],
+			showGrouploading: false,
+			groupFilterText: '',
+			fixedSortList:[],
+			groupsProps: {
+				label: "sortName",
+				value: "sortId"
+			},
+			search: {
+				date:'',
+				status:'',
+				keyword: null
+			}
+		}
+	},
+	watch: {
+		groupFilterText(val) {
+			this.$refs.fixedSort.filter(val);
+		}
+	},
+	mounted() {
+		this.getFixedAssetsSortGroup()
+	},
+	methods: {
+		filterChange(data){
+			this.search.date = data.date;
+			this.search.status = data.status;
+			this.$refs.table.upData(this.search)
+		},
+		//加载树数据
+		async getFixedAssetsSortGroup() {
+			this.showGrouploading = true;
+			var res = await this.$API.office.fixed.getFixedAssetsSortTree.get();
+			this.showGrouploading = false;
+			this.fixedSortList = res.data;
+		},
+		//树过滤
+		groupFilterNode(value, data) {
+			if (!value) return true;
+			return data.sortName.indexOf(value) !== -1;
+		},
+		//树点击事件
+		groupClick(data) {
+			this.search.sortId=data.sortId;
+			this.$refs.table.reload(this.search)
+		},
+		//本地更新数据
+		handleSuccess(data, mode) {
+			this.$refs.table.refresh();
+		},
+		setApproval(row, index) {
+			this.dialog.save = true
+			this.$nextTick(() => {
+				this.$refs.saveDialog.open().setData(row)
+			})
+		},
+		table_show(row, index) {
+			this.dialog.detailsSave = true
+			this.$nextTick(() => {
+				this.$refs.detailsDialog.open().setData(row)
+			})
+		},
+		//搜索
+		upsearch() {
+			this.$refs.table.upData(this.search)
+		},
+	}
+}
+</script>
+<style scoped>
+.custom-tree-node {
+	/*display: flex;*/
+	flex: 1;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 14px;
+	padding-right: 24px;
+	height: 100%;
+}
+
+.custom-tree-node .code {
+	font-size: 12px;
+	color: #999;
+}
+
+.custom-tree-node .do {
+	margin-left: 10px;
+	display: none;
+}
+
+.custom-tree-node:hover .code {
+	display: none;
+}
+
+.custom-tree-node:hover .do {
+	margin-left: 10px;
+	display: inline-block;
+}
+</style>

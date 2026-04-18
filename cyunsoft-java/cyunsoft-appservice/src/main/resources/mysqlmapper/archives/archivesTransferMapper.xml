@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesTransferMapper">
+    <resultMap id="ArchivesTransfer" type="com.core136.bean.archives.ArchivesTransfer">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="archives_id" property="archivesId" jdbcType="VARCHAR"/>
+        <result column="transfer_type" property="transferType" jdbcType="VARCHAR"/>
+        <result column="transfer_user" property="transferUser" jdbcType="VARCHAR"/>
+        <result column="transfer_time" property="transferTime" jdbcType="VARCHAR"/>
+        <result column="reason" property="reason" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getArchivesTransferList" resultType="java.util.HashMap">
+        select t.record_id as "recordId",t.title as "title",t.archives_id as "archivesId",t.transfer_type as "transferType",t.transfer_time as "transferTime",
+               t.transfer_user as "transferUser",t.reason as "reason",t.remark as "remark",t.create_time as "createTime",r.code_no as "codeNo",
+               (select u.user_name from user_info u where u.org_id=t.org_id and u.account_id=t.transfer_user) as "transferUserName",
+               (select d.name from archives_dic d where d.org_id=t.org_id and d.code='transferType' and d.key_value=t.transfer_type) as "transferTypeName"
+        from archives_transfer t left join archives_record r on t.org_id=r.org_id and t.archives_id=r.record_id
+        where t.org_id=#{orgId}
+		<if test="transferType!=''.toString() and transferType!=null">
+			and t.transfer_type = #{transferType}
+		</if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and t.transfer_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and t.transfer_time > #{beginTime} and t.transfer_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (t.title like #{keyword} or r.title like #{keyword} or r.code_no like #{keyword})
+        </if>
+    </select>
+
+
+</mapper>
+

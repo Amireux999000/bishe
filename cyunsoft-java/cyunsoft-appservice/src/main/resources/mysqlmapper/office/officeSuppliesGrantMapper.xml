@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.OfficeSuppliesGrantMapper">
+    <resultMap id="OfficeSuppliesGrant" type="com.core136.bean.office.OfficeSuppliesGrant">
+        <result column="grant_id" property="grantId" jdbcType="VARCHAR"/>
+        <result column="apply_id" property="applyId" jdbcType="VARCHAR"/>
+        <result column="supplies_id" property="suppliesId" jdbcType="VARCHAR"/>
+        <result column="quantity" property="quantity" jdbcType="INTEGER"/>
+        <result column="get_user" property="getUser" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getGrantCount" resultType="INTEGER">
+        select sum(quantity) as "zs" from office_supplies_grant where org_id=#{orgId} and apply_id=#{applyId}
+    </select>
+
+    <select id="getGrantOfficeList" resultType="java.util.HashMap">
+        select a.apply_id as "applyId",a.title as "title",g.get_user as "getUser",g.quantity as "quantity",a.supplies_id as "suppliesId",s.supplies_name as "suppliesName",
+        s.brand as "brand",s.model as "model",a.approval_quantity as "approvalQuantity",
+        (select u.user_name from user_info u where u.org_id=g.org_id and g.create_user = u.account_id) as "createUserName",
+        (select u.user_name from user_info u where u.org_id=g.org_id and g.get_user = u.account_id) as "getUserName",
+        (select d.name from sys_dic d where d.org_id=g.org_id and d.code='unit' and d.key_value=s.unit) as "unitName",g.create_time as createTime,g.create_user as createUser,g.remark as "remark"
+        from
+        office_supplies_grant g left join office_supplies_apply a on g.org_id=a.org_id and g.apply_id =a.apply_id left join office_supplies s on g.org_id=s.org_id and g.supplies_id=s.supplies_id
+        where g.org_id=#{orgId}
+        <if test="accountId !=''.toString() and accountId!=null">
+            and g.get_user = #{accountId}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and g.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and g.create_time > #{beginTime} and g.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+
+
+</mapper>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.MeetingNotesMapper">
+    <resultMap id="MeetingNotes" type="com.core136.bean.office.MeetingNotes">
+        <result column="notes_id" property="notesId" jdbcType="VARCHAR"/>
+        <result column="meeting_id" property="meetingId" jdbcType="VARCHAR"/>
+        <result column="notes_title" property="notesTitle" jdbcType="VARCHAR"/>
+        <result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+        <result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+        <result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+        <result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="attach_role" property="attachRole" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getMeetingNotesInfo" resultType="java.util.HashMap">
+        select n.notes_title as "notesTitle",n.meeting_id as "meetingId",n.attach_id as "attachId",m.subject as "subject",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=m.chair) as "chairName",
+        n.content as "content",n.attach_role as "attachRole",n.user_role as "userRole",n.dept_role as
+        "deptRole",n.level_role as "levelRole",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=n.create_user) as
+        "createUserName",
+        (select r.name from meeting_room r where r.org_id=#{orgId} and r.room_id=m.room_id) as "roomName"
+        from meeting_notes n left join meeting m on m.org_id=n.org_id and m.meeting_id = n.meeting_id
+        where
+        n.org_id=#{orgId} and n.notes_id=#{notesId}
+    </select>
+
+
+    <select id="getMeetingNotesList" resultType="java.util.HashMap">
+        select n.notes_id as "notesId",n.notes_title as "notesTitle",n.meeting_id as "meetingId",n.attach_id as "attachId",m.subject as "subject",
+               n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.msg_type as "msgType",n.attach_role as "attachRole",
+               n.content as "content",n.create_time as "createTime",
+        (select t.user_name from user_info t where t.org_id=#{orgId} and t.account_id=m.chair) as "chairName",
+        (select t1.user_name from user_info t1 where t1.org_id=#{orgId} and t1.account_id=n.create_user) as "createUserName",
+		(select t2.avatar from user_info t2 where t2.org_id=#{orgId} and t2.account_id=n.create_user) as "avatar",
+        (select r.name from meeting_room r where r.org_id=#{orgId} and r.room_id=m.room_id) as "roomName"
+        from meeting_notes n left join meeting m on m.org_id=n.org_id and m.meeting_id = n.meeting_id
+        where m.org_id=#{orgId}
+        <if test="opFlag!='1'.toString()">
+            and n.create_user =#{accountId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and n.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and n.create_time > #{beginTime} and n.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (m.subject like #{keyword} or n.notes_title like #{keyword})
+        </if>
+    </select>
+
+
+    <select id="queryMeetingNotesList" resultType="java.util.HashMap">
+		select n.notes_id as "notesId",n.notes_title as "notesTitle",n.meeting_id as "meetingId",n.attach_id as "attachId",m.subject as "subject",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.msg_type as "msgType",n.attach_role as "attachRole",
+		n.content as "content",n.create_time as "createTime",
+		(select t.user_name from user_info t where t.org_id=#{orgId} and t.account_id=m.chair) as "chairName",
+		(select t1.user_name from user_info t1 where t1.org_id=#{orgId} and t1.account_id=n.create_user) as "createUserName",
+		(select t2.avatar from user_info t2 where t2.org_id=#{orgId} and t2.account_id=n.create_user) as "avatar",
+		(select r.name from meeting_room r where r.org_id=#{orgId} and r.room_id=m.room_id) as "roomName"
+		from meeting_notes n left join meeting m on m.org_id=n.org_id and m.meeting_id = n.meeting_id
+        where n.org_id=#{orgId}
+		<if test="meetingType!=''.toString() and meetingType!=null">
+          and m.meeting_type = #{meetingType}
+		</if>
+        <if test="opFlag!='1'.toString()">
+            and(
+            n.user_role = '@all'
+            or n.dept_role = '@all'
+            or n.level_role = '@all'
+            <if test="accountId!=''.toString() and accountId!=null">
+                or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+            </if>
+            <if test="deptId!=''.toString() and deptId!=null">
+                or position(concat(',',#{deptId},',') in concat(',',n.dept_role,',')) > 0
+            </if>
+            <if test="levelId!=''.toString() and levelId!=null">
+                or position(concat(',',#{levelId},',') in concat(',',n.level_role,',')) > 0
+            </if>
+            )
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and  n.notes_title like #{keyword}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and n.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and n.create_time > #{beginTime} and n.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+
+	<select id="getMyMeetingNotesListForDesk" resultType="java.util.HashMap">
+		select n.notes_id as "notesId",n.notes_title as "notesTitle",n.meeting_id as "meetingId",n.attach_id as "attachId",m.subject as "subject",
+		n.user_role as "userRole",n.dept_role as "deptRole",n.level_role as "levelRole",n.msg_type as "msgType",n.attach_role as "attachRole",
+		n.content as "content",n.create_time as "createTime",
+		(select t.user_name from user_info t where t.org_id=#{orgId} and t.account_id=m.chair) as "chairName",
+		(select t1.user_name from user_info t1 where t1.org_id=#{orgId} and t1.account_id=n.create_user) as "createUserName",
+		(select t2.avatar from user_info t2 where t2.org_id=#{orgId} and t2.account_id=n.create_user) as "avatar",
+		(select r.name from meeting_room r where r.org_id=#{orgId} and r.room_id=m.room_id) as "roomName"
+		from meeting_notes n left join meeting m on m.org_id=n.org_id and m.meeting_id = n.meeting_id
+		where n.org_id=#{orgId}
+			and(
+			n.user_role = '@all'
+			or n.dept_role = '@all'
+			or n.level_role = '@all'
+			<if test="accountId!=''.toString() and accountId!=null">
+				or position(concat(',',#{accountId},',') in concat(',',n.user_role,',')) > 0
+			</if>
+			<if test="deptId!=''.toString() and deptId!=null">
+				or position(concat(',',#{deptId},',') in concat(',',n.dept_role,',')) > 0
+			</if>
+			<if test="levelId!=''.toString() and levelId!=null">
+				or position(concat(',',#{levelId},',') in concat(',',n.level_role,',')) > 0
+			</if>
+			)
+		order by n.create_time desc limit  0,5
+	</select>
+
+
+</mapper>
+

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.crm.CrmLinkManMapper">
+    <resultMap id="CrmLinkMan" type="com.core136.bean.crm.CrmLinkMan">
+        <result column="link_man_id" property="linkManId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="customer_id" property="customerId" jdbcType="VARCHAR"/>
+        <result column="link_name" property="linkName" jdbcType="VARCHAR"/>
+        <result column="sex" property="sex" jdbcType="VARCHAR"/>
+        <result column="post" property="post" jdbcType="VARCHAR"/>
+		<result column="dept_name" property="deptName" jdbcType="VARCHAR"/>
+		<result column="lead_name" property="leadName" jdbcType="VARCHAR"/>
+		<result column="decision_maker" property="decisionMaker" jdbcType="VARCHAR"/>
+        <result column="tel" property="tel" jdbcType="VARCHAR"/>
+        <result column="mobile" property="mobile" jdbcType="VARCHAR"/>
+        <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="fax" property="fax" jdbcType="VARCHAR"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="birthday" property="birthday" jdbcType="VARCHAR"/>
+        <result column="hobby" property="hobby" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+	<select id="getMyCrmLinkManAllList" resultType="java.util.HashMap">
+		select l.link_man_id as "linkManId",l.sort_no as "sortNo",l.link_name as "linkName",l.sex as "sex",l.dept_name as "deptName",l.lead_name as "leadName",l.remark as "remark",l.post as "post",l.email as "email",
+		l.tel as "tel",l.mobile as "mobile",l.fax as "fax",l.address as "address",l.birthday as "birthday",l.hobby as "hobby",l.create_time as "createTime",l.create_user as "createUser",l.decision_maker as "decisionMaker",
+		c.customer_id as "customerId",c.cn_name as "cnName",c.en_name as "enName"
+		from crm_link_man l left join crm_customer c on l.org_id = c.org_id and l.customer_id=c.customer_id
+		where
+		l.org_id=#{orgId}
+		and c.keep_user=#{keepUser}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (c.cn_name like #{keyword} or c.en_name like #{keyword} or l.link_name like #{keyword} or l.mobile like
+			#{keyword})
+		</if>
+	</select>
+	<select id="getCrmLinkManAllList" resultType="java.util.HashMap">
+		select l.link_man_id as "linkManId",l.sort_no as "sortNo",l.link_name as "linkName",l.sex as "sex",l.dept_name as "deptName",l.lead_name as "leadName",l.remark as "remark",l.post as "post",l.email as "email",
+		l.tel as "tel",l.mobile as "mobile",l.fax as "fax",l.address as "address",l.birthday as "birthday",l.hobby as "hobby",l.create_time as "createTime",l.create_user as "createUser",l.decision_maker as "decisionMaker",
+		c.customer_id as "customerId",c.cn_name as "cnName",c.en_name as "enName"
+		from crm_link_man l left join crm_customer c on l.org_id = c.org_id and l.customer_id=c.customer_id
+		where l.org_id=#{orgId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (c.cn_name like #{keyword} or c.en_name like #{keyword} or l.link_name like #{keyword} or l.mobile like #{keyword})
+		</if>
+	</select>
+
+	<select id="getCrmLinkManListForSelect" resultType="java.util.HashMap">
+		select link_man_id as "value",link_name as "label"
+		from crm_link_man
+		where org_id=#{orgId} and customer_id=#{customerId}
+	</select>
+
+
+	<select id="getCrmLinkManList" resultType="java.util.HashMap">
+        select
+        l.link_man_id as "linkManId",
+        c.customer_id as "customerId",
+        c.cn_name as "cnName",
+        c.en_name as "enName",
+        l.link_name as "linkName",
+        l.dept_name as "deptName",
+        l.post as "post",
+        l.sex as sex,
+        l.mobile as "mobile",
+        l.email as "email",
+        l.tel as "tel",
+        l.fax as "fax",
+        l.address as "address",
+        l.birthday as "birthday",
+        l.hobby as "hobby"
+        from crm_link_man l left join crm_customer c on  c.org_id = l.org_id and c.customer_id=l.customer_id
+        where l.org_id=#{orgId}
+        and c.customer_id=#{customerId}
+    </select>
+
+	<select id="getCrmLinkManInfo" resultType="java.util.HashMap">
+		select
+			l.link_man_id as "linkManId",
+			c.customer_id as "customerId",
+			c.cn_name as "cnName",
+			c.en_name as "enName",
+			l.link_name as "linkName",
+			l.dept_name as "deptName",
+			l.post as "post",
+			l.sex as "sex",
+			l.mobile as "mobile",
+			l.email as "email",
+			l.tel as "tel",
+			l.fax as "fax",
+			l.address as "address",
+			l.birthday as "birthday",
+			l.DECisIon_MAKER as "decisionMaker",
+			l.hobby as "hobby"
+		from crm_link_man l left join crm_customer c on l.org_id=c.org_id and l.customer_id = c.customer_id
+		where l.org_id=#{orgId}
+		  and l.link_man_id = #{linkManId}
+	</select>
+
+</mapper>
+

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.ProProblemReplyMapper">
+    <resultMap id="ProProblemReply" type="com.core136.bean.project.ProProblemReply">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="problem_id" property="problemId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getProblemReplyList" resultType="java.util.HashMap">
+        select r.record_id as "recordId",r.problem_id as "problemId",r.remark as "remark",r.attach_id as "attachId",u.user_name as "createUserName",r.create_time as "createTime"
+        from pro_problem_reply r left join user_info u on r.org_id=u.org_id and r.create_user=u.account_id
+        where r.org_id=#{orgId}
+        and r.problem_id=#{problemId}
+        order by r.create_time desc
+    </select>
+
+
+</mapper>
+

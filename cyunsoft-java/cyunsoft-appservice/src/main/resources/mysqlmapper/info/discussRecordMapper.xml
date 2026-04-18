@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.DiscussRecordMapper">
+    <resultMap id="DiscussRecord" type="com.core136.bean.info.DiscussRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="subheading" property="subheading" jdbcType="VARCHAR"/>
+        <result column="discuss_id" property="discussId" jdbcType="VARCHAR"/>
+        <result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="level_id" property="levelId" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getDiscussRecordListById" resultType="java.util.HashMap">
+        select d.record_id as "recordId",d.title as "title",d.subheading as "subheading",d.account_id as "accountId",d.content as "content",d.create_time as "createTime",
+               u.avatar as "avatar",d.discuss_id as "discussId", d.status as "status",d.level_id as "levelId",u.user_name as "userName",case when d.account_id=#{accountId} then
+        'true' else 'false' end as "isMe"
+        from discuss_record d left join user_info u on u.org_id=d.org_id and u.account_id=d.account_id
+        where d.org_id=#{orgId}
+        and  d.level_id=#{recordId}
+        order by d.create_time asc
+    </select>
+
+    <select id="getTopDiscussRecordList" resultType="java.util.HashMap">
+        select d.record_id as "recordId",d.title as "title",d.subheading as "subheading",d.create_time as "createTime",u.user_name as "editorUserName",d.discuss_id as "discussId",
+        case when d.account_id=#{accountId} then 'true' else 'false' end as "isMe",d.status as "status",u.avatar as "avatar",d.content as "content",
+        (select temp.user_name from user_info temp where temp.org_id=#{orgId} and temp.account_id=d.account_id) as "userName"
+        from discuss_record d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+        where d.org_id=#{orgId}
+        and d.discuss_id=#{discussId}
+        and d.status = '1'
+        and d.level_id='0'
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (d.title like #{keyword} or d.subheading like #{keyword})
+        </if>
+        order by d.create_time desc
+		limit ${page}, 10
+    </select>
+
+
+	<select id="getDiscussUserList" resultType="java.util.HashMap">
+		 select distinct u.account_id as "accountId",u.sex as "sex",u.avatar as "avatar", u.user_name as "userName",
+		(select d1.dept_name from unit_dept d1 where d1.org_id=u.org_id and d1.dept_id=u.dept_id) as "deptName",
+		(select l.level_name from user_level l where l.org_id=d.org_id and l.level_id=u.user_level) as "levelName"
+		from discuss_record d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+		where d.org_id=#{orgId}
+		and d.discuss_id=#{discussId}
+		order by d.create_time desc
+	</select>
+
+
+</mapper>
+

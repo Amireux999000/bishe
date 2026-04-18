@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.ExamQuestionRecordMapper">
+    <resultMap id="ExamQuestionRecord" type="com.core136.bean.office.ExamQuestionRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="sort_id" property="sortId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="questions_list" property="questionsList" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getExamQuestionRecordList" resultType="java.util.HashMap">
+        select n.record_id as "recordId",n.sort_no as "sortNo",n.title as "title",n.remark as "remark",n.questions_list as "questionsList",
+        n.create_time as "createTime",n.create_user as "createUser",n.status as "status",s.name as "sortName"
+        from exam_question_record n left join exam_test_sort s on n.org_id=s.org_id and n.sort_id=s.sort_id
+        where n.org_id=#{orgId}
+        <if test="sortId!= ''.toString() and sortId!=null ">
+            and n.sort_id = #{sortId}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and n.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and n.create_time > #{beginTime} and n.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and n.title like #{keyword}
+        </if>
+    </select>
+
+    <select id="getExamQuestionRecordForSelect" resultType="java.util.HashMap">
+        select record_id as "recordId",title as "title",remark as "remark"
+        from exam_question_record
+        where org_id=#{orgId}
+        and status='0'
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and title like #{keyword}
+		</if>
+    </select>
+</mapper>
+

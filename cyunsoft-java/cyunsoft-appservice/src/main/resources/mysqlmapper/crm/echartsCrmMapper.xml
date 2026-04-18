@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.crm.EchartsCrmMapper">
+
+	<select id="getBiInquiryByDeptPie" resultType="java.util.HashMap">
+		select p.dept_id, count(1) as "value",(select d.dept_name from unit_dept d where d.org_id=#{orgId} and d.dept_id=p.dept_id) as "name"
+		from crm_inquiry b left join user_info p on b.org_id=p.org_id and b.create_user=p.account_id
+		where b.org_id=#{orgId}
+		group by p.dept_id
+		order by value desc
+			limit  0,10
+	</select>
+
+	<select id="getBiInquiryByPayTypePie" resultType="java.util.HashMap">
+		select d1.name as "name",count(1) as "value"
+		from
+			crm_inquiry d left join crm_dic d1 on d1.org_id=d.org_id and d1.code='payType' and d1.key_value=d.pay_type
+		where
+			d.org_id=#{orgId}
+		group by
+			d.pay_type
+		order by value
+			desc
+			limit  0,10
+	</select>
+
+	<select id="getBiCustomerIndustryPie" resultType="java.util.HashMap">
+        select d1.name as "name",
+        count(c.industry) as "value"
+        from crm_customer c left join crm_dic d1 on d1.org_id=c.org_id and d1.code='industryType' and d1.key_value=c.industry
+        where c.org_id=#{orgId} group by c.industry order by value desc limit  0,10
+    </select>
+
+
+	<select id="getBiCustomerLevelPie" resultType="java.util.HashMap">
+		select d1.name as "name",count(c.crm_level) as "value"
+		from crm_customer c left join crm_dic d1 on d1.org_id=c.org_id and d1.code='levelType' and d1.key_value=c.crm_level
+		where c.org_id=#{orgId} group by c.crm_level order by value desc limit  0,10
+	</select>
+
+	<select id="getBiCustomerSourcePie" resultType="java.util.HashMap">
+		select d1.name as "name",count(c.source) as "value"
+		from crm_customer c left join crm_dic d1 on d1.org_id=c.org_id and d1.code='sourceType' and d1.key_value=c.source
+		where c.org_id=#{orgId} group by c.source order by value desc limit  0,10
+	</select>
+
+
+    <select id="getBiCustomerKeepUserPie" resultType="java.util.HashMap">
+        select
+        (select u.user_name from user_info u where u.org_id=#{orgId} and c.keep_user=u.account_id) as "name",
+        count(c.keep_user) as "value",
+        c.keep_user as keep_user
+        from crm_customer c
+        where c.org_id=#{orgId} group by keep_user order by value desc
+    </select>
+
+    <select id="getBiInquiryByAccountPie" resultType="java.util.HashMap">
+        select
+        c.create_user,
+        count(1) as "value",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=c.create_user) as "name"
+        from
+        crm_inquiry c
+        where
+        c.org_id = #{orgId}
+        group by c.create_user
+        order by value desc limit  0,10
+    </select>
+
+
+    <select id="getBiInquiryByMonthLine" resultType="java.util.HashMap">
+        select count(1) as "total",createTime as "createTime"
+        from
+        (select left(create_time, 7) as createTime
+        from crm_inquiry where org_id=#{orgId}) temp
+        where temp.createTime&gt;#{beginTime} and temp.createTime&lt;=#{endTime} group by temp.createTime
+    </select>
+
+    <select id="getBiQuotationByAccountPie" resultType="java.util.HashMap">
+        select
+        c.create_user,
+        count(1) as "value",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=c.create_user) as "name"
+        from
+        crm_quotation c
+        where
+        c.org_id = #{orgId}
+        group by c.create_user
+        order by value desc limit  0,10
+    </select>
+
+
+    <select id="getBiQuotationByMonthLine" resultType="java.util.HashMap">
+        select count(1) as total,createTime
+        from
+        (select left(create_time, 7) as createTime
+        from crm_quotation where org_id=#{orgId}) temp
+        where temp.createTime&gt;#{beginTime} and temp.createTime&lt;=#{endTime} group by temp.createTime
+    </select>
+
+    <select id="getBiQuotationByDeptPie" resultType="java.util.HashMap">
+        select
+        p.dept_id,
+        count(1) as "value",
+        (select d.dept_name from unit_dept d where d.org_id=#{orgId} and d.dept_id=p.dept_id) as "name"
+        from
+        crm_quotation b left join user_info p on b.org_id=p.org_id and b.create_user=p.account_id
+        where b.org_id=#{orgId}
+        group by p.dept_id
+        order by value desc
+        limit  0,10
+    </select>
+
+
+</mapper>
+

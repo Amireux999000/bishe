@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrLeaveRecordMapper">
+    <resultMap id="HrLeaveRecord" type="com.core136.bean.hr.HrLeaveRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="leave_type" property="leaveType" jdbcType="VARCHAR"/>
+        <result column="apply_time" property="applyTime" jdbcType="DOUBLE"/>
+        <result column="plan_time" property="planTime" jdbcType="VARCHAR"/>
+        <result column="fact_time" property="factTime" jdbcType="VARCHAR"/>
+        <result column="last_salary_time" property="lastSalaryTime" jdbcType="VARCHAR"/>
+        <result column="salary" property="salary" jdbcType="VARCHAR"/>
+        <result column="trace" property="trace" jdbcType="VARCHAR"/>
+        <result column="leave_condition" property="leaveCondition" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrLeaveRecordList" resultType="java.util.HashMap">
+        select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.leave_type as "leaveType",h.apply_time as "applyTime", h.plan_time as "planTime",
+        h.fact_time as "factTime",h.last_salary_time as "lastSalaryTime",h.salary as "salary",h.trace as "trace",h.leave_condition as "leaveCondition",h.attach_id as "attachId",
+        h.remark as "remark",h.create_time as "createTime",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='leaveType' and c1.key_value=h.leave_type) as "leaveTypeName",u.user_name as "userName"
+        from hr_leave_record h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="userId!=null and userId!=''.toString()">
+            and h.user_id=#{userId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.fact_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.fact_time > #{beginTime} and h.fact_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="leaveType!=null and leaveType!=''.toString()">
+            and h.leave_type=#{leaveType}
+        </if>
+    </select>
+
+</mapper>
+

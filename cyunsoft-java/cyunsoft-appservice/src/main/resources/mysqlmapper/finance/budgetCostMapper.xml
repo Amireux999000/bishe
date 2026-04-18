@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.BudgetCostMapper">
+    <resultMap id="BudgetCost" type="com.core136.bean.finance.BudgetCost">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="project_id" property="projectId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="budget_account" property="budgetAccount" jdbcType="VARCHAR"/>
+        <result column="run_id" property="runId" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="happen_time" property="happenTime" jdbcType="VARCHAR"/>
+        <result column="total_cost" property="totalCost" jdbcType="DOUBLE"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getChildBudgetCostList" resultType="java.util.HashMap">
+        select c.record_id as "recordId",c.project_id as "projectId", p.title as "pTitle",c.title as "title",p.project_code as "projectCode",p.total_cost as "pTotalCost",
+		c.budget_account as "budgetAccount",c.run_id as "runId",c.attach_id as "attachId",c.happen_time as "happenTime",c.remark as "remark",c.total_cost as "cTotalCost",
+        (select s.title from budget_account s where s.org_id=c.org_id and s.budget_account_id = c.budget_account) as "budgetAccountName",
+		(select d.name from sys_dic d where d.org_id=p.org_id and d.code='budgetProType' and d.key_value=p.project_type) as "projectTypeName",
+        (select u1.user_name from user_info u1 where u1.org_id=c.org_id and u1.account_id=c.create_user) as "createUserName",
+        (select u2.user_name from user_info u2 where u2.org_id=c.org_id and u2.account_id=p.charge_user) as "chargeUserName"
+        from budget_cost c left join budget_project p on c.org_id=p.org_id and c.project_id=p.project_id
+        where c.org_id=#{orgId}
+        <if test="projectId!=''.toString() and projectId!=null">
+			and c.project_id in (select t.project_id from budget_project t where t.org_id=#{orgId} and position(#{projectId} in t.level_id) > 0)
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and c.happen_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and c.happen_time > #{beginTime} and c.happen_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (c.title like #{keyword} or p.title like #{keyword} or p.project_code like #{keyword})
+        </if>
+    </select>
+
+
+    <select id="getBudgetCostList" resultType="java.util.HashMap">
+        select c.record_id as recordId, p.title as pTitle,c.title as title,p.project_code as projectCode,c.total_cost as cTotalCost,c.happen_time as happenTime,p.charge_user as chargeUser,c.budget_account as budgetAccount,c.create_user as createUser,
+			   (select s.title from budget_account s where s.org_id=c.org_id and s.budget_account_id = c.budget_account) as "budgetAccountName",
+			   (select d.name from sys_dic d where d.org_id=p.org_id and d.code='budgetProType' and d.key_value=p.project_type) as "projectTypeName",
+			   (select u1.user_name from user_info u1 where u1.org_id=c.org_id and u1.account_id=c.create_user) as "createUserName",
+			   (select u2.user_name from user_info u2 where u2.org_id=c.org_id and u2.account_id=p.charge_user) as "chargeUserName"
+        from budget_cost c left join budget_project p on c.org_id=p.org_id and c.project_id=p.project_id
+        where c.org_id=#{orgId}
+        and c.project_id =#{projectId}
+    </select>
+
+
+</mapper>
+

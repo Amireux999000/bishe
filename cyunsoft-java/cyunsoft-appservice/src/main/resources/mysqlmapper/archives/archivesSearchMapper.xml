@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesSearchMapper">
+    <resultMap id="ArchivesSearch" type="com.core136.bean.archives.ArchivesSearch">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="keyword" property="keyword" jdbcType="VARCHAR"/>
+        <result column="sort_id" property="sortId" jdbcType="VARCHAR"/>
+        <result column="count" property="count" jdbcType="INTEGER"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getHostKeywords" resultType="java.util.HashMap">
+        select record_id as "recordId",keyword as "keyword"
+        from archives_search
+        where org_id=#{orgId} order by count desc limit  0,10
+    </select>
+
+    <select id="getArchivesSearchList" resultType="java.util.HashMap">
+        select k.record_id as "recordId",k.keyword as "keyword",k.count as "count",k.create_user as "createUser",u.user_name as "userName",k.create_time as "createTime"
+        from
+		archives_search k left join user_info u on k.org_id=u.org_id and k.create_user=u.account_id
+        where
+        k.org_id=#{orgId}
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and K.keyword like#{keyword}
+        </if>
+    </select>
+
+
+</mapper>
+

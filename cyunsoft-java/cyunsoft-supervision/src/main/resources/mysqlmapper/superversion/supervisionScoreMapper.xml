@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.supervision.SupervisionScoreMapper">
+    <resultMap id="SupervisionScore" type="com.core136.bean.supervision.SupervisionScore">
+        <result column="score_id" property="scoreId" jdbcType="VARCHAR"/>
+        <result column="supervision_id" property="supervisionId" jdbcType="VARCHAR"/>
+        <result column="sys_score" property="sysScore" jdbcType="DOUBLE"/>
+        <result column="user_score" property="userScore" jdbcType="DOUBLE"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getSupervisionScoreList" resultType="java.util.HashMap">
+		select s.supervision_id as "supervisionId",s.sort_no as "sortNo",s.lead_id as "leadId",s.title as "title",s.level_id as "levelId",
+		s.subheading as "subheading",s.event_type as "type",s.begin_time as "beginTime",s.end_time as "endTime",s.handed_user as "handedUser",
+		s.status as "status",s.join_user as "joinUser",s.finish_time as "finishTime",s.attach_id as "attachId",s.remark as "remark",
+		s.msg_type as "msgType",s.create_time as createTime,s.finish_remark as "finishRemark",
+		(select u.user_name from user_info u where u.org_id=c.org_id and u.account_id=s.handed_user) as "handedUserName",
+		(select u1.user_name from user_info u1 where u1.org_id=c.org_id and u1.account_id=s.lead_id) as "leadUserName",
+		(select d.name from sys_dic d where d.org_id=s.org_id and d.code='supervisionLevel' and d.key_value=s.level_id) as "levelName",
+        (select t.type_name from supervision_config t where t.org_id=c.org_id and t.config_id=s.event_type) as "typeName",
+		c.sys_score as "sysScore",c.user_score as "userScore"
+        from supervision_score c left join supervision s on c.org_id=s.org_id and c.supervision_id=s.supervision_id
+        where c.org_id=#{orgId}
+        and s.status='2'
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and(s.title like #{keyword})
+        </if>
+    </select>
+
+
+</mapper>
+

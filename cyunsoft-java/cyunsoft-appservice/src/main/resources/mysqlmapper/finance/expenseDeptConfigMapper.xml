@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.ExpenseDeptConfigMapper">
+    <resultMap id="ExpenseDeptConfig" type="com.core136.bean.finance.ExpenseDeptConfig">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="dept_id" property="deptId" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="DOUBLE"/>
+		<result column="balance" property="balance" jdbcType="DOUBLE"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="expense_year" property="expenseYear" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getExpenseDeptConfigList" resultType="java.util.HashMap">
+        select c.record_id as "recordId",c.title as "title",c.amount as "amount",c.remark as "remark",c.status as "status",c.dept_id as "deptId",
+               c.expense_year as "expenseYear",c.create_time as "createTime",d.dept_name as "deptName",c.balance as "balance",
+               (select u.user_name from user_info u where u.org_id=c.org_id and u.account_id=c.create_user) as "createUserName"
+        from expense_dept_config c left join unit_dept d on c.org_id=d.org_id and c.dept_id=d.dept_id
+        where
+        c.org_id=#{orgId}
+		<if test="expenseYear!=''.toString() and expenseYear!=null">
+			and c.expense_year = #{expenseYear}
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			and c.dept_id = #{deptId}
+		</if>
+    </select>
+
+</mapper>
+

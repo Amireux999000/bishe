@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.ContractPayableMapper">
+    <resultMap id="ContractPayable" type="com.core136.bean.finance.ContractPayable">
+        <result column="payable_id" property="payableId" jdbcType="VARCHAR"/>
+        <result column="contract_id" property="contractId" jdbcType="VARCHAR"/>
+        <result column="contract_json" property="contractJson" jdbcType="VARCHAR"/>
+        <result column="un_payabled" property="unPayabled" jdbcType="DOUBLE"/>
+        <result column="payable_time" property="payableTime" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="payabled" property="payabled" jdbcType="DOUBLE"/>
+        <result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+        <result column="payabled_time" property="payabledTime" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getContractPayableList" resultType="java.util.HashMap">
+        select r.payable_id as "payableId", r.contract_id as "contractId", r.un_payabled as "unPayabled",r.payable_time as "payableTime",r.remark as "remark",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=r.account_id) as "userName",r.attach_id as "attachId",r.contract_json as "contractJson",
+        r.payabled as "payabled",r.payabled_time as "payabledTime",r.account_id as "accountId",r.create_time as "createTime",c.title as "title",c.customer_name as "customerName"
+        from contract_payable r left join contract c on r.org_id=c.org_id and r.contract_id=c.contract_id
+        where
+        r.org_id=#{orgId}
+        <if test="accountId!=''.toString() and accountId!=null">
+            and r.account_id=#{accountId}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and r.payabled_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and r.payabled_time > #{beginTime} and r.payabled_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="status=='1'.toString()">
+            and (r.payabled ==0 or r.payabled is null)
+        </if>
+        <if test="status=='2'.toString()">
+            and r.un_payabled-r.payabled&gt;0
+        </if>
+        <if test="status=='3'.toString()">
+            and r.un_payabled-r.payabled==0
+        </if>
+        <if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+            and (c.title like #{keyword} or c.customer_name like #{keyword} or c.contract_code like #{keyword})
+        </if>
+    </select>
+
+</mapper>
+

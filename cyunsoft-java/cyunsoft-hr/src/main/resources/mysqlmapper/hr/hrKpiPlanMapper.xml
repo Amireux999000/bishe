@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrKpiPlanMapper">
+    <resultMap id="HrKpiPlan" type="com.core136.bean.hr.HrKpiPlan">
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="plan_id" property="planId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="item_id" property="itemId" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="kpi_rule" property="kpiRule" jdbcType="VARCHAR"/>
+        <result column="charge_user" property="chargeUser" jdbcType="VARCHAR"/>
+        <result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+        <result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+        <result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getMyHrKpiPlanById" resultType="java.util.HashMap">
+		select l.plan_id as "planId",l.sort_no as "sortNo",l.title as "title",l.begin_time as "beginTime",l.end_time as "endTime",l.kpi_rule as "kpiRule",
+		l.charge_user as "chargeUser",l.user_role as "userRole",l.dept_role as "deptRole",l.level_role as "levelRole",l.attach_id as "attachId",l.item_id as "itemId",
+		l.msg_type as "msgType",l.remark as "remark",l.status as "status",l.create_time as "createTime",l.create_user as "createUser",u.user_name as "createUserName",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='kpiRuleType' and c1.key_value=l.kpi_rule) as "kpiRuleTypeName",
+		(select i.title from hr_kpi_item i where i.org_id=#{orgId} and i.item_id=l.item_id) as "itemTitle"
+		from hr_kpi_plan l left join user_info u on l.org_id=u.org_id and l.create_user = u.account_id
+		where l.org_id=#{orgId}
+		and l.plan_id = #{planId}
+	</select>
+
+    <select id="getMyHrKpiPlanList" resultType="java.util.HashMap">
+        select l.plan_id as "planId",l.sort_no as "sortNo",l.title as "title",l.begin_time as "beginTime",l.end_time as "endTime",l.kpi_rule as "kpiRule",
+               l.charge_user as "chargeUser",l.user_role as "userRole",l.dept_role as "deptRole",l.level_role as "levelRole",l.attach_id as "attachId",l.item_id as "itemId",
+               l.msg_type as "msgType",l.remark as "remark",l.status as "status",l.create_time as "createTime",l.create_user as "createUser",u.user_name as "createUserName",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='kpiRuleType' and c1.key_value=l.kpi_rule) as "kpiRuleTypeName",
+        (select i.title from hr_kpi_item i where i.org_id=#{orgId} and i.item_id=l.item_id) as "itemTitle"
+        from hr_kpi_plan l left join user_info u on l.org_id=u.org_id and l.create_user = u.account_id
+        where l.org_id=#{orgId}
+        <if test="status!=null and status!=''.toString()">
+            and l.status=#{status}
+        </if>
+        <if test="kpiRule!=null and kpiRule!=''.toString()">
+            and l.kpi_rule=#{kpiRule}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and l.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and l.begin_time > #{beginTime} and l.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and l.title like #{keyword}
+        </if>
+    </select>
+
+    <select id="getKpiPlanForListForSelect" resultType="java.util.HashMap">
+        select
+        l.plan_id as "value",
+        l.title as "label"
+        from
+        hr_kpi_plan l
+        where l.org_id=#{orgId}
+        and l.status='1'
+    </select>
+
+    <select id="getKpiPlanForUserList" resultType="java.util.HashMap">
+        select l.plan_id as "planId",l.title as "title",l.begin_time as "beginTime",l.end_time as "endTime", l.attach_id as "attachId",l.remark as "remark",r.account_id as "accountId",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=r.account_id) as "userName",r.status as "status",r.score as "score"
+        from
+        hr_kpi_plan l left join hr_kpi_plan_record r on l.org_id=r.org_id and l.plan_id=r.plan_id
+        where
+        r.org_id = #{orgId}
+		and r.charge_user = #{accountId}
+        <if test="status!=''.toString() and status!=null">
+            and r.status=#{status}
+        </if>
+        <if test="userId!=''.toString() and userId!=null">
+            and r.account_id=#{userId}
+        </if>
+        <if test="status!='1'.toString()">
+            and l.begin_time &lt;=#{nowTime}
+            and l.end_time &gt;=#{nowTime}
+        </if>
+        <if test="status=='1'.toString()">
+            <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+                <choose>
+                    <when test="dateQueryType=='5'.toString()">
+                        and r.create_time &lt;= #{endTime}
+                    </when>
+                    <otherwise>
+                        and r.create_time > #{beginTime} and r.create_time &lt;= #{endTime}
+                    </otherwise>
+                </choose>
+            </if>
+        </if>
+        and l. status = '1'
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and l.title like #{keyword}
+        </if>
+    </select>
+
+    <select id="getKpiPlanForUserQueryList" resultType="java.util.HashMap">
+        select
+        distinct
+        l.plan_id as "planId",
+        l.title as "title",
+        l.begin_time as "beginTime",
+        l.end_time as "endTime",
+        l.attach as "attach",
+        l.remark as "remark",
+        r.account_id as "accountId",
+        l.charge_user as "chargeUser",
+        r.create_time as "createTime",
+        (select sum(temp.score) from hr_kpi_plan_record temp where temp.org_id=#{orgId}
+        and temp.account_id = r.account_id and temp.plan_id=r.plan_id) as "totalScore"
+        from
+        hr_kpi_plan l,hr_kpi_plan_record r
+        where
+        l.org_id=r.org_id
+        and l.plan_id=r.plan_id
+        and l.org_id = #{orgId}
+        and r.status='1'
+        <if test="planId!=''.toString() and planId!=null">
+            and l.plan_id=#{planId}
+        </if>
+        <if test="chargeUser!=''.toString() and chargeUser!=null">
+            and l.charge_user=#{chargeUser}
+        </if>
+        <if test="accountId!=''.toString() and accountId!=null">
+            and r.account_id=#{accountId}
+        </if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and l.title like #{keyword}
+        </if>
+    </select>
+
+
+    <select id="getMyKpiPlanForList" resultType="java.util.HashMap">
+        select
+        l.plan_id as "planId",
+        l.title as "title",
+        l.begin_time as "beginTime",
+        l.end_time as "endTime",
+        l.attach_id as "attachId",
+        l.remark as "remark",
+        r.account_id as "accountId",
+        l.charge_user as "chargeUser",
+        r.create_time as "createTime",
+        r.score as "score",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=r.account_id) as "userName",
+        (select u1.user_name from user_info u1 where u1.org_id=#{orgId} and u1.account_id=l.charge_user) as "chargeUserName"
+        from
+        hr_kpi_plan l left join hr_kpi_plan_record r on l.org_id=r.org_id and l.plan_id=r.plan_id
+        where
+        l.org_id=#{orgId}
+        and r.account_id=#{accountId}
+        and r.status='1'
+    </select>
+
+</mapper>
+

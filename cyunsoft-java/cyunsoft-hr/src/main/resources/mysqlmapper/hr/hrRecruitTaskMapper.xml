@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrRecruitTaskMapper">
+    <resultMap id="HrRecruitTask" type="com.core136.bean.hr.HrRecruitTask">
+        <result column="task_id" property="taskId" jdbcType="VARCHAR"/>
+        <result column="plan_id" property="planId" jdbcType="VARCHAR"/>
+        <result column="user_name" property="userName" jdbcType="VARCHAR"/>
+        <result column="link_tel" property="linkTel" jdbcType="VARCHAR"/>
+        <result column="work_date" property="workDate" jdbcType="VARCHAR"/>
+        <result column="salary" property="salary" jdbcType="DOUBLE"/>
+        <result column="work_job" property="workJob" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrRecruitTaskList" resultType="java.util.HashMap">
+        select t.task_id as "taskId",p.plan_id as "planId",p.title as "title",t.user_name as "userName",t.link_tel as "linkTel",t.work_date as "workDate",
+               t.work_job as "workJob",p.create_time as "createTime",t.salary as "salary",t.attach_id as "attachId",t.remark as "remark",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='workJob' and c1.key_value=t.work_job) as "workJobName"
+        from hr_recruit_task t left join hr_recruit_plan p on t.org_id=p.org_id and t.plan_id=p.plan_id
+        where t.org_id=#{orgId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and t.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and t.create_time > #{beginTime} and t.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (p.title like #{keyword} or t.user_name like #{keyword})
+        </if>
+    </select>
+
+</mapper>
+

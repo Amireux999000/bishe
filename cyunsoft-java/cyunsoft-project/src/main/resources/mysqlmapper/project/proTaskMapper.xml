@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.ProTaskMapper">
+    <resultMap id="ProTask" type="com.core136.bean.project.ProTask">
+        <result column="task_id" property="taskId" jdbcType="VARCHAR"/>
+        <result column="pro_id" property="proId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="text" property="text" jdbcType="VARCHAR"/>
+        <result column="start_date" property="startDate" jdbcType="VARCHAR"/>
+        <result column="duration" property="duration" jdbcType="INTEGER"/>
+        <result column="progress" property="progress" jdbcType="DOUBLE"/>
+        <result column="open" property="open" jdbcType="VARCHAR"/>
+        <result column="parent" property="parent" jdbcType="VARCHAR"/>
+        <result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+	<select id="getProTaskById" resultType="java.util.HashMap">
+		select p.task_id as "id",p.pro_id as "proId",p.text as "text",p.start_date as "startDate",p.duration as "duration",p.open as "open",p.task_id  as "taskId",p.status as "status",
+			   p.progress as "progress",p.parent as "parent",u.user_name as "userName"
+		from pro_task p left join user_info u on p.org_id=u.org_id and p.account_id=u.account_id
+		where p.org_id=#{orgId}
+		and p.task_id=#{taskId}
+	</select>
+
+	<select id="getTaskAllocationList" resultMap="ProTask">
+		select t.task_id as "task_id",t.pro_id as "pro_id",t.text as "text",t.start_date as "start_date",t.duration as "duration",t.progress as "progress",t.open as "open",
+		t.parent as "parent",t.create_user as "create_user",u.user_name as "userName"
+		from pro_task t left join user_info u on t.org_id=u.org_id and t.account_id=u.account_id
+		where t.org_id=#{orgId}
+		and t.status='0'
+		<if test="proSort!=''.toString() and proSort!=null">
+			and t.pro_id in (select p.pro_id from pro_record p where p.org_id=t.org_id and p.pro_sort=#{proSort} and p.status='3')
+		</if>
+		<if test="proLevel!=''.toString() and proLevel!=null">
+			and t.pro_id in (select p.pro_id from pro_record p where p.org_id=t.org_id and p.pro_level=#{proLevel} and p.status='3')
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and t.start_date  > #{endTime}
+				</when>
+				<when test="dateQueryType=='1'.toString() or dateQueryType=='2'.toString()">
+					and t.start_date = #{beginTime}
+				</when>
+				<otherwise>
+					and t.start_date > #{beginTime} and t.start_date &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and t.text like #{keyword}
+		</if>
+		order by t.start_date desc
+	</select>
+    <select id="getProTaskList" resultType="java.util.HashMap">
+        select p.task_id as "id",p.pro_id as "proId",p.text as "text",p.start_date as "start_date",p.duration as "duration",p.open as "open",p.task_id  as "taskId",
+			   p.progress as "progress",p.parent as "parent",u.user_name as "userName"
+        from pro_task p left join user_info u on p.org_id=u.org_id and p.account_id=u.account_id
+        where p.org_id=#{orgId} and p.pro_id=#{proId}
+    </select>
+
+    <select id="getMyTaskWorkList" resultType="java.util.HashMap">
+        select t.task_id as "taskId",t.pro_id as "proId",r.title as "title",t.text as "text",t.sort_no as "sortNo",t.start_date as "startDate",t.duration as "duration",
+        t.progress as "progress",t.open as "open",t.parent as "parent",t.account_id as "accountId",t.status as "status",t.create_time as "createTime",
+		s.name as "sortName",s.sort_id as pro_sort,s.flow_id as "flowId"
+        from
+        pro_task t left join pro_record r on t.org_id=r.org_id and t.pro_id=r.pro_id left join pro_sort s on r.org_id=s.org_id and r.pro_sort=s.sort_id
+        where
+        t.org_id=#{orgId}
+        and t.account_id=#{accountId}
+        and r.status='3'
+		<if test="proSort!=''.toString() and proSort!=null">
+			and r.pro_sort=#{proSort}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and t.start_date &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and t.start_date > #{beginTime} and t.start_date &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and t.text like #{keyword}
+        </if>
+    </select>
+
+
+    <select id="getTaskByProForSelect" resultType="java.util.HashMap">
+        select task_id as "id",text as "text"
+        from pro_task
+        where org_id=#{orgId}
+        <if test="proId!=''.toString() and proId!=null">
+            and pro_id=#{proId}
+        </if>
+    </select>
+
+</mapper>
+

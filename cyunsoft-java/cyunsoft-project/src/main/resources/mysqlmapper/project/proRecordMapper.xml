@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.ProRecordMapper">
+    <resultMap id="ProRecord" type="com.core136.bean.project.ProRecord">
+        <result column="pro_id" property="proId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="pro_code" property="proCode" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="pro_sort" property="proSort" jdbcType="VARCHAR"/>
+        <result column="approval_user" property="approvalUser" jdbcType="VARCHAR"/>
+        <result column="pro_level" property="proLevel" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="manager" property="manager" jdbcType="VARCHAR"/>
+        <result column="budget" property="budget" jdbcType="VARCHAR"/>
+        <result column="join_dept" property="joinDept" jdbcType="VARCHAR"/>
+        <result column="task_users" property="taskUsers" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getProRecordForFilter" resultType="java.util.HashMap">
+		select pro_id as "value",title as "label"
+		from pro_record
+		where org_id=#{orgId}
+		<if test="sortId!=''.toString() and sortId!=null">
+			and pro_sort=#{sortId}
+		</if>
+		order by create_time desc
+	</select>
+
+	<select id="getProRecordListForSelect" resultType="java.util.HashMap">
+		select pro_id as "value",title as "label"
+		from pro_record
+		where org_id=#{orgId}
+		order by create_time desc
+	</select>
+
+	<select id="getProRecordById" resultType="java.util.HashMap">
+		select r.pro_id as "proId",r.sort_no as "sortNo",r.pro_code as "proCode",r.title as "title",r.pro_level as "proLevel",r.begin_time as "beginTime",r.end_time as "endTime",r.manager as "manager",
+			   r.budget as "budget",r.join_dept as "joinDept",r.task_users as "taskUsers",r.remark as "remark",r.attach_id as "attachId",r.status as "status",r.create_time as "createTime",
+			   (select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=r.manager) as "managerUserName",
+			   (select c1.name from pro_dic c1 where c1.org_id=r.org_id and c1.code='proLevel' and c1.key_value=r.pro_level) as "proLevelName",s.name as "sortName",
+			   (select u1.user_name from user_info u1 where u1.org_id=r.org_id and u1.account_id=r.approval_user) as "approvalUserName"
+		from pro_record r left join pro_sort s on r.org_id=s.org_id and r.pro_sort=s.sort_id
+		where r.org_id=#{orgId}
+		and r.pro_id=#{proId}
+	</select>
+
+	<select id="getProRecordListForApproval" resultType="java.util.HashMap">
+		select r.pro_id as "proId",r.title as "title",r.pro_code as "proCode",r.pro_level as "proLevel",r.begin_time as "beginTime",r.end_time as "endTime",r.manager as "manager",
+		(select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=r.manager) as "managerUserName",r.status as "status",
+		(select c1.name from pro_dic c1 where c1.org_id=r.org_id and c1.code='proLevel' and c1.key_value=r.pro_level) as "proLevelName",s.name as "sortName"
+		from pro_record r left join pro_sort s on r.org_id=s.org_id and r.pro_sort=s.sort_id
+		where r.org_id=#{orgId}
+		<if test="status!=''.toString() and status!=null">
+			and r.status=#{status}
+		</if>
+		<if test="proSort!=''.toString() and proSort!=null">
+			and r.pro_sort=#{proSort}
+		</if>
+		and r.status in ('1','2','3')
+		<if test="proLevel!=''.toString() and proLevel!=null">
+			and r.pro_level=#{proLevel}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.begin_time > #{beginTime} and r.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword!='%%' and keyword!=''.toString() and keyword!=null">
+			and (r.title like #{keyword} or r.pro_code like #{keyword})
+		</if>
+	</select>
+	<select id="getProRecordListByStatus" resultType="java.util.HashMap">
+		select r.pro_id as "proId",r.sort_no as "sortNo",r.pro_code as "proCode",r.title as "title",r.pro_level as "proLevel",r.begin_time as "beginTime",r.end_time as "endTime",r.manager as "manager",
+		r.budget as "budget",r.join_dept as "joinDept",r.task_users as "taskUsers",r.remark as "remark",r.attach_id as "attachId",r.status as "status",r.create_time as "createTime",
+		(select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=r.manager) as "managerUserName",r.pro_sort as "proSort",r.approval_user as "approvalUser",
+		(select c1.name from pro_dic c1 where c1.org_id=r.org_id and c1.code='proLevel' and c1.key_value=r.pro_level) as "proLevelName",s.name as "sortName",
+		(select u1.user_name from user_info u1 where u1.org_id=r.org_id and u1.account_id=r.approval_user) as "approvalUserName"
+		from pro_record r left join pro_sort s on r.org_id=s.org_id and r.pro_sort=s.sort_id
+		where r.org_id=#{orgId}
+		<if test="proLevel!=''.toString() and proLevel!=null">
+			and r.pro_level=#{proLevel}
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and r.status=#{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.begin_time > #{beginTime} and r.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword!='%%' and keyword!=''.toString() and keyword!=null">
+			and r.title like #{keyword}
+		</if>
+	</select>
+
+    <select id="getProRecordListByQuery" resultType="java.util.HashMap">
+		select r.pro_id as "proId",r.sort_no as "sortNo",r.pro_code as "proCode",r.title as "title",r.pro_level as "proLevel",r.begin_time as "beginTime",r.end_time as "endTime",r.manager as "manager",
+		r.budget as "budget",r.join_dept as "joinDept",r.task_users as "taskUsers",r.remark as "remark",r.attach_id as "attachId",r.status as "status",r.create_time as "createTime",
+		(select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=r.manager) as "managerUserName",
+		(select c1.name from pro_dic c1 where c1.org_id=r.org_id and c1.code='proLevel' and c1.key_value=r.pro_level) as "proLevelName",s.name as "sortName",
+		(select u1.user_name from user_info u1 where u1.org_id=r.org_id and u1.account_id=r.approval_user) as "approvalUserName"
+		from pro_record r left join pro_sort s on r.org_id=s.org_id and r.pro_sort=s.sort_id
+        where r.org_id=#{orgId}
+        <if test="proSort!=''.toString() and proSort!=null">
+            and r.pro_sort=#{proSort}
+        </if>
+        <if test="proLevel!=''.toString() and proLevel!=null">
+            and r.pro_level=#{proLevel}
+        </if>
+        <if test="status!=''.toString() and status!=null">
+            and r.status=#{status}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.begin_time > #{beginTime} and r.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!='%%' and keyword!=''.toString() and keyword!=null">
+            and (r.title like #{keyword} or r.pro_code like #{keyword})
+        </if>
+    </select>
+
+
+    <select id="getProRecordStatusCountList" resultType="java.util.HashMap">
+        select (select count(1) from pro_record tmp where tmp.org_id = #{orgId} and tmp.status = '0') as "total0",
+        (select count(1) from pro_record tmp where tmp.org_id = #{orgId} and tmp.status = '1') as "total1",
+        (select count(1) from pro_record tmp where tmp.org_id = #{orgId} and tmp.status = '2') as "total2",
+        (select count(1) from pro_record tmp where tmp.org_id = #{orgId} and tmp.status = '3') as "total3",
+        (select count(1) from pro_record tmp where tmp.org_id = #{orgId} and tmp.status = '4') as "total4",
+        (select count(1) from pro_record tmp where tmp.org_id = #{orgId} and tmp.status = '5') as "total5"
+    </select>
+
+
+</mapper>
+

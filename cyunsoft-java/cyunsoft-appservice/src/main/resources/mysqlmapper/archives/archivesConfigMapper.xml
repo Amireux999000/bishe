@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesConfigMapper">
+    <resultMap id="ArchivesConfig" type="com.core136.bean.archives.ArchivesConfig">
+        <result column="borrowing_user_role" property="borrowingUserRole" jdbcType="VARCHAR"/>
+        <result column="borrowing_dept_role" property="borrowingDeptRole" jdbcType="INTEGER"/>
+        <result column="borrowing_level_role" property="borrowingLevelRole" jdbcType="VARCHAR"/>
+        <result column="borrowing_flow_id" property="borrowingFlowId" jdbcType="VARCHAR"/>
+        <result column="borrowing_data_map" property="borrowingDataMap" jdbcType="VARCHAR"/>
+        <result column="code_rule_id" property="codeRuleId" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <select id="getBorrowingRoleFlag" resultType="Integer">
+        select count(1) as "zs"
+        from archives_config
+        where org_id=#{orgId}
+          and (position(concat(',',#{accountId},',') in concat(',',borrowing_user_role,',')) > 0
+               or position(concat(',',#{deptId},',') in concat(',',borrowing_dept_role,',')) > 0
+               or position(concat(',',#{userLevel},',') in concat(',',borrowing_level_role,',')) > 0)
+    </select>
+
+
+
+</mapper>
+

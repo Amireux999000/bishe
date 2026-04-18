@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrSalaryRecordMapper">
+    <resultMap id="HrSalaryRecord" type="com.core136.bean.hr.HrSalaryRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="year" property="year" jdbcType="VARCHAR"/>
+        <result column="month" property="month" jdbcType="VARCHAR"/>
+        <result column="post_salary" property="postSalary" jdbcType="DOUBLE"/>
+        <result column="level_salary" property="levelSalary" jdbcType="DOUBLE"/>
+        <result column="food_salary" property="foodSalary" jdbcType="DOUBLE"/>
+        <result column="post_salary_other" property="postSalaryOther" jdbcType="DOUBLE"/>
+        <result column="transport_salary" property="transportSalary" jdbcType="DOUBLE"/>
+        <result column="post_allowance" property="postAllowance" jdbcType="DOUBLE"/>
+        <result column="sum_amount" property="sumAmount" jdbcType="DOUBLE"/>
+        <result column="pensoin" property="pensoin" jdbcType="DOUBLE"/>
+        <result column="unemployment" property="unemployment" jdbcType="DOUBLE"/>
+        <result column="medical" property="medical" jdbcType="DOUBLE"/>
+        <result column="accumulation_fund" property="accumulationFund" jdbcType="DOUBLE"/>
+        <result column="tax" property="tax" jdbcType="DOUBLE"/>
+        <result column="cost_other" property="costOther" jdbcType="DOUBLE"/>
+        <result column="real_cost" property="realCost" jdbcType="DOUBLE"/>
+        <result column="real_salary" property="realSalary" jdbcType="DOUBLE"/>
+        <result column="msg_type" property="msgType" jdbcType="DOUBLE"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getHrSalaryRecordById" resultType="java.util.HashMap">
+		select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.year as "year",h.month as "month",h.post_salary as "postSalary",
+		h.level_salary as "levelSalary",h.food_salary as "foodSalary",h.post_salary_other as "postSalaryOther",h.transport_salary as "transportSalary",
+		h.post_allowance as "postAllowance",h.sum_amount as"sumAmount",h.pensoin as "pensoin",h.unemployment as "unemployment",h.medical as "medical",
+		h.accumulation_fund as "accumulationFund",h.tax as "tax",h.cost_other as "costOther",h.real_cost as "realCost",h.real_salary as "realSalary",
+		h.msg_type as "msgType",h.remark as "remark",h.create_time as "createTime",h.create_user as "createUser",u.user_name as "userName"
+		from hr_salary_record h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+		where h.org_id=#{orgId}
+		and h.record_id = #{recordId}
+	</select>
+
+    <select id="getHrSalaryRecordList" resultType="java.util.HashMap">
+        select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.year as "year",h.month as "month",h.post_salary as "postSalary",
+               h.level_salary as "levelSalary",h.food_salary as "foodSalary",h.post_salary_other as "postSalaryOther",h.transport_salary as "transportSalary",
+               h.post_allowance as "postAllowance",h.sum_amount as"sumAmount",h.pensoin as "pensoin",h.unemployment as "unemployment",h.medical as "medical",
+               h.accumulation_fund as "accumulationFund",h.tax as "tax",h.cost_other as "costOther",h.real_cost as "realCost",h.real_salary as "realSalary",
+               h.msg_type as "msgType",h.remark as "remark",h.create_time as "createTime",h.create_user as "createUser",u.user_name as "userName"
+        from hr_salary_record h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="year!=null and year!=''.toString()">
+            and h.year=#{year}
+        </if>
+        <if test="month!=null and month!=''.toString()">
+            and h.month=#{month}
+        </if>
+        <if test="(userId!=''.toString() and userId!=null)">
+            and h.user_id=#{userId}
+        </if>
+    </select>
+
+    <select id="getMyHrSalaryRecordList" resultType="java.util.HashMap">
+		select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.year as "year",h.month as "month",h.post_salary as "postSalary",
+			   h.level_salary as "levelSalary",h.food_salary as "foodSalary",h.post_salary_other as "postSalaryOther",h.transport_salary as "transportSalary",
+			   h.post_allowance as "postAllowance",h.sum_amount as"sumAmount",h.pensoin as "pensoin",h.unemployment as "unemployment",h.medical as "medical",
+			   h.accumulation_fund as "accumulationFund",h.tax as "tax",h.cost_other as "costOther",h.real_cost as "realCost",h.real_salary as "realSalary",
+			   h.msg_type as "msgType",h.remark as "remark",h.create_time as "createTime",h.create_user as "createUser",u.user_name as "userName"
+		from hr_salary_record h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        and u.account_id=#{accountId}
+    </select>
+
+    <select id="getMyHrSalaryRecordListForApp" resultType="java.util.HashMap">
+        select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.year as "year",h.month as "month",h.post_salary as "postSalary",
+               h.level_salary as "levelSalary",h.food_salary as "foodSalary",h.post_salary_other as "postSalaryOther",h.transport_salary as "transportSalary",
+               h.post_allowance as "postAllowance",h.sum_amount as"sumAmount",h.pensoin as "pensoin",h.unemployment as "unemployment",h.medical as "medical",
+               h.accumulation_fund as "accumulationFund",h.tax as "tax",h.cost_other as "costOther",h.real_cost as "realCost",h.real_salary as "realSalary",
+               h.msg_type as "msgType",h.remark as "remark",h.create_time as "createTime",h.create_user as "createUser",u.user_name as "userName"
+        from hr_salary_record h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+          and u.account_id=#{accountId}
+        order by h.create_time desc limit ${page},10
+    </select>
+
+</mapper>
+

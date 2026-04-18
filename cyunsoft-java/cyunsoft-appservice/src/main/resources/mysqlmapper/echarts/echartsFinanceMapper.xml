@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.echarts.EchartsFinanceMapper">
+
+    <select id="getPayableListData" resultType="java.util.HashMap">
+        select -abs(payabled+un_payabled) as total from
+            (
+                select sum(payabled) as payabled,sum(un_payabled) as un_payabled,left(payable_time, 7) as payable_month
+                from contract_payable where org_id=#{orgId} group by payabled,un_payabled,payable_time order by payable_month
+                        asc
+            ) tmp where tmp.payable_month&gt;=#{beginTime} and tmp.payable_month&lt;#{endTime}
+    </select>
+
+    <select id="getReceviablesListData" resultType="java.util.HashMap">
+        select received+un_received as total,receivables_time from
+            (
+                select sum(received) as received,sum(un_received) as un_received,left(receivables_time, 7) as receivables_time
+                from contract_receivables where org_id=#{orgId} group by receivables_time order by receivables_time asc
+            ) tmp where tmp.receivables_time&gt;=#{beginTime} and tmp.receivables_time&lt;#{endTime}
+    </select>
+
+    <select id="getPayReceivTotalData" resultType="java.util.HashMap">
+        select
+                (select sum(un_payabled) from contract_payable where org_id=#{orgId}) as paytotal,
+                (select sum(un_received) from contract_receivables where org_id=#{orgId}) as recetotal
+    </select>
+
+</mapper>
+

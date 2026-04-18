@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrKpiPlanRecordMapper">
+    <resultMap id="HrKpiPlanRecord" type="com.core136.bean.hr.HrKpiPlanRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="plan_id" property="planId" jdbcType="VARCHAR"/>
+        <result column="item_id" property="itemId" jdbcType="VARCHAR"/>
+        <result column="score" property="score" jdbcType="DOUBLE"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="charge_user" property="chargeUser" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getMyHrKpiScoreList" resultType="java.util.HashMap">
+		select h.item_id as "itemId",h.score as "score", h.remark as "remark",i.kpi_type as "kpiType",i.item_json as "itemJson",i.title as "title"
+        from hr_kpi_plan_record h left join hr_kpi_item i on h.org_id=i.org_id and h.item_id=i.item_id
+        where
+        h.org_id=#{orgId}
+        and h.plan_id=#{planId}
+        and h.account_id=#{accountId}
+    </select>
+
+
+</mapper>
+

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.LicenceTypeMapper">
+    <resultMap id="LicenceType" type="com.core136.bean.office.LicenceType">
+        <result column="type_id" property="typeId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="flow_id" property="flowId" jdbcType="VARCHAR"/>
+		<result column="flow_name" property="flowName" jdbcType="VARCHAR"/>
+		<result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="data_map" property="dataMap" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getAllLicenceType" resultMap="LicenceType">
+		select p.type_id as "type_id", p.sort_no as "sort_no",p.name as "name",p.flow_id as "flow_id",p.remark as "remark",p.parent_id as "parent_id",
+		p.status as "status",p.create_user as "create_user",p.create_time as "create_time",p.org_id as "org_id",b.flow_name as "flow_name",p.data_map as "dataMap"
+		from licence_type p left join bpm_flow b on p.org_id=b.org_id and p.flow_id=b.flow_id
+		where p.org_id=#{orgId}
+		<if test="keyword!='%%' and keyword!=''.toString() and keyword!=null">
+			and p.name like #{keyword}
+		</if>
+		order by p.sort_no asc
+	</select>
+
+	<select id="getLicenceTypeList" resultType="java.util.HashMap">
+		select type_id as "value",name as "label"
+		from licence_type
+		where org_id=#{orgId}
+		and status='1'
+		order by sort_no desc
+	</select>
+
+
+</mapper>
+

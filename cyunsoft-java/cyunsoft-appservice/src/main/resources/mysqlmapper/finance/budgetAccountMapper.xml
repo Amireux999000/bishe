@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.BudgetAccountMapper">
+    <resultMap id="BudgetAccount" type="com.core136.bean.finance.BudgetAccount">
+        <result column="budget_account_id" property="budgetAccountId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+        <result column="account_type" property="accountType" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getAllBudgetAccountList" resultType="com.core136.bean.finance.BudgetAccount">
+        select s.budget_account_id as "budgetAccountId",s.sort_no as "sortNo", s.title as "title",s.parent_id as "parentId",s.remark as "remark",s.status as "status",
+        (select d.name from sys_dic d where d.org_id=s.org_id and d.code='acType' and d.key_value=s.account_type) as "accountTypeName",s.account_type as "accountType",s.create_user as "createUser",s.create_time as "createTime",s.org_id as "orgId"
+        from budget_account s
+        where
+        s.org_id=#{orgId}
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and s.title like #{keyword}
+        </if>
+		order by s.sort_no asc
+    </select>
+
+	<select id="getBudgetAccountForSelect" resultType="java.util.HashMap">
+		select s.title as "label", s.budget_account_id as "value"
+		from budget_account s
+		where
+		s.org_id=#{orgId}
+		order by s.sort_no asc
+	</select>
+
+</mapper>
+

@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.MeetingMapper">
+	<resultMap id="Meeting" type="com.core136.bean.office.Meeting">
+		<result column="meeting_id" property="meetingId" jdbcType="VARCHAR"/>
+		<result column="subject" property="subject" jdbcType="VARCHAR"/>
+		<result column="room_id" property="roomId" jdbcType="VARCHAR"/>
+		<result column="meeting_day" property="meetingDay" jdbcType="VARCHAR"/>
+		<result column="meeting_begin" property="meetingBegin" jdbcType="VARCHAR"/>
+		<result column="meeting_end" property="meetingEnd" jdbcType="VARCHAR"/>
+		<result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+		<result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+		<result column="chair" property="chair" jdbcType="VARCHAR"/>
+		<result column="user_join" property="userJoin" jdbcType="VARCHAR"/>
+		<result column="dept_join" property="deptJoin" jdbcType="VARCHAR"/>
+		<result column="level_join" property="levelJoin" jdbcType="VARCHAR"/>
+		<result column="other_join" property="otherJoin" jdbcType="VARCHAR"/>
+		<result column="notes_user" property="notesUser" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="attach_role" property="attachRole" jdbcType="VARCHAR"/>
+		<result column="content" property="content" jdbcType="VARCHAR"/>
+		<result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+		<result column="meeting_type" property="meetingType" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="join_cal" property="joinCal" jdbcType="VARCHAR"/>
+		<result column="tel" property="tel" jdbcType="VARCHAR"/>
+		<result column="device_id" property="deviceId" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+
+	<select id="getMyMeetingById" resultType="java.util.HashMap">
+		select (select t.user_name from user_info t where t.org_id=m.org_id and t.account_id=m.chair) as "chairUserName",u.avatar as "avatar",
+		m.meeting_id as "meetingId",m.subject as "subject",m.begin_time as "beginTime",m.end_time as "endTime",m.chair as "chair",m.user_join as "userJoin",m.room_id as "roomId",
+		m.dept_join as "deptJoin",m.level_join as "levelJoin",m.other_join as "otherJoin",m.notes_user as "notesUser",m.attach_id as "attachId",m.attach_role as "attachRole",
+		m.content as "content",m.msg_type as "msgType",m.meeting_type as "meetingType",m.join_cal as "joinCal",m.device_id as "deviceId",u.user_name as "createUserName",m.tel as "tel",
+		(select d.name from sys_dic d where d.org_id=m.org_id and d.code='meetingType' and d.key_value=m.meeting_type) as "meetingTypeName",m.status as "status",
+		(select r.name from meeting_room r where r.org_id=#{orgId} and r.room_id=m.room_id) as "roomName"
+		from meeting m left join user_info u on m.org_id=u.org_id and m.org_id=u.org_id and m.create_user=u.account_id
+		where m.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and(
+			m.user_join = '@all'
+			or m.dept_join = '@all'
+			or m.level_join = '@all'
+			<if test="accountId!=''.toString() and accountId!=null">
+				or position(concat(',',#{accountId},',') in concat(',',m.user_join,',')) > 0 or m.chair = #{accountId} or m.notes_user=#{accountId} or m.create_user=#{accountId}
+			</if>
+			<if test="deptId!=''.toString() and deptId!=null">
+				or position(concat(',',#{deptId},',') in concat(',',m.dept_join,',')) > 0
+			</if>
+			<if test="userLevel!=''.toString() and userLevel!=null">
+				or position(concat(',',#{userLevel},',') in concat(',',m.level_join,',')) > 0
+			</if>
+			)
+		</if>
+		and m.meeting_id=#{meetingId}
+	</select>
+
+	<select id="getMeetingListByDayStr" resultType="java.util.HashMap">
+		select m.meeting_id as "meetingId",m.subject as "subject", m.begin_time as "beginTime", m.end_time as "endTime", m.chair as "chair",
+			   m.user_join as "userJoin", m.room_id as "roomId", m.dept_join as "deptJoin", m.level_join as "levelJoin", m.other_join as "otherJoin",m.notes_user as "notesUser",
+			   m.attach_id as "attachId", m.attach_role  as "attachRole", m.content as "content", m.msg_type  as "msgType", m.meeting_type as "meetingType",
+			   m.join_cal as "joinCal", m.device_id as "deviceId", u.user_name as "chairUserName", m.tel as "tel",
+			   (select d.name from sys_dic d where d.org_id = m.org_id and d.code = 'meetingType' and d.key_value = m.meeting_type) as "meetingTypeName",
+			   m.status as "status", (case when m.create_user = #{accoumtId} then '1' else '0' end) as "isMe"
+		from meeting m
+				 left join user_info u on m.org_id = u.org_id and m.chair = u.account_id
+		where m.org_id = #{orgId}
+		  and m.meeting_day = #{dayStr}
+	</select>
+
+	<select id="getApplyMeetingList" resultType="java.util.HashMap">
+		select (select t.user_name from user_info t where t.org_id=m.org_id and m.chair=t.account_id) as "chairUserName",
+		(select r.name from meeting_room r where m.org_id=r.org_id and m.room_id=r.room_id) as "roomName",u.user_name as "createUserName",u.avatar as "avatar",
+		m.meeting_id as "meetingId",m.subject as "subject",m.begin_time as "beginTime",m.end_time as "endTime",m.chair as "chair",m.user_join as "userJoin",m.room_id as "roomId",
+		m.dept_join as "deptJoin",m.level_join as "levelJoin",m.other_join as "otherJoin",m.notes_user as "notesUser",m.attach_id as "attachId",m.attach_role as "attachRole",
+		m.content as "content",m.msg_type as "msgType",m.meeting_type as "meetingType",m.join_cal as "joinCal",m.device_id as "deviceId",m.tel as "tel",
+		(select d.name from sys_dic d where d.org_id=m.org_id and d.code='meetingType' and d.key_value=m.meeting_type) as "meetingTypeName",m.status as "status"
+		from meeting m left join user_info u on m.org_id=u.org_id and m.create_user=u.account_id
+		where m.org_id=#{orgId}
+		<if test="status!=null and status!=''.toString()">
+			and m.status=#{status}
+		</if>
+		<if test="opFlag!='1'.toString()">
+			and m.room_id in(select temp.room_id from meeting_room temp where temp.org_id=#{orgId} and
+			temp.manager=#{accountId})
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and m.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and m.create_time > #{beginTime} and m.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and m.subject like #{keyword}
+		</if>
+	</select>
+
+
+	<select id="getMyMeetingList" resultType="java.util.HashMap">
+		select (select t.user_name from user_info t where t.org_id=m.org_id and m.chair=t.account_id) as "chairUserName",
+		(select r.name from meeting_room r where m.org_id=r.org_id and m.room_id=r.room_id) as "roomName",u.user_name as "createUserName",u.avatar as "avatar",
+		m.meeting_id as "meetingId",m.subject as "subject",m.begin_time as "beginTime",m.end_time as "endTime",m.chair as "chair",m.user_join as "userJoin",m.room_id as "roomId",
+		m.dept_join as "deptJoin",m.level_join as "levelJoin",m.other_join as "otherJoin",m.notes_user as "notesUser",m.attach_id as "attachId",m.attach_role as "attachRole",
+		m.content as "content",m.msg_type as "msgType",m.meeting_type as "meetingType",m.join_cal as "joinCal",m.device_id as "deviceId",m.tel as "tel",
+		(select d.name from sys_dic d where d.org_id=m.org_id and d.code='meetingType' and d.key_value=m.meeting_type) as "meetingTypeName",m.status as "status"
+		from meeting m left join user_info u on m.org_id=u.org_id and m.create_user=u.account_id
+		where m.org_id=#{orgId} and m.status='1'
+		and(
+		m.user_join = '@all'
+		or m.dept_join = '@all'
+		or m.level_join = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',m.user_join,',')) > 0 or m.chair = #{accountId} or
+			m.notes_user=#{accountId}
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',m.dept_join,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',m.level_join,',')) > 0
+		</if>
+		)
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and m.begin_time >= #{endTime}
+				</when>
+				<otherwise>
+					and m.begin_time > #{beginTime} and m.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and m.subject like #{keyword}
+		</if>
+	</select>
+	<select id="getNotNotesMeetingList" resultType="java.util.HashMap">
+		select m.meeting_id as "value", m.subject as "label"
+		from meeting m
+		where m.org_id = #{orgId}
+		  and m.notes_user = #{accountId}
+		  and m.status = '1'
+	</select>
+
+	<select id="getMyApplyMeetingList" resultType="java.util.HashMap">
+		select (select t.user_name from user_info t where t.org_id=m.org_id and t.account_id=m.chair) as "chairUserName",u.avatar as "avatar",
+		m.meeting_id as "meetingId",m.subject as "subject",m.begin_time as "beginTime",m.end_time as "endTime",m.chair as "chair",m.user_join as "userJoin",m.room_id as "roomId",
+		m.dept_join as "deptJoin",m.level_join as "levelJoin",m.other_join as "otherJoin",m.notes_user as "notesUser",m.attach_id as "attachId",m.attach_role as "attachRole",
+		m.content as "content",m.msg_type as "msgType",m.meeting_type as "meetingType",m.join_cal as "joinCal",m.device_id as "deviceId",u.user_name as "createUserName",m.tel as "tel",
+		(select d.name from sys_dic d where d.org_id=m.org_id and d.code='meetingType' and d.key_value=m.meeting_type) as "meetingTypeName",m.status as "status",
+		(select r.name from meeting_room r where r.org_id=#{orgId} and r.room_id=m.room_id) as "roomName"
+		from meeting m left join user_info u on m.org_id=u.org_id and m.org_id=u.org_id and m.create_user=u.account_id
+		where m.org_id=#{orgId}
+		and m.create_user=#{accountId}
+		<if test="roomId!=''.toString() and roomId!=null">
+			and m.room_id = #{roomId}
+		</if>
+		<if test="meetingType!=''.toString() and meetingType!=null">
+			and m.meeting_type = #{meetingType}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and m.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and m.create_time > #{beginTime} and m.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and m.subject like #{keyword}
+		</if>
+	</select>
+
+	<select id="getMyMeetingListForDesk" resultType="java.util.HashMap">
+		select (select t.user_name from user_info t where t.org_id=m.org_id and m.chair=t.account_id) as "chairUserName",
+		(select r.name from meeting_room r where m.org_id=r.org_id and m.room_id=r.room_id) as "roomName",u.user_name as "createUserName",u.avatar as "avatar",
+		m.meeting_id as "meetingId",m.subject as "subject",m.begin_time as "beginTime",m.end_time as "endTime",m.chair as "chair",m.user_join as "userJoin",m.room_id as "roomId",
+		m.dept_join as "deptJoin",m.level_join as "levelJoin",m.other_join as "otherJoin",m.notes_user as "notesUser",m.attach_id as "attachId",m.attach_role as "attachRole",
+		m.content as "content",m.msg_type as "msgType",m.meeting_type as "meetingType",m.join_cal as "joinCal",m.device_id as "deviceId",m.tel as "tel",
+		(select d.name from sys_dic d where d.org_id=m.org_id and d.code='meetingType' and d.key_value=m.meeting_type) as "meetingTypeName",m.status as "status"
+		from meeting m left join user_info u on m.org_id=u.org_id and m.create_user=u.account_id
+		where m.org_id=#{orgId} and m.status='1'
+		and(
+		m.user_join = '@all'
+		or m.dept_join = '@all'
+		or m.level_join = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',m.user_join,',')) > 0 or m.chair = #{accountId} or m.notes_user=#{accountId}
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',m.dept_join,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',m.level_join,',')) > 0
+		</if>
+		)
+		and m.begin_time &gt;=#{nowTime}
+		order by m.begin_time desc limit 0,5
+	</select>
+
+
+	<select id="getMyMeetingListForApp" resultType="java.util.HashMap">
+		select
+		(select t.user_name from user_info t where t.org_id=m.org_id and t.account_id=m.chair) as "chairUserName",u.avatar as "avatar",
+		m.meeting_id as "meetingId",m.subject as "subject",m.begin_time as "beginTime",m.end_time as "endTime",m.chair as "chair",m.user_join as "userJoin",m.room_id as "roomId",
+		m.dept_join as "deptJoin",m.level_join as "levelJoin",m.other_join as "otherJoin",m.notes_user as "notesUser",m.attach_id as "attachId",m.attach_role as "attachRole",
+		m.content as "content",m.msg_type as "msgType",m.meeting_type as "meetingType",m.join_cal as "joinCal",m.device_id as "deviceId",u.user_name as "createUserName",m.tel as "tel",
+		(select d.name from sys_dic d where d.org_id=m.org_id and d.code='meetingType' and d.key_value=m.meeting_type) as "meetingTypeName",m.status as "status",
+		(select r.name from meeting_room r where r.org_id=#{orgId} and r.room_id=m.room_id) as "roomName"
+		from meeting m left join user_info u on m.org_id=u.org_id and m.org_id=u.org_id and m.create_user=u.account_id
+		where m.org_id=#{orgId} and m.status='1'
+		and(
+		m.user_join = '@all'
+		or m.dept_join = '@all'
+		or m.level_join = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',m.user_join,',')) > 0 or m.chair = #{accountId} or
+			m.notes_user=#{accountId}
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',m.dept_join,',')) > 0
+		</if>
+		<if test="userLevel!=''.toString() and userLevel!=null">
+			or position(concat(',',#{userLevel},',') in concat(',',m.level_join,',')) > 0
+		</if>
+		)
+		and m.begin_time &gt;=#{nowTime}
+		order by m.begin_time desc limit ${page},10
+	</select>
+
+	<select id="isExist" resultType="Integer">
+		select count(1)
+		from meeting
+		where org_id = #{orgId}
+		  and room_id = #{roomId}
+		  and (
+				(begin_time &lt; #{beginTime} and end_time &gt; #{beginTime})
+				or
+				(begin_time &lt; #{endTime} and end_time &gt; #{endTime})
+				or
+				(#{beginTime} &lt; begin_time and #{endTime} &gt; begin_time)
+				or
+				(#{beginTime} &lt; end_time and #{endTime} &gt; end_time)
+			)
+	</select>
+
+
+</mapper>
+

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrContractMapper">
+    <resultMap id="HrContract" type="com.core136.bean.hr.HrContract">
+        <result column="contract_id" property="contractId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="sign_type" property="signType" jdbcType="VARCHAR"/>
+        <result column="enterprise" property="enterprise" jdbcType="VARCHAR"/>
+        <result column="contract_code" property="contractCode" jdbcType="VARCHAR"/>
+        <result column="contract_type" property="contractType" jdbcType="VARCHAR"/>
+        <result column="specialization" property="specialization" jdbcType="VARCHAR"/>
+        <result column="sign_time" property="signTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="start_time" property="startTime" jdbcType="VARCHAR"/>
+        <result column="reminder" property="reminder" jdbcType="VARCHAR"/>
+        <result column="send_to_user" property="sendToUser" jdbcType="VARCHAR"/>
+        <result column="work_job" property="workJob" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getDeskHrContractList" resultType="java.util.HashMap">
+        select h.contract_code as "contractCode",h.end_time as "endTime",h.sign_time as"signTime",
+        (select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='workJob' and c1.key_value=h.work_job) as "workJonName",
+		(select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='contractType' and c2.key_value=h.contract_type) as "contractTypeName",
+        h.enterprise as enterprise,u.user_name as "userName"
+        from hr_contract h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="(beginTime!=''.toString() and beginTime!=null)">
+            and h.end_time &gt;=#{beginTime}
+        </if>
+        <if test="(endTime!=''.toString() and endTime!=null)">
+            and h.end_time &lt;#{endTime}
+        </if>
+        order by h.end_time asc limit  0,10
+    </select>
+
+
+    <select id="getHrContractList" resultType="java.util.HashMap">
+		select h.contract_id as "contractId",h.user_id as "userId",h.sign_type as "signType",h.enterprise as "enterprise",h.contract_code as "contractCode",
+		       h.contract_type as "contractType",h.specialization as "specialization",h.sign_time as "signTime",h.end_time as "endTime",h.start_time as "startTime",
+		       h.reminder as "reminder",h.send_to_user as "sendToUser",h.work_job as "workJob",h.attach_id as "attachId",h.remark as "remark",u.user_name as "userName",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='workJob' and c1.key_value=h.work_job) as "workJobName",
+		(select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='contractType' and c2.key_value=h.contract_type) as "contractTypeName",
+		(select c3.name from hr_dic c3 where c3.org_id=#{orgId} and c3.code='signType' and c3.key_value=h.sign_type) as "signTypeName",
+		(select c4.name from hr_dic c4 where c4.org_id=#{orgId} and c4.code='specializationType' and c4.key_value=h.specialization) as "specializationTypeName"
+        from hr_contract h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="userId!=null and userId!=''.toString()">
+            and h.user_id=#{userId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.sign_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.sign_time > #{beginTime} and h.sign_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="contractType!=null and contractType!=''.toString()">
+            and h.contract_type=#{contractType}
+        </if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and h.enterprise like #{keyword}
+		</if>
+    </select>
+
+
+    <select id="getHrContractById" resultType="java.util.HashMap">
+        select h.contract_id as "contractId",h.user_id as "userId",h.sign_type as "signType",h.enterprise as "enterprise",h.contract_code as "contractCode",
+        h.contract_type as "contractType",h.specialization as "specialization",h.sign_time as "signTime",h.end_time as "endTime",h.start_time as "startTime",
+        h.reminder as "reminder",h.send_to_user as "sendToUser",h.work_job as "workJob",h.attach_id as "attachId",h.remark as "remark",u.user_name as "userName",
+        (select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='workJob' and c1.key_value=h.work_job) as "workJobName",
+        (select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='contractType' and c2.key_value=h.contract_type) as "contractTypeName",
+        (select c3.name from hr_dic c3 where c3.org_id=#{orgId} and c3.code='signType' and c3.key_value=h.sign_type) as "signTypeName",
+        (select c4.name from hr_dic c4 where c4.org_id=#{orgId} and c4.code='specializationType' and c4.key_value=h.specialization) as "specializationTypeName"
+        from hr_contract h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        and h.contract_id=#{contractId}
+    </select>
+
+
+    <select id="getMyHrContractList" resultType="java.util.HashMap">
+		select h.contract_id as "contractId",h.user_id as "userId",h.sign_type as "signType",h.enterprise as "enterprise",h.contract_code as "contractCode",
+			   h.contract_type as "contractType",h.specialization as "specialization",h.sign_time as "signTime",h.end_time as "endTime",h.start_time as "startTime",
+			   h.reminder as "reminder",h.send_to_user as "sendToUser",h.work_job as "workJob",h.attach_id as "attachId",h.remark as "remark",u.user_name as "userName",
+			   (select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='workJob' and c1.key_value=h.work_job) as "workJobName",
+			   (select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='contractType' and c2.key_value=h.contract_type) as "contractTypeName",
+			   (select c3.name from hr_dic c3 where c3.org_id=#{orgId} and c3.code='signType' and c3.key_value=h.sign_type) as "signTypeName",
+			   (select c4.name from hr_dic c4 where c4.org_id=#{orgId} and c4.code='specializationType' and c4.key_value=h.specialization) as "specializationTypeName"
+        from hr_contract h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+		and u.account_id=#{accountId}
+    </select>
+
+
+    <select id="getMyHrContractListForApp" resultType="java.util.HashMap">
+        select h.contract_id as "contractId",h.user_id as "userId",h.sign_type as "signType",h.enterprise as "enterprise",h.contract_code as "contractCode",
+               h.contract_type as "contractType",h.specialization as "specialization",h.sign_time as "signTime",h.end_time as "endTime",h.start_time as "startTime",
+               h.reminder as "reminder",h.send_to_user as "sendToUser",h.work_job as "workJob",h.attach_id as "attachId",h.remark as "remark",u.user_name as "userName",
+               (select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='workJob' and c1.key_value=h.work_job) as "workJobName",
+               (select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='contractType' and c2.key_value=h.contract_type) as "contractTypeName",
+               (select c3.name from hr_dic c3 where c3.org_id=#{orgId} and c3.code='signType' and c3.key_value=h.sign_type) as "signTypeName",
+               (select c4.name from hr_dic c4 where c4.org_id=#{orgId} and c4.code='specializationType' and c4.key_value=h.specialization) as "specializationTypeName"
+        from hr_contract h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+          and u.account_id=#{accountId}
+        order by h.create_time desc limit ${page},10
+    </select>
+
+</mapper>
+

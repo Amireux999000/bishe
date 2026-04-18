@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesBorrowingMapper">
+    <resultMap id="ArchivesBorrowing" type="com.core136.bean.archives.ArchivesBorrowing">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="run_id" property="runId" jdbcType="VARCHAR"/>
+		<result column="archives_id" property="archivesId" jdbcType="VARCHAR"/>
+        <result column="to_out" property="toOut" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="begin_to_end" property="beginToEnd" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getArchivesBorrowingList" resultType="java.util.HashMap">
+        select b.record_id as "recordId",b.title as "title",b.to_out as "toOut",b.status as "status",b.begin_time as "beginTime",
+               b.end_time as "endTime",b.remark as "remark",b.run_id as "runId",f.flow_title as "flowTitle",
+               (select a.title from archives_record a where a.org_id=b.org_id and a.record_id=b.archives_id) as "archivesName"
+        from archives_borrowing b left join bpm_list f on b.org_id=f.org_id and b.run_id=f.run_id
+        where b.org_id=#{orgId}
+        <if test="opFlag!='1'.toString()">
+            and b.create_user=#{accountId}
+        </if>
+        <if test="toOut!=''.toString() and toOut!=null">
+            and b.to_out=#{toOut}
+        </if>
+        <if test="status!=''.toString() and status!=null">
+            and b.status=#{status}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and b.begin_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and b.begin_time > #{beginTime} and b.begin_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (b.title like #{keyword} or f.flow_title like  #{keyword})
+        </if>
+    </select>
+
+
+</mapper>
+

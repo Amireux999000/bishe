@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.LicenceBorrowingMapper">
+    <resultMap id="LicenceBorrowing" type="com.core136.bean.office.LicenceBorrowing">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="lic_id" property="licId" jdbcType="VARCHAR"/>
+        <result column="run_id" property="runId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="org_name" property="orgName" jdbcType="VARCHAR"/>
+		<result column="borrowing_user" property="borrowingUser" jdbcType="VARCHAR"/>
+		<result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="back_time" property="backTime" jdbcType="VARCHAR"/>
+        <result column="back_user" property="backUser" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getLicenceBorrowingList" resultType="java.util.HashMap">
+        select b.record_id as "recordId",b.run_id as "runId",b.title as "title",b.org_name as "orgName",b.borrowing_user as "borrowingUser",
+               b.begin_time as "beginTime",b.end_time as "endTime",b.status as "status",b.remark as "remark",b.create_time as "createTime",t.title as "licName",
+            (select u.user_name from user_info u where u.org_id=b.org_id and u.account_id=b.borrowing_user) as "userName",b.back_time as "backTime",b.back_user as "backUser",
+            (select f.flow_title from bpm_list f where f.org_id=b.org_id and f.run_id=b.run_id) as "flowTitle"
+        from licence_borrowing b left join licence_record t on t.org_id=b.org_id and t.record_id = b.lic_id
+        where b.org_id=#{orgId}
+        <if test="status!=null and status!=''.toString()">
+            and b.status=#{status}
+        </if>
+        <if test="opFlag!='1'.toString()">
+            and b.create_user=#{accountId}
+        </if>
+        <if test="licType!=null and licType!=''.toString()">
+            and t.lic_type=#{licType}
+        </if>
+          <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and b.begin_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and b.begin_time > #{beginTime} and b.begin_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (b.title like #{keyword} or l.flow_title like=#{keyword})
+        </if>
+    </select>
+
+</mapper>
+

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.supervision.SupervisionResultMapper">
+    <resultMap id="SupervisionResult" type="com.core136.bean.supervision.SupervisionResult">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="process_id" property="processId" jdbcType="INTEGER"/>
+        <result column="progress" property="progress" jdbcType="INTEGER"/>
+        <result column="finish_time" property="finishTime" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getSupervisionResultList" resultType="java.util.HashMap">
+        select r.record_id as "recordId",r.process_id as "processId",r.progress as "progress",r.attach_id as "attachId",r.content as "content",
+               r.finish_time as "finishTime",r.create_time as "createTime", u.user_name as "createUser"
+        from supervision_result r left join user_info u on u.org_id=r.org_id and u.account_id=r.create_user
+        where r.org_id=#{orgId}
+        and r.process_id=#{processId}
+		order by r.create_time desc
+    </select>
+</mapper>
+

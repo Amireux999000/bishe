@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrUserMapper">
+    <resultMap id="HrUser" type="com.core136.bean.hr.HrUser">
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+        <result column="dept_id" property="deptId" jdbcType="VARCHAR"/>
+        <result column="user_level" property="userLevel" jdbcType="VARCHAR"/>
+        <result column="user_name" property="userName" jdbcType="VARCHAR"/>
+        <result column="user_name_en" property="userNameEn" jdbcType="VARCHAR"/>
+        <result column="work_no" property="workNo" jdbcType="VARCHAR"/>
+        <result column="staff_no" property="staffNo" jdbcType="VARCHAR"/>
+        <result column="before_user_name" property="beforeUserName" jdbcType="VARCHAR"/>
+        <result column="sex" property="sex" jdbcType="VARCHAR"/>
+        <result column="birth_day" property="birthDay" jdbcType="VARCHAR"/>
+        <result column="annual_leave" property="annualLeave" jdbcType="DOUBLE"/>
+        <result column="animal" property="animal" jdbcType="VARCHAR"/>
+        <result column="native_place" property="nativePlace" jdbcType="VARCHAR"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="blood_type" property="bloodType" jdbcType="VARCHAR"/>
+        <result column="nationalty" property="nationalty" jdbcType="VARCHAR"/>
+        <result column="marital_status" property="maritalStatus" jdbcType="VARCHAR"/>
+        <result column="health" property="health" jdbcType="VARCHAR"/>
+        <result column="political_status" property="politicalStatus" jdbcType="VARCHAR"/>
+        <result column="join_party_time" property="joinPartyTime" jdbcType="VARCHAR"/>
+        <result column="staff_type" property="staffType" jdbcType="VARCHAR"/>
+        <result column="staff_address" property="staffAddress" jdbcType="VARCHAR"/>
+        <result column="work_type" property="workType" jdbcType="VARCHAR"/>
+        <result column="wages_level" property="wagesLevel" jdbcType="VARCHAR"/>
+        <result column="occupation" property="occupation" jdbcType="VARCHAR"/>
+        <result column="employed_time" property="employedTime" jdbcType="VARCHAR"/>
+        <result column="work_status" property="workStatus" jdbcType="VARCHAR"/>
+        <result column="work_job" property="workJob" jdbcType="VARCHAR"/>
+        <result column="avatar" property="avatar" jdbcType="VARCHAR"/>
+        <result column="attend_type" property="attendType" jdbcType="VARCHAR"/>
+        <result column="technical_title" property="technicalTitle" jdbcType="VARCHAR"/>
+        <result column="work_level" property="workLevel" jdbcType="VARCHAR"/>
+        <result column="mobile_no" property="mobileNo" jdbcType="VARCHAR"/>
+        <result column="wx_no" property="wxNo" jdbcType="VARCHAR"/>
+        <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="home_address" property="homeAddress" jdbcType="VARCHAR"/>
+        <result column="qq" property="qq" jdbcType="VARCHAR"/>
+        <result column="other_contact" property="otherContact" jdbcType="VARCHAR"/>
+        <result column="bank" property="bank" jdbcType="VARCHAR"/>
+        <result column="bank_account" property="bankAccount" jdbcType="VARCHAR"/>
+        <result column="highset_shool" property="highsetShool" jdbcType="VARCHAR"/>
+        <result column="highset_degree" property="highsetDegree" jdbcType="VARCHAR"/>
+        <result column="graduation_time" property="graduationTime" jdbcType="VARCHAR"/>
+        <result column="graduation_shool" property="graduationShool" jdbcType="VARCHAR"/>
+        <result column="major" property="major" jdbcType="VARCHAR"/>
+        <result column="skills" property="skills" jdbcType="VARCHAR"/>
+		<result column="phone" property="phone" jdbcType="VARCHAR"/>
+        <result column="staff_card_no" property="staffCardNo" jdbcType="VARCHAR"/>
+        <result column="other_language" property="otherLanguage" jdbcType="VARCHAR"/>
+        <result column="other_language_level" property="otherLanguageLevel" jdbcType="VARCHAR"/>
+        <result column="cretificate" property="cretificate" jdbcType="VARCHAR"/>
+        <result column="surety" property="surety" jdbcType="VARCHAR"/>
+        <result column="insure" property="insure" jdbcType="VARCHAR"/>
+        <result column="body_examim" property="bodyExamim" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="avatar" property="avatar" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+	<select id="getHrUserByAccountId" resultType="java.util.HashMap">
+		select u.sort_no as "sortNo",u.user_id as "userId",u.account_id as "accountId",u.dept_id as "deptId",u.user_level as "userLevel",u.user_name as "userName",
+		(select d0.name from hr_dic d0 where d0.org_id=u.org_id and d0.code='userLevel' and d0.key_value=u.user_level) as "userLevelName",
+		(select d3.name from hr_dic d3 where d3.org_id=u.org_id and d3.code='animalType' and d3.key_value=u.animal) as "animalName",
+		(select d4.name from hr_dic d4 where d4.org_id=u.org_id and d4.code='nativePlace' and d4.key_value=u.native_place) as "nativePlaceName",
+		(select d5.name from hr_dic d5 where d5.org_id=u.org_id and d5.code='bloodType' and d5.key_value=u.blood_type) as "bloodTypeName",
+		(select d6.name from hr_dic d6 where d6.org_id=u.org_id and d6.code='maritalStatus' and d6.key_value=u.marital_status) as "maritalStatusName",
+		(select d7.name from hr_dic d7 where d7.org_id=u.org_id and d7.code='healthType' and d7.key_value=u.health) as "healthTypeName",
+		(select d8.name from hr_dic d8 where d8.org_id=u.org_id and d8.code='politicalStatus' and d8.key_value=u.political_status)as "politicalStatusName",
+		(select d9.name from hr_dic d9 where d9.org_id=u.org_id and d9.code='staffType' and d9.key_value=u.staff_type)as "staffTypeName",
+		(select d10.name from hr_dic d10 where d10.org_id=u.org_id and d10.code='workType' and d10.key_value=u.work_type)as "workTypeName",
+		(select d11.name from hr_dic d11 where d11.org_id=u.org_id and d11.code='wagesLevel' and d11.key_value=u.wages_level)as "wagesLevelName",
+		(select d12.name from hr_dic d12 where d12.org_id=u.org_id and d12.code='occupation' and d12.key_value=u.occupation)as "occupationName",
+		(select d13.name from hr_dic d13 where d13.org_id=u.org_id and d13.code='technicalTitle' and d13.key_value=u.technical_title)as "technicalTitleName",
+		(select d14.name from hr_dic d14 where d14.org_id=u.org_id and d14.code='workLevel' and d14.key_value=u.work_level)as "workLevelName",
+		(select d15.name from hr_dic d15 where d15.org_id=u.org_id and d15.code='education' and d15.key_value=u.work_level)as "highsetShoolName",
+		(select d16.name from hr_dic d16 where d16.org_id=u.org_id and d16.code='highsetDegree' and d16.key_value=u.work_level)as "highsetDegreeName",
+		u.user_name_en as "userNameEn",u.work_no as "workNo",u.staff_no as "staffNo",u.before_user_name as "beforeUserName",u.sex as "sex",u.birth_day as "birthDay",
+		u.annual_leave as "annualLeave",u.animal as "animal",u.native_place as "nativePlace",u.address as "address",u.blood_type as "bloodType",u.nationalty as "nationalty",
+		u.marital_status as "maritalStatus",u.health as "health",u.political_status as "politicalStatus",u.join_party_time as "joinPartyTime",u.staff_type as "staffType",
+		u.staff_address as "staffAddress",u.work_type as "workType",u.wages_level as "wagesLevel",u.occupation as "occupation",u.employed_time as "employedTime",
+		u.work_status as "workStatus",u.work_job as "workJob",u.avatar as "avatar",u.attend_type as "attendType",u.technical_title as "technicalTitle",
+		u.work_level as "workLevel",u.mobile_no as "mobileNo",u.wx_no as "wxNo",u.email as "email",u.home_address as "homeAddress",u.qq as "qq",u.other_contact as "otherContact",
+		u.bank as "bank",u.bank_account as "bankAccount",u.highset_shool as "highsetShool",u.highset_degree as "highsetDegree",u.graduation_time as "graduationTime",
+		u.graduation_shool as "graduationShool",u.major as "major",u.skills as "skills",u.staff_card_no as "staffCardNo",u.other_language as "otherLanguage",
+		u.other_language_level as "otherLanguageLevel",u.cretificate as "cretificate",u.surety as "surety",u.insure as "insure",u.body_examim as "bodyExamim",
+		u.remark as "remark",u.avatar as "avatar",u.attach_id as "attachId",u.phone as "phone",d.dept_name as "deptName",
+		(select d1.name from hr_dic d1 where d1.org_id=u.org_id and d1.code='workType' and d1.key_value=u.work_type) as "workTypeName",
+		(select d21.name from hr_dic d21 where d21.org_id=u.org_id and d21.code='workJob' and d21.key_value=u.work_job) as "workJobName",
+		(select d2.name from hr_dic d2 where d2.org_id=u.org_id and d2.code='workStatus' and d2.key_value=u.work_status) as "workStatusName"
+		from
+		hr_user u left join hr_department d on u.dept_id=d.dept_id and u.org_id=d.org_id
+		where
+		u.org_id=#{orgId}
+		and u.account_id = #{accountId}
+	</select>
+
+
+    <select id="getHrUserListByDeptId" resultType="java.util.HashMap">
+        select u.sort_no as "sortNo",u.user_id as "userId",u.account_id as "accountId",u.dept_id as "deptId",u.user_level as "userLevel",u.user_name as "userName",
+		u.user_name_en as "userNameEn",u.work_no as "workNo",u.staff_no as "staffNo",u.before_user_name as "beforeUserName",u.sex as "sex",u.birth_day as "birthDay",
+		u.annual_leave as "annualLeave",u.animal as "animal",u.native_place as "nativePlace",u.address as "address",u.blood_type as "bloodType",u.nationalty as "nationalty",
+		u.marital_status as "maritalStatus",u.health as "health",u.political_status as "politicalStatus",u.join_party_time as "joinPartyTime",u.staff_type as "staffType",
+		u.staff_address as "staffAddress",u.work_type as "workType",u.wages_level as "wagesLevel",u.occupation as "occupation",u.employed_time as "employedTime",
+		u.work_status as "workStatus",u.work_job as "workJob",u.avatar as "avatar",u.attend_type as "attendType",u.technical_title as "technicalTitle",
+		u.work_level as "workLevel",u.mobile_no as "mobileNo",u.wx_no as "wxNo",u.email as "email",u.home_address as "homeAddress",u.qq as "qq",u.other_contact as "otherContact",
+		u.bank as "bank",u.bank_account as "bankAccount",u.highset_shool as "highsetShool",u.highset_degree as "highsetDegree",u.graduation_time as "graduationTime",
+		u.graduation_shool as "graduationShool",u.major as "major",u.skills as "skills",u.staff_card_no as "staffCardNo",u.other_language as "otherLanguage",
+       u.other_language_level as "otherLanguageLevel",u.cretificate as "cretificate",u.surety as "surety",u.insure as "insure",u.body_examim as "bodyExamim",
+        u.remark as "remark",u.avatar as "avatar",u.attach_id as "attachId",u.phone as "phone",d.dept_name as "deptName",
+		(select d.name from hr_dic d where d.org_id=u.org_id and d.code='workType' and d.key_value=u.work_type) as "workTypeName",
+		(select d.name from hr_dic d where d.org_id=u.org_id and d.code='workStatus' and d.key_value=u.work_status) as "workStatusName"
+        from
+        hr_user u left join hr_department d on u.dept_id=d.dept_id and u.org_id=d.org_id
+        where
+        u.org_id=#{orgId}
+        <if test="deptId!=null and deptId!=''.toString() and deptId!='0'.toString()">
+            and u.dept_id=#{deptId}
+        </if>
+        <if test="keyword!='%%'.toString() and keyword!=null and keyword!=''.toString()">
+            and (u.user_name like #{keyword} or u.staff_card_no like #{keyword} or u.work_no like #{keyword})
+        </if>
+    </select>
+
+    <select id="getHrUserByDeptId" resultType="java.util.HashMap">
+        select user_id as "userId",user_name as "userName",sex as "sex",avatar as "avatar"
+        from
+        hr_user
+        where dept_id=#{deptId}
+        and org_id=#{orgId}
+        order by sort_no asc
+    </select>
+
+    <select id="getUserNamesByUserIds" resultType="java.util.HashMap">
+        select user_id as "userId",user_name as "userName",sex as "sex",avatar as "avatar"
+        from
+        hr_user
+        where org_id=#{orgId}
+        <if test="list!=null">
+            and user_id in
+            <foreach collection="list" index="index" item="item" open="("
+                     separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        order by sort_no asc
+    </select>
+
+	<select id="getHrUserListByUserIds" resultType="java.util.HashMap">
+		select user_name as "userName",user_id as "userId",sex as "sex"
+		from hr_user where
+		org_id=#{orgId}
+		<if test="list!=null and list.size()>0">
+			and user_id in
+			<foreach collection="list" index="index" item="item" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		order by sort_no asc
+	</select>
+
+	<select id="getHrUserListByDeptIdForSelect" resultType="java.util.HashMap">
+		select user_name as "userName",user_id as "userId",sex as "sex"
+		from hr_user where
+		org_id=#{orgId}
+		<if test="deptId!=''.toString() and deptId!=null ">
+			and position(concat(',',#{deptId},',') in concat(',',dept_id,',')) > 0
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and user_name like #{keyword}
+		</if>
+		order by sort_no asc
+	</select>
+
+    <select id="getHrUserBySearchUser" resultType="java.util.HashMap">
+        select user_id as "userId",user_name as "userName",sex as "sex",avatar as "avatar"
+        from hr_user
+        where
+        org_id=#{orgId}
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (user_name like #{keyword} or user_name_en like #{keyword})
+        </if>
+        order by sort_no asc
+    </select>
+
+
+    <select id="getHrUserByDeptIdInWorkList" resultType="java.util.HashMap">
+        select u.user_id as "userId",u.user_name as "userName",sex as "sex",u.employed_time as "employedTime",u.user_level
+        as "userLevel",
+        u.mobile_no as "mobileNo",u.work_status as "workStatus",d.dept_name as "deptName"
+        from
+        hr_user u left join hr_department d on u.org_id=d.org_id  and u.dept_id=d.dept_id
+        where u.org_id=#{orgId}
+        <if test="deptId!=null and deptId!=''.toString()">
+            and u.dept_id=#{deptId}
+        </if>
+        <if test="workStatus!=null and workStatus!=''.toString()">
+            and u.work_status=#{workStatus}
+        </if>
+        <if test="employedTime!=''.toString() and employedTime!=null">
+            and u.employed_time &gt;=#{employedTime}
+        </if>
+        <if test="staffCardNo!=''.toString() and staffCardNo!=null">
+            and u.staff_card_no=#{staffCardNo}
+        </if>
+        <if test="keyword!='%%'.toString() and keyword!=null and keyword!=''.toString()">
+            and u.user_name like #{keyword}
+        </if>
+    </select>
+
+    <select id="getHrUserForTree" resultType="java.util.HashMap">
+        select user_id as "deptId", user_name as "deptName",'false' as "isParent",case when sex = '男' then
+        '/global/img/org/U01.png' else '/global/img/org/U11.png' end as "icon"
+        from hr_user where dept_id=#{deptId} and org_id=#{orgId} order by sort_no asc
+    </select>
+
+    <select id="getDeskHrUser" resultType="java.util.HashMap">
+        select
+        (select count(1) from hr_user where org_id=#{orgId} and work_status='01') as "ingWorkTotal",
+        (select count(1) from hr_care_record where org_id=#{orgId}) as "careTotal",
+        (select sum(annual_leave) from hr_user where org_id=#{orgId} and work_status='01') as "annualLeave",
+        (select count(1) from (select distinct create_user from attend where org_id=#{orgId} and now_time=(select
+        date_format(now(),'%Y-%m-%d')) )temp) as "attendTotal"
+    </select>
+
+	<select id="getExpUserRecord" resultType="java.util.HashMap">
+		select u.account_id as "账号",u.user_name as "姓名",(case when u.sex='1' then'男' when u.sex='2' then '女' else '保密' end) as "性别",u.work_no as "工号",
+			   u.work_status as "在职状态",u.phone as "手机号",d.dept_name as "所在部门",
+			   (select d16.name from hr_dic d16 where d16.org_id=u.org_id and d16.code='highsetDegree' and d16.key_value=u.work_level)as "学历",
+			   (select d0.name from hr_dic d0 where d0.org_id=u.org_id and d0.code='userLevel' and d0.key_value=u.user_level) as "职务"
+		from hr_user u left join hr_department d on u.org_id=d.org_id and u.dept_id=d.dept_id
+		where u.org_id=#{orgId}
+	</select>
+
+
+</mapper>
+

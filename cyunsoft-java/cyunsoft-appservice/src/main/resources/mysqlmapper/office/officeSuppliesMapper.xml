@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.OfficeSuppliesMapper">
+    <resultMap id="OfficeSupplies" type="com.core136.bean.office.OfficeSupplies">
+        <result column="supplies_id" property="suppliesId" jdbcType="VARCHAR"/>
+        <result column="supplies_name" property="suppliesName" jdbcType="VARCHAR"/>
+        <result column="supplies_code" property="suppliesCode" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="sort_id" property="sortId" jdbcType="VARCHAR"/>
+        <result column="brand" property="brand" jdbcType="VARCHAR"/>
+        <result column="model" property="model" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="unit" property="unit" jdbcType="VARCHAR"/>
+        <result column="own_dept" property="ownDept" jdbcType="VARCHAR"/>
+        <result column="quantity" property="quantity" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getOfficeSuppliesListBySortId" resultType="java.util.HashMap">
+        select p.sort_no as "sortNo",p.supplies_id as "suppliesId",p.supplies_name as "suppliesName",p.sort_id as "sortId",p.supplies_code as "suppliesCode",
+		(select d.name from sys_dic d where d.org_id=p.org_id and d.code='unit' and d.key_value=p.unit) as "unitName",
+        (select s.sort_name from office_supplies_sort s where s.org_id=p.org_id and s.sort_id=p.sort_id) as "sortName",p.own_dept as "ownDept",
+        p.brand as "brand",p.model as "model",p.unit as "unit",p.quantity as "quantity",p.remark as "remark"
+        from office_supplies p
+        where p.org_id = #{orgId}
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (p.supplies_name like #{keyword} or p.supplies_code like #{keyword})
+        </if>
+        <if test="sortId !=''.toString() and sortId!= null ">
+            and p.sort_id = #{sortId}
+        </if>
+    </select>
+
+    <select id="getApplyOfficeSuppliesList" resultType="java.util.HashMap">
+        select p.supplies_id as "suppliesId",p.supplies_name as "suppliesName",p.sort_id as "sortId",p.supplies_code as "suppliesCode",p.remark as "remark",
+		(select d.name from sys_dic d where d.org_id=p.org_id and d.code='unit' and d.key_value=p.unit) as "unitName",
+        (select s.sort_name from office_supplies_sort s where s.org_id=p.org_id and s.sort_id=p.sort_id) as "sortName",
+        p.brand as "brand",p.model as "model",p.unit as "unit",p.quantity as "quantity"
+        from office_supplies p
+        where p.org_id = #{orgId}
+        and p.status='0'
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (p.supplies_name like #{keyword} or p.supplies_code like #{keyword})
+        </if>
+        <if test="sortId !=''.toString() and sortId!= null ">
+            and p.sort_id = #{sortId}
+        </if>
+        and p.quantity&gt;0
+        and (
+        p.own_dept='@all'
+        <if test="deptId!=''.toString() and deptId!=null">
+            or position(concat(',',#{deptId},',') in concat(',',p.own_dept,',')) > 0
+        </if>
+        )
+    </select>
+
+</mapper>

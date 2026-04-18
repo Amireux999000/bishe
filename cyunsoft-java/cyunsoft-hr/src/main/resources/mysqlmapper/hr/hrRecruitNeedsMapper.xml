@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrRecruitNeedsMapper">
+    <resultMap id="HrRecruitNeeds" type="com.core136.bean.hr.HrRecruitNeeds">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="dept_name" property="deptName" jdbcType="VARCHAR"/>
+        <result column="user_count" property="userCount" jdbcType="INTEGER"/>
+        <result column="skills" property="skills" jdbcType="VARCHAR"/>
+        <result column="major" property="major" jdbcType="VARCHAR"/>
+        <result column="work_job" property="workJob" jdbcType="VARCHAR"/>
+        <result column="sex" property="sex" jdbcType="VARCHAR"/>
+        <result column="last_time" property="lastTime" jdbcType="VARCHAR"/>
+        <result column="birth_day" property="birthDay" jdbcType="VARCHAR"/>
+        <result column="education" property="education" jdbcType="DOUBLE"/>
+        <result column="plan_id" property="planId" jdbcType="DOUBLE"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="occupation" property="occupation" jdbcType="VARCHAR"/>
+        <result column="approved_time" property="approvedTime" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrRecruitNeedsList" resultType="java.util.HashMap">
+        select h.record_id as "recordId",h.sort_no as "sortNo",h.title as "title",h.dept_name as "deptName",h.user_count as "userCount",h.skills as "skills",h.work_job as "workJob",h.attach_id as "attachId",
+        h.sex as "sex",h.last_time as "lastTime",h.birth_day as "birthDay",h.education as "education",h.plan_id as "planId",h.status as "status",h.occupation as "occupation",h.approved_time as "approvedTime",
+        h.remark as "remark",h.create_time as "createTime",p.title as "planTitle",h.major as "major",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='workJob' and c1.key_value=h.work_job) as "workJobName",
+		(select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='education' and c2.key_value=h.education) as "educationName",
+		(select c3.name from hr_dic c3 where c3.org_id=#{orgId} and c3.code='occupation' and c3.key_value=h.occupation) as "occupationName"
+        from hr_recruit_needs h left join hr_recruit_plan p on h.org_id=p.org_id and h.plan_id=p.plan_id
+        where h.org_id=#{orgId}
+        and h.create_user=#{accountId}
+        <if test="occupation!=null and occupation!=''.toString()">
+            and h.occupation=#{occupation}
+        </if>
+        <if test="education!=null and education!=''.toString()">
+            and h.education=#{education}
+        </if>
+        <if test="status!=null and status!=''.toString()">
+            and h.status=#{status}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.create_time > #{beginTime} and h.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and h.title like #{keyword}
+        </if>
+    </select>
+
+
+    <select id="getApprovedHrRecruitNeedsList" resultType="java.util.HashMap">
+		select h.record_id as "recordId",h.sort_no as "sortNo",h.title as "title",h.dept_name as "deptName",h.user_count as "userCount",h.skills as "skills",h.work_job as "workJob",h.attach_id as "attachId",
+		h.sex as "sex",h.last_time as "lastTime",h.birth_day as "birthDay",h.education as "education",h.plan_id as "planId",h.status as "status",h.occupation as "occupation",h.approved_time as "approvedTime",
+		h.remark as "remark",h.create_time as "createTime",p.title as "planTitle",h.major as "major",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='workJob' and c1.key_value=h.work_job) as "workJobName",
+		(select c2.name from hr_dic c2 where c2.org_id=#{orgId} and c2.code='education' and c2.key_value=h.education) as "educationName",
+		(select c3.name from hr_dic c3 where c3.org_id=#{orgId} and c3.code='occupation' and c3.key_value=h.occupation) as "occupationName"
+		from hr_recruit_needs h left join hr_recruit_plan p on h.org_id=p.org_id and h.plan_id=p.plan_id
+		where h.org_id=#{orgId}
+        and p.approved_user=#{accountId}
+        <if test="status!=null and status!=''.toString()">
+            and h.status=#{status}
+        </if>
+		<if test="occupation!=null and occupation!=''.toString()">
+			and h.occupation=#{occupation}
+		</if>
+        <if test="education!=null and education!=''.toString()">
+            and h.education=#{education}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.create_time > #{beginTime} and h.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (h.title like #{keyword} or h.plan_id in(select temp.plan_id from hr_recruit_plan temp where
+            temp.org_id=#{orgId} and temp.title like #{keyword}))
+        </if>
+    </select>
+
+
+</mapper>
+

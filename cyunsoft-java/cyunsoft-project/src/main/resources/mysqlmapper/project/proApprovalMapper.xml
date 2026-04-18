@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.ProApprovalMapper">
+    <resultMap id="ProApproval" type="com.core136.bean.project.ProApproval">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="pro_id" property="proId" jdbcType="VARCHAR"/>
+        <result column="idea_text" property="ideaText" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getOldProApprovalList" resultType="java.util.HashMap">
+        select r.pro_id as "proId",r.title as "title",r.pro_code as "proCode",r.pro_level as "proLevel",a.create_time as
+        "createTime",r.manager as "manager",
+        (select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=a.create_user) as
+        "approvalUserName",a.status as "status",to_char(a.idea_text) as "ideaText"
+        from pro_approval a left join pro_record r on a.org_id=r.org_id and a.pro_id=r.pro_id
+        where a.org_id=#{orgId}
+        <choose>
+            <when test="status != null and status !=''.toString()">
+                and a.status=#{status}
+            </when>
+            <otherwise>
+                and (a.status='1' or a.status='3')
+            </otherwise>
+        </choose>
+        <if test="beginTime!=''.toString() and beginTime!=null">
+            and a.create_time &gt;=#{beginTime}
+        </if>
+        <if test="endTime!=''.toString() and endTime!=null">
+            and a.create_time &lt;=#{endTime}
+        </if>
+        <if test="keyword!='%%' and keyword!=''.toString() and keyword!=null">
+            and r.title like #{keyword}
+        </if>
+    </select>
+
+
+</mapper>
+

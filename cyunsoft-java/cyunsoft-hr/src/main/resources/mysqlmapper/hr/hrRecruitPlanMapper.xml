@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrRecruitPlanMapper">
+    <resultMap id="HrRecruitPlan" type="com.core136.bean.hr.HrRecruitPlan">
+        <result column="plan_id" property="planId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="plan_end_time" property="planEndTime" jdbcType="VARCHAR"/>
+        <result column="approved_user" property="approvedUser" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrRecruitPlanList" resultType="java.util.HashMap">
+        select h.plan_id as "planId",h.sort_no as "sortNo",h.title as "title",h.begin_time as "beginTime",h.end_time as "endTime",
+        h.plan_end_time as "planEndTime",h.approved_user as "approvedUser",u.user_name as "approvedUserName",h.attach_id as "attachId",h.create_time as "createTime",
+        h.remark as "remark",h.create_time as "createTime",case when h.plan_end_time&gt;= curdate() then 'true' else 'false' end as "status"
+        from hr_recruit_plan h left join user_info u on h.org_id=u.org_id and h.approved_user=u.account_id
+        where h.org_id=#{orgId}
+        and h.create_user=#{accountId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.plan_end_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.plan_end_time > #{beginTime} and h.plan_end_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and h.title like #{keyword}
+        </if>
+    </select>
+
+    <select id="getHrRecruitPlanForSelect" resultType="java.util.HashMap">
+        select plan_id as "value",title as "label"
+        from hr_recruit_plan
+        where org_id=#{orgId}
+        and plan_end_time &gt;=#{endTime}
+    </select>
+
+</mapper>
+

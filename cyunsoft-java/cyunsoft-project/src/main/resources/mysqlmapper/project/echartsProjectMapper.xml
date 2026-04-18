@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.EchartsProjectMapper">
+    <select id="getProCostTypePie" resultType="java.util.HashMap">
+        select f.cost_id,(select c1.name from pro_dic c1 where c1.org_id=f.org_id and c1.code='costType' and c1.key_value=f.cost_id) as "name",
+        count(1) as "value"
+        from pro_budget f
+        where f.org_id = #{orgId}
+        group by f.cost_id
+        order by value desc limit 0,10
+    </select>
+
+    <select id="getProCostTypeBar" resultType="java.util.HashMap">
+        select f.cost_id,(select c1.name from pro_dic c1 where c1.org_id=f.org_id and c1.code='costType' and c1.key_value=f.cost_id) as "name",
+        count(1) as "value"
+        from pro_budget f
+        where f.org_id = #{orgId}
+        group by f.cost_id
+        order by value desc limit 0,10
+    </select>
+
+
+	<select id="getProSortBar" resultType="java.util.HashMap">
+		select f.pro_id, s.name as "name",
+			   count(1) as "value"
+		from pro_record f left join pro_sort s on f.org_id=s.org_id and f.pro_sort=s.sort_id
+		where f.org_id = #{orgId}
+		group by f.pro_sort
+		order by value desc limit 0,10
+	</select>
+
+	<select id="getProSortPic" resultType="java.util.HashMap">
+		select f.pro_sort, s.name as "name",
+			   count(1) as "value"
+		from pro_record f left join pro_sort s on f.org_id=s.org_id and f.pro_sort=s.sort_id
+		where f.org_id = #{orgId}
+		group by f.pro_sort
+		order by value desc limit 0,10
+	</select>
+
+</mapper>
+

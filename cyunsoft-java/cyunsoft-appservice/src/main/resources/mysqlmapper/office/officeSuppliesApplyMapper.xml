@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.OfficeSuppliesApplyMapper">
+    <resultMap id="OfficeSuppliesApply" type="com.core136.bean.office.OfficeSuppliesApply">
+        <result column="apply_id" property="applyId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="supplies_id" property="suppliesId" jdbcType="VARCHAR"/>
+        <result column="quantity" property="quantity" jdbcType="INTEGER"/>
+        <result column="used_user" property="usedUser" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="approval_user" property="approvalUser" jdbcType="VARCHAR"/>
+		<result column="approval_time" property="approvalTime" jdbcType="VARCHAR"/>
+		<result column="approval_idea" property="approvalIdea" jdbcType="VARCHAR"/>
+		<result column="approval_quantity" property="approvalQuantity" jdbcType="INTEGER"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getMyApplyOfficeSuppliesList" resultType="java.util.HashMap">
+        select a.apply_id as "applyId",a.title as "title",a.supplies_id as "suppliesId",a.quantity as "quantity",a.used_user as "usedUser",a.remark as "remark",
+        a.create_time as "createTime",p.supplies_name as "suppliesName",p.unit as "unit",p.brand as "brand",p.model as "model",a.status as "status",
+        a.approval_time as "approvalTime",a.approval_quantity as "approvalQuantity",a.approval_idea as "approvalIdea",
+        (select u.user_name from user_info u where u.org_id=a.org_id and a.used_user=u.account_id) as "usedUserName",
+        (select u.user_name from user_info u where u.org_id=a.org_id and a.approval_user=u.account_id) as "approvalUserName",
+        (select d.name from sys_dic d where d.org_id=p.org_id and d.code='unit' and d.key_value=p.unit) as "unitName"
+        from
+        office_supplies_apply a left join office_supplies p on p.org_id=a.org_id and a.supplies_id =p.supplies_id
+        where a.org_id=#{orgId}
+        and a.create_user = #{accountId}
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (a.title like #{keyword} or p.supplies_code like #{keyword})
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and a.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and a.create_time > #{beginTime} and a.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="status !=''.toString() and status!=null">
+            and a.status=#{status}
+        </if>
+    </select>
+
+    <select id="getOfficeSuppliesApplyRecordList" resultType="java.util.HashMap">
+        select a.apply_id as "applyId",a.title as "title",a.supplies_id as "suppliesId",a.quantity as "quantity",a.used_user as "usedUser",a.remark as "remark",
+        a.create_time as "createTime",p.supplies_name as "suppliesName",p.unit as "unit",p.brand as "brand",p.model as "model",a.status as "status",
+        a.approval_time as "approvalTime",a.approval_quantity as "approvalQuantity",a.approval_idea as "approvalIdea",
+        (select u.user_name from user_info u where u.org_id=a.org_id and a.used_user=u.account_id) as "usedUserName",
+		(select u.user_name from user_info u where u.org_id=a.org_id and a.approval_user=u.account_id) as "approvalUserName",
+		(select d.name from sys_dic d where d.org_id=p.org_id and d.code='unit' and d.key_value=p.unit) as "unitName"
+        from
+        office_supplies_apply a left join office_supplies p on p.org_id=a.org_id and a.supplies_id =p.supplies_id
+        where a.org_id=#{orgId}
+        <if test="accountId !=''.toString() and accountId!=null">
+            and a.create_user = #{accountId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and a.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and a.create_time > #{beginTime} and a.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="status !=''.toString() and status!=null">
+            and a.status=#{status}
+        </if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (a.title like #{keyword} or p.supplies_code like #{keyword})
+		</if>
+    </select>
+
+    <select id="getGrantOfficeSuppliesList" resultType="java.util.HashMap">
+        select a.apply_id as "applyId",a.title as "title",a.supplies_id as "suppliesId",a.quantity as"quantity",a.approval_quantity as"approvalQuantity",a.used_user as "usedUser",a.remark as "remark",
+        a.create_time as "createTime",p.supplies_name as "suppliesName",p.unit as "unit",p.brand as "brand",p.model as "model",a.status as "status",
+        (select u.user_name from user_info u where u.org_id=a.org_id and a.used_user=u.account_id) as "usedUserName",
+		(select d.name from sys_dic d where d.org_id=p.org_id and d.code='unit' and d.key_value=p.unit) as "unitName",
+        (select sum(quantity) from office_supplies_grant where org_id=a.org_id and apply_id=a.apply_id) as "zs"
+        from
+        office_supplies_apply a left join office_supplies p on p.org_id=a.org_id and a.supplies_id =p.supplies_id
+        where a.org_id=#{orgId} and a.status= '1'
+        <if test="accountId !=''.toString() and accountId!=null">
+            and a.create_user = #{accountId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and a.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and a.create_time > #{beginTime} and a.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (a.title like #{keyword} or p.supplies_code like #{keyword} or p.supplies_name like #{keyword})
+        </if>
+    </select>
+
+
+</mapper>

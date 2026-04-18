@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.crm.CrmInquiryMapper">
+    <resultMap id="CrmInquiry" type="com.core136.bean.crm.CrmInquiry">
+        <result column="inquiry_id" property="inquiryId" jdbcType="VARCHAR"/>
+        <result column="inquiry_code" property="inquiryCode" jdbcType="VARCHAR"/>
+        <result column="customer_id" property="customerId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="INTEGER"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="pay_type" property="payType" jdbcType="VARCHAR"/>
+        <result column="cash_type" property="cashType" jdbcType="VARCHAR"/>
+        <result column="tel" property="tel" jdbcType="VARCHAR"/>
+        <result column="link_man" property="linkMan" jdbcType="VARCHAR"/>
+        <result column="send_add" property="sendAdd" jdbcType="VARCHAR"/>
+        <result column="invoice_flag" property="invoiceFlag" jdbcType="VARCHAR"/>
+        <result column="tax_flag" property="taxFlag" jdbcType="VARCHAR"/>
+        <result column="customer_nature" property="customerNature" jdbcType="VARCHAR"/>
+        <result column="pack_charges" property="packCharges" jdbcType="VARCHAR"/>
+		<result column="form_json" property="formJson" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getCrmInquiryFormJsonById" resultType="java.util.HashMap">
+		select form_json as "formJson"
+		from
+		crm_inquiry
+		where org_id=#{orgId}
+		and create_user=#{accountId}
+		and inquiry_id=#{inquiryId}
+	</select>
+
+    <select id="getCrmInquiryList" resultType="java.util.HashMap">
+        select i.inquiry_id as "inquiryId",i.inquiry_code as "inquiryCode",i.title as "title",i.customer_id as "customerId",
+        i.end_time as "endTime",i.pay_type as "payType",i.cash_type as "cashType",i.tel as "tel",i.link_man as "linkMan",i.send_add as "sendAdd",i.invoice_flag as "invoiceFlag",
+        i.tax_flag as "taxFlag",i.customer_nature as "customerNature",i.pack_charges as "packCharges",i.attach_id as "attachId",i.remark as "remark",i.status as "status",
+        i.create_time as "createTime",i.create_user as "createUser",c.cn_name as "cnName",c.en_name as "enName",i.form_json as "formJson",
+		(select d1.name from crm_dic d1 where d1.org_id=i.org_id and d1.code='payType' and d1.key_value=i.pay_type) as "payTypeName",
+		(select d1.name from crm_dic d1 where d1.org_id=i.org_id and d1.code='cashType' and d1.key_value=i.cash_type) as "cashTypeName",
+        (select u.user_name from user_info u where u.org_id=i.org_id and u.account_id=i.create_user)as "userName"
+        from crm_inquiry i left join crm_customer c on i.org_id=c.org_id and i.customer_id=c.customer_id
+        where
+        i.org_id=#{orgId}
+        <if test="opFlag!=1">
+            and i.create_user=#{accountId}
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (i.customer_id like #{keyword} or i.title like #{keyword} or i.inquiry_code=#{keyword})
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and i.end_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and i.end_time > #{beginTime} and i.end_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="status!=''.toString() and status!=null">
+            and i.status=#{status}
+        </if>
+        <if test="customerNature!=''.toString() and customerNature!=null">
+            and i.customer_nature = #{customerNature}
+        </if>
+    </select>
+
+    <select id="getCrmInquiryListForSelect" resultType="java.util.HashMap">
+        select inquiry_id as "value",concat(inquiry_code,'-',title) as "label"
+        from
+        crm_inquiry
+        where org_id=#{orgId}
+        and create_user=#{accountId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (inquiry_code like #{keyword} or title like #{keyword})
+		</if>
+        order by create_time desc
+    </select>
+
+</mapper>
+

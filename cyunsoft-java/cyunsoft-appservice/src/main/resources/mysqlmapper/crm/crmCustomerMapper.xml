@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.crm.CrmCustomerMapper">
+    <resultMap id="CrmCustomer" type="com.core136.bean.crm.CrmCustomer">
+        <result column="customer_id" property="customerId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="customer_code" property="customerCode" jdbcType="VARCHAR"/>
+        <result column="cn_name" property="cnName" jdbcType="VARCHAR"/>
+        <result column="en_name" property="enName" jdbcType="VARCHAR"/>
+        <result column="customer_type" property="customerType" jdbcType="VARCHAR"/>
+        <result column="crm_level" property="crmLevel" jdbcType="VARCHAR"/>
+		<result column="intention" property="intention" jdbcType="VARCHAR"/>
+        <result column="business_addr" property="businessAddr" jdbcType="VARCHAR"/>
+        <result column="sel_stage" property="selStage" jdbcType="VARCHAR"/>
+        <result column="industry" property="industry" jdbcType="VARCHAR"/>
+        <result column="nature" property="nature" jdbcType="VARCHAR"/>
+		<result column="opponent" property="opponent" jdbcType="VARCHAR"/>
+        <result column="legal_person" property="legalPerson" jdbcType="VARCHAR"/>
+        <result column="register_addr" property="registerAddr" jdbcType="VARCHAR"/>
+        <result column="register_date" property="registerDate" jdbcType="VARCHAR"/>
+        <result column="time_of_vaildity" property="timeOfVaildity" jdbcType="VARCHAR"/>
+        <result column="register_capital" property="registerCapital" jdbcType="VARCHAR"/>
+        <result column="credit_code" property="creditCode" jdbcType="VARCHAR"/>
+        <result column="web_site" property="webSite" jdbcType="VARCHAR"/>
+        <result column="roles" property="roles" jdbcType="VARCHAR"/>
+        <result column="source" property="source" jdbcType="VARCHAR"/>
+		<result column="user_portrait" property="userPortrait" jdbcType="VARCHAR"/>
+        <result column="focus_product" property="focusProduct" jdbcType="VARCHAR"/>
+        <result column="tel" property="tel" jdbcType="VARCHAR"/>
+        <result column="fax" property="fax" jdbcType="VARCHAR"/>
+        <result column="e_mail" property="eMail" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="business_status" property="businessStatus" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="keep_user" property="keepUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getCrmCustomerById" resultType="java.util.HashMap">
+		select c.customer_id as "customerId",c.sort_no as "sortNo", c.customer_code as "customerCode",c.intention as "intention",c.cn_name as "cnName",c.en_name as "enName",c.customer_type as "customerType",
+		c.crm_level as "crmLevel",c.business_addr as "businessAddr",c.sel_stage as "selStage",c.industry as "industry",c.nature as "nature",c.legal_person as "legalPerson",c.register_addr as "registerAddr",
+		c.register_date as "registerDate",c.time_of_vaildity as "timeOfVaildity",c.register_capital as "registerCapital",c.credit_code as "creditCode",c.web_site as "webSite",c.roles as "roles",
+		c.source as "source",c.user_portrait as "userPortrait",c.focus_product as "focusProduct",c.tel as "tel",c.fax as "fax",c.e_mail as "eMail",c.status as "status",c.business_status as "businessStatus",
+		c.remark as "remark",c.create_time as "createTime",c.create_user as "createUser",c.keep_user as "keepUser",c.opponent as "opponent",
+		(select d.name from crm_dic d where d.org_id=c.org_id and d.code='levelType' and d.key_value=c.crm_level) as "levelName",
+		(select d1.name from crm_dic d1 where d1.org_id=c.org_id and d1.code='industryType' and d1.key_value=c.industry) as "industryName",
+		(select d2.name from crm_dic d2 where d2.org_id=c.org_id and d2.code='selStageType' and d2.key_value=c.sel_stage) as "selStageName",
+		(select d3.name from crm_dic d3 where d3.org_id=c.org_id and d3.code='sourceType' and d3.key_value=c.source) as "sourceName",
+		(select d4.name from crm_dic d4 where d4.org_id=c.org_id and d4.code='customerType' and d4.key_value=c.customer_type) as "customerTypeName",
+		(select d5.name from crm_dic d5 where d5.org_id=c.org_id and d5.code='nature' and d5.key_value=c.nature) as "natureName",
+		(select d6.name from crm_dic d6 where d6.org_id=c.org_id and d6.code='userPortrait' and d6.key_value=c.user_portrait) as "userPortraitName",
+		(select d7.name from crm_dic d7 where d7.org_id=c.org_id and d7.code='businessStatus' and d7.key_value=c.business_status) as "businessStatusName"
+		from crm_customer c
+		where c.org_id=#{orgId}
+		and c.status='1'
+		<if test="opFlag!='1'.toString()">
+			and (c.keep_user=#{accountId} and c.create_user =#{accountId})
+		</if>
+			and c.customer_id=#{customerId}
+	</select>
+
+
+	<select id="getCrmCustomerList" resultType="java.util.HashMap">
+		select c.customer_id as "customerId",c.sort_no as "sortNo", c.customer_code as "customerCode",c.intention as "intention",c.cn_name as "cnName",c.en_name as "enName",c.customer_type as "customerType",
+		       c.crm_level as "crmLevel",c.business_addr as "businessAddr",c.sel_stage as "selStage",c.industry as "industry",c.nature as "nature",c.legal_person as "legalPerson",c.register_addr as "registerAddr",
+		       c.register_date as "registerDate",c.time_of_vaildity as "timeOfVaildity",c.register_capital as "registerCapital",c.credit_code as "creditCode",c.web_site as "webSite",c.roles as "roles",
+		       c.source as "source",c.user_portrait as "userPortrait",c.focus_product as "focusProduct",c.tel as "tel",c.fax as "fax",c.e_mail as "eMail",c.status as "status",c.business_status as "businessStatus",
+		       c.remark as "remark",c.create_time as "createTime",c.create_user as "createUser",c.keep_user as "keepUser",c.opponent as "opponent",
+		(select d.name from crm_dic d where d.org_id=c.org_id and d.code='levelType' and d.key_value=c.crm_level) as "levelName",
+		(select d1.name from crm_dic d1 where d1.org_id=c.org_id and d1.code='industryType' and d1.key_value=c.industry) as "industryName",
+		(select d2.name from crm_dic d2 where d2.org_id=c.org_id and d2.code='selStageType' and d2.key_value=c.sel_stage) as "selStageName",
+		(select d3.name from crm_dic d3 where d3.org_id=c.org_id and d3.code='sourceType' and d3.key_value=c.source) as "sourceName",
+		(select d4.name from crm_dic d4 where d4.org_id=c.org_id and d4.code='customerType' and d4.key_value=c.customer_type) as "customerTypeName",
+		(select d5.name from crm_dic d5 where d5.org_id=c.org_id and d5.code='nature' and d5.key_value=c.nature) as "natureName",
+		(select d6.name from crm_dic d6 where d6.org_id=c.org_id and d6.code='userPortrait' and d6.key_value=c.user_portrait) as "userPortraitName",
+		(select d7.name from crm_dic d7 where d7.org_id=c.org_id and d7.code='businessStatus' and d7.key_value=c.business_status) as "businessStatusName"
+		from crm_customer c
+		where c.org_id=#{orgId}
+		and c.status='1'
+		<if test="accountId!=null and accountId!=''.toString()">
+			and c.keep_user=#{accountId}
+		</if>
+		<if test="industry!=null and industry!=''.toString()">
+			and c.industry=#{industry}
+		</if>
+		<if test="customerType!=null and customerType!=''.toString()">
+			and c.customer_type=#{customerType}
+		</if>
+		<if test="crmLevel!=null and crmLevel!=''.toString()">
+			and c.crm_level=#{crmLevel}
+		</if>
+		<if test="intention!=null and intention!=''.toString()">
+			and c.intention=#{intention}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (c.cn_name like #{keyword} or c.en_name like #{keyword} or c.customer_code like #{keyword})
+		</if>
+	</select>
+
+	<select id="getAllCrmCustomerList" resultType="java.util.HashMap">
+		select c.customer_id as "customerId",c.sort_no as "sortNo", c.customer_code as "customerCode",c.intention as "intention",c.cn_name as "cnName",c.en_name as "enName",c.customer_type as "customerType",
+		c.crm_level as "crmLevel",c.business_addr as "businessAddr",c.sel_stage as "selStage",c.industry as "industry",c.nature as "nature",c.legal_person as "legalPerson",c.register_addr as "registerAddr",
+		c.register_date as "registerDate",c.time_of_vaildity as "timeOfVaildity",c.register_capital as "registerCapital",c.credit_code as "creditCode",c.web_site as "webSite",c.roles as "roles",
+		c.source as "source",c.user_portrait as "userPortrait",c.focus_product as "focusProduct",c.tel as "tel",c.fax as "fax",c.e_mail as "eMail",c.status as "status",c.business_status as "businessStatus",
+		c.remark as "remark",c.create_time as "createTime",c.create_user as "createUser",c.keep_user as "keepUser",c.opponent as "opponent",u.user_name as "userName",
+		(select d.name from crm_dic d where d.org_id=c.org_id and d.code='levelType' and d.key_value=c.crm_level) as "levelName",
+		(select d1.name from crm_dic d1 where d1.org_id=c.org_id and d1.code='industryType' and d1.key_value=c.industry) as "industryName",
+		(select d2.name from crm_dic d2 where d2.org_id=c.org_id and d2.code='selStageType' and d2.key_value=c.sel_stage) as "selStageName",
+		(select d3.name from crm_dic d3 where d3.org_id=c.org_id and d3.code='sourceType' and d3.key_value=c.source) as "sourceName",
+		(select d4.name from crm_dic d4 where d4.org_id=c.org_id and d4.code='customerType' and d4.key_value=c.customer_type) as "customerTypeName",
+		(select d5.name from crm_dic d5 where d5.org_id=c.org_id and d5.code='nature' and d5.key_value=c.nature) as "natureName",
+		(select d6.name from crm_dic d6 where d6.org_id=c.org_id and d6.code='userPortrait' and d6.key_value=c.user_portrait) as "userPortraitName",
+		(select d7.name from crm_dic d7 where d7.org_id=c.org_id and d7.code='businessStatus' and d7.key_value=c.business_status) as "businessStatusName"
+		from crm_customer c left join user_info u on c.org_id=u.org_id and c.keep_user = u.account_id
+		where c.org_id=#{orgId}
+		and c.status='1'
+		<if test="opFlag!='1'.toString()">
+			and (c.keep_user=#{accountId} or c.create_user=#{accountId})
+		</if>
+		<if test="status=='1'.toString()">
+			and (c.keep_user is null or c.keep_user ='')
+		</if>
+		<if test="status=='2'.toString()">
+			and c.keep_user is not null and c.keep_user !=''
+		</if>
+		<if test="industry!=null and industry!=''.toString()">
+			and c.industry=#{industry}
+		</if>
+		<if test="customerType!=null and customerType!=''.toString()">
+			and c.customer_type=#{customerType}
+		</if>
+		<if test="crmLevel!=null and crmLevel!=''.toString()">
+			and c.crm_level=#{crmLevel}
+		</if>
+		<if test="intention!=null and intention!=''.toString()">
+			and c.intention=#{intention}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (c.cn_name like #{keyword} or c.en_name like #{keyword} or c.customer_code like #{keyword})
+		</if>
+	</select>
+
+    <select id="getMyCustomerListForSelect" resultType="java.util.HashMap">
+        select customer_id as "value",concat(customer_code,cn_name) as "label"
+        from
+        crm_customer
+        where
+        org_id=#{orgId} and keep_user=#{keepUser}
+		<if test="customerId!=null and customerId!=''.toString()">
+			and customer_id=#{customerId}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (cn_name like #{keyword} or en_name like #{keyword} or customer_code like #{keyword})
+		</if>
+    </select>
+
+	<select id="getAllCustomerListForSelect" resultType="java.util.HashMap">
+		select customer_id as "value",concat(customer_code,"-",cn_name) as "label"
+		from
+			crm_customer
+		where
+			org_id=#{orgId}
+		<if test="customerId!=null and customerId!=''.toString()">
+			and customer_id=#{customerId}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (cn_name like #{keyword} or en_name like #{keyword} or customer_code like #{keyword})
+		</if>
+	</select>
+
+</mapper>
+

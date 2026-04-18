@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="com.core136.mapper.office.WorkPlanMapper">
+	<resultMap id="WorkPlan" type="com.core136.bean.office.WorkPlan">
+		<result column="plan_id" property="planId" jdbcType="VARCHAR"/>
+		<result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="plan_type" property="planType" jdbcType="VARCHAR"/>
+		<result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+		<result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+		<result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+		<result column="join_user" property="joinUser" jdbcType="VARCHAR"/>
+		<result column="hold_user" property="holdUser" jdbcType="VARCHAR"/>
+		<result column="sup_user" property="supUser" jdbcType="VARCHAR"/>
+		<result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+		<result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="msg_type" property="msgType" jdbcType="VARCHAR"/>
+		<result column="subheading" property="subheading" jdbcType="VARCHAR"/>
+		<result column="content" property="content" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="attach_role" property="attachRole" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<select id="getManageWorkPlanList" resultType="java.util.HashMap">
+		select w.plan_id as "planId",w.sort_no as "sortNo", w.title as "title",w.plan_type as "planType",w.user_role as "userRole",w.dept_role as "deptRole",w.level_role as "levelRole",
+		w.join_user as "joinUser",w.sup_user as "supUser",w.begin_time as "beginTime",w.end_time as "endTime",w.status as "status",w.hold_user as "holdUser",u.user_name as "holdUserName",
+		(select temp1.user_name from user_info temp1 where temp1.org_id=#{orgId} and temp1.account_id=w.sup_user) as "supUserName",
+		(select d.name from sys_dic d where d.org_id=w.org_id and d.code='workPlan' and d.key_value=w.plan_type) as "planTypeName",
+		w.content as "content",w.subheading as "subheading",w.attach_id as "attachId",w.attach_role as "attachRole"
+		from work_plan w left join user_info u on w.org_id=u.org_id and w.hold_user=u.account_id
+		where
+		w.org_id=#{orgId}
+		<if test="status!=''.toString() and status!=null">
+			and w.status = #{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and w.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and w.create_time > #{beginTime} and w.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="planType!= ''.toString() and planType!=null ">
+			and w.plan_type = #{planType}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (w.title like #{keyword} or w.subheading #{keyword})
+		</if>
+		<if test="opFlag!= '1'.toString()">
+			and w.create_user = #{createUser}
+		</if>
+	</select>
+
+
+	<select id="getHoldWorkPlanList" resultType="java.util.HashMap">
+		select w.plan_id as "planId",w.sort_no as "sortNo", w.title as "title",w.plan_type as "planType",w.user_role as "userRole",w.dept_role as "deptRole",w.level_role as "levelRole",
+		w.join_user as "joinUser",w.sup_user as "supUser",w.begin_time as "beginTime",w.end_time as "endTime",w.status as "status",w.hold_user as "holdUser",u.user_name as "holdUserName",
+		(select temp1.user_name from user_info temp1 where temp1.org_id=#{orgId} and temp1.account_id=w.sup_user) as "supUserName",
+		(select d.name from sys_dic d where d.org_id=w.org_id and d.code='workPlan' and d.key_value=w.plan_type) as "planTypeName",
+		w.content as "content",w.subheading as "subheading",w.attach_id as "attachId",w.attach_role as "attachRole"
+		from work_plan w left join user_info u on w.org_id=u.org_id and w.hold_user=u.account_id
+		where
+		w.org_id=#{orgId}
+		<if test="status!=''.toString() and status!=null">
+			and w.status = #{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and w.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and w.create_time > #{beginTime} and w.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="planType!= ''.toString() and planType!=null ">
+			and w.plan_type = #{planType}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (w.title like #{keyword} or w.subheading #{keyword})
+		</if>
+		<if test="opFlag!= '1'.toString()">
+			and w.hold_user = #{createUser}
+		</if>
+	</select>
+
+
+	<select id="getSupWorkPlanList" resultType="java.util.HashMap">
+		select w.plan_id as "planId",w.sort_no as "sortNo", w.title as "title",w.plan_type as "planType",w.user_role as "userRole",w.dept_role as "deptRole",w.level_role as "levelRole",
+		w.join_user as "joinUser",w.sup_user as "supUser",w.begin_time as "beginTime",w.end_time as "endTime",w.status as "status",w.hold_user as "holdUser",u.user_name as "holdUserName",
+		(select temp1.user_name from user_info temp1 where temp1.org_id=#{orgId} and temp1.account_id=w.sup_user) as "supUserName",
+		(select d.name from sys_dic d where d.org_id=w.org_id and d.code='workPlan' and d.key_value=w.plan_type) as "planTypeName",
+		w.content as "content",w.subheading as "subheading",w.attach_id as "attachId",w.attach_role as "attachRole"
+		from work_plan w left join user_info u on w.org_id=u.org_id and w.hold_user=u.account_id
+		where
+		w.org_id=#{orgId}
+		<if test="status!=''.toString() and status!=null">
+			and w.status = #{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and w.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and w.create_time > #{beginTime} and w.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="planType!= ''.toString() and planType!=null ">
+			and w.plan_type = #{planType}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (w.title like #{keyword} or w.subheading #{keyword})
+		</if>
+		<if test="opFlag!= '1'.toString()">
+			and w.sup_user = #{accountId}
+		</if>
+	</select>
+
+
+	<select id="getMyWorkPlanList" resultType="java.util.HashMap">
+		select w.plan_id as "planId",w.sort_no as "sortNo", w.title as "title",w.plan_type as "planType",w.user_role as "userRole",w.dept_role as "deptRole",w.level_role as "levelRole",
+		w.join_user as "joinUser",w.sup_user as "supUser",w.begin_time as "beginTime",w.end_time as "endTime",w.status as "status",w.hold_user as "holdUser",u.user_name as "holdUserName",
+		(select temp1.user_name from user_info temp1 where temp1.org_id=#{orgId} and temp1.account_id=w.sup_user) as "supUserName",
+		(select d.name from sys_dic d where d.org_id=w.org_id and d.code='workPlan' and d.key_value=w.plan_type) as "planTypeName",
+		w.content as "content",w.subheading as "subheading",w.attach_id as "attachId",w.attach_role as "attachRole"
+		from work_plan w left join user_info u on w.org_id=u.org_id and w.hold_user=u.account_id
+		where
+		w.org_id=#{orgId}
+		<if test="status!=''.toString() and status!=null">
+			and w.status = #{status}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and w.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and w.create_time > #{beginTime} and w.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="planType!= ''.toString() and planType!=null ">
+			and w.plan_type = #{planType}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (w.title like #{keyword} or w.subheading #{keyword})
+		</if>
+		<if test="type=='0'.toString()">
+			and (
+			w.join_user = '@all'
+			<if test="accountId!=''.toString() and accountId!=null">
+				or position(concat(',',#{accountId},',') in concat(',',w.join_user,',')) > 0
+				or position(concat(',',#{accountId},',') in concat(',',w.hold_user,',')) > 0
+				or position(concat(',',#{accountId},',') in concat(',',w.sup_user,',')) > 0
+			</if>
+			)
+		</if>
+		<if test="type=='1'.toString()">
+			and (
+			w.user_role = '@all'
+			or w.dept_role = '@all'
+			or w.level_role = '@all'
+			<if test="accountId!=null and accountId!=''.toString()">
+				or position(concat(',',#{accountId},',') in concat(',',w.user_role,',')) > 0
+			</if>
+			<if test="deptId!=null and deptId!=''.toString()">
+				or position(concat(',',#{deptId},',') in concat(',',w.dept_role,','))> 0
+			</if>
+			<if test="userLevel!='' and userLevel!=null">
+				or position(concat(',',#{userLevel},',') in concat(',',w.level_role,',')) > 0
+			</if>
+			)
+		</if>
+	</select>
+
+
+	<select id="getMyWorkPlanListForApp" resultType="java.util.HashMap">
+		select w.plan_id as "planId",w.sort_no as "sortNo", w.title as "title",w.plan_type as "planType",w.user_role as "userRole",w.dept_role as "deptRole",w.level_role as "levelRole",
+		w.join_user as "joinUser",w.sup_user as "supUser",w.begin_time as "beginTime",w.end_time as "endTime",w.status as "status",w.hold_user as "holdUser",u.user_name as "holdUserName",
+		(select temp1.user_name from user_info temp1 where temp1.org_id=#{orgId} and temp1.account_id=w.sup_user) as "supUserName",
+		(select d.name from sys_dic d where d.org_id=w.org_id and d.code='workPlan' and d.key_value=w.plan_type) as "planTypeName",
+		w.content as "content",w.subheading as "subheading",w.attach_id as "attachId",w.attach_role as "attachRole"
+		from work_plan w left join user_info u on w.org_id=u.org_id and w.hold_user=u.account_id
+		where
+		w.org_id=#{orgId}
+			and (
+			w.join_user = '@all'
+			or w.user_role = '@all'
+			or w.dept_role = '@all'
+			or w.level_role = '@all'
+			<if test="accountId!=''.toString() and accountId!=null">
+				or position(concat(',',#{accountId},',') in concat(',',w.join_user,',')) > 0
+				or position(concat(',',#{accountId},',') in concat(',',w.hold_user,',')) > 0
+				or position(concat(',',#{accountId},',') in concat(',',w.sup_user,',')) > 0
+				or position(concat(',',#{accountId},',') in concat(',',w.user_role,',')) > 0
+			</if>
+			<if test="deptId!=null and deptId!=''.toString()">
+				or position(concat(',',#{deptId},',') in concat(',',w.dept_role,','))> 0
+			</if>
+			<if test="userLevel!='' and userLevel!=null">
+				or position(concat(',',#{userLevel},',') in concat(',',w.level_role,',')) > 0
+			</if>
+			)
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (w.title like #{keyword} or w.subheading #{keyword})
+		</if>
+		order by w.create_time desc limit ${page},10
+	</select>
+
+
+	<select id="getMyWorkPlanForDesk" resultType="java.util.HashMap">
+		select w.plan_id as "planId",w.sort_no as "sortNo", w.title as "title",w.plan_type as "planType",w.user_role as "userRole",w.dept_role as "deptRole",w.level_role as "levelRole",
+		w.join_user as "joinUser",w.sup_user as "supUser",w.begin_time as "beginTime",w.end_time as "endTime",w.status as "status",w.hold_user as "holdUser",u.user_name as "holdUserName",
+		(select temp1.user_name from user_info temp1 where temp1.org_id=#{orgId} and temp1.account_id=w.sup_user) as "supUserName",
+		(select d.name from sys_dic d where d.org_id=w.org_id and d.code='workPlan' and d.key_value=w.plan_type) as "planTypeName",
+		w.content as "content",w.subheading as "subheading",w.attach_id as "attachId",w.attach_role as "attachRole",w.create_time as "createTime"
+		from work_plan w left join user_info u on w.org_id=u.org_id and w.hold_user=u.account_id
+		where
+		w.org_id=#{orgId}
+		and (
+		w.join_user = '@all'
+		<if test="accountId!=''.toString() and accountId!=null">
+			or position(concat(',',#{accountId},',') in concat(',',w.join_user,',')) > 0
+		</if>
+		)
+		order by w.create_time desc limit 0,5
+	</select>
+
+	<select id="getMyWorkPlanById" resultType="java.util.HashMap">
+		select w.plan_id as "planId",w.sort_no as "sortNo", w.title as "title",w.plan_type as "planType",w.user_role as "userRole",w.dept_role as "deptRole",w.level_role as "levelRole",
+		w.join_user as "joinUser",w.sup_user as "supUser",w.begin_time as "beginTime",w.end_time as "endTime",w.status as "status",w.hold_user as "holdUser",u.user_name as "holdUserName",
+		(select temp1.user_name from user_info temp1 where temp1.org_id=#{orgId} and temp1.account_id=w.sup_user) as "supUserName",
+		(select d.name from sys_dic d where d.org_id=w.org_id and d.code='workPlan' and d.key_value=w.plan_type) as "planTypeName",
+		w.content as "content",w.subheading as "subheading",w.attach_id as "attachId",w.attach_role as "attachRole",w.create_time as "createTime"
+		from work_plan w left join user_info u on w.org_id=u.org_id and w.hold_user=u.account_id
+		where
+		w.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and (
+			w.join_user = '@all'
+			or w.user_role = '@all'
+			or w.dept_role = '@all'
+			or w.level_role = '@all'
+			<if test="deptId!=null and deptId!=''.toString()">
+				or position(concat(',',#{deptId},',') in concat(',',w.dept_role,','))> 0
+			</if>
+			<if test="userLevel!='' and userLevel!=null">
+				or position(concat(',',#{userLevel},',') in concat(',',w.level_role,',')) > 0
+			</if>
+			<if test="accountId!=''.toString() and accountId!=null">
+				or position(concat(',',#{accountId},',') in concat(',',w.join_user,',')) > 0
+				or position(concat(',',#{accountId},',') in concat(',',w.hold_user,',')) > 0
+				or position(concat(',',#{accountId},',') in concat(',',w.sup_user,',')) > 0
+				or position(concat(',',#{accountId},',') in concat(',',w.user_role,',')) > 0
+			</if>
+			)
+		</if>
+		and w.plan_id=#{planId}
+	</select>
+
+
+</mapper>
+

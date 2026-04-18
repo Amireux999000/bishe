@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.ExpenseUserConfigMapper">
+    <resultMap id="ExpenseUserConfig" type="com.core136.bean.finance.ExpenseUserConfig">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="DOUBLE"/>
+		<result column="balance" property="balance" jdbcType="DOUBLE"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="expense_year" property="expenseYear" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getExpenseUserConfigList" resultType="java.util.HashMap">
+        select c.record_id as "recordId",c.title as "title",c.amount as "amount",c.remark as "remark",c.status as "status",
+               c.expense_year as "expenseYear",c.create_time as "createTime",u.user_name as "userName",c.balance as "balance",
+               u.sex as "sex",c.account_id as "accountId",u.phone as "phone",
+               (select l.level_name from user_level l where l.org_id=c.org_id and l.level_id=u.user_level) as "postion",
+               (select d.dept_name from unit_dept d where d.org_id=c.org_id and d.dept_id=u.dept_id) as "deptName"
+        from expense_user_config c left join user_info u on c.org_id=u.org_id and c.account_id=u.account_id
+        where
+        c.org_id=#{orgId}
+		<if test="expenseYear!=''.toString() and expenseYear!=null">
+			and c.expense_year = #{expenseYear}
+		</if>
+		<if test="accountId!=''.toString() and accountId!=null">
+			and c.account_id = #{accountId}
+		</if>
+		<if test="deptId!=''.toString() and deptId!=null">
+			and u.dept_id = #{deptId}
+		</if>
+    </select>
+
+</mapper>
+

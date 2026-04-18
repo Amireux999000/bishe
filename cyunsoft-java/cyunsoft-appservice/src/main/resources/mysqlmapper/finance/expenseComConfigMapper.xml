@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.ExpenseComConfigMapper">
+    <resultMap id="ExpenseComConfig" type="com.core136.bean.finance.ExpenseComConfig">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="DOUBLE"/>
+		<result column="balance" property="balance" jdbcType="DOUBLE"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="expense_year" property="expenseYear" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getExpenseComConfigList" resultType="java.util.HashMap">
+        select c.record_id as "recordId",c.title as "title",c.amount as "amount",c.remark as "remark",c.status as "status",c.balance as "balance",
+               c.expense_year as "expenseYear",c.create_time as "createTime",u.user_name as "createUserName"
+        from expense_com_config c left join user_info u on c.org_id=u.org_id and c.create_user=u.account_id
+        where
+        c.org_id=#{orgId}
+		<if test="expenseYear!=''.toString() and expenseYear!=null">
+			and c.expense_year = #{expenseYear}
+		</if>
+    </select>
+
+</mapper>
+

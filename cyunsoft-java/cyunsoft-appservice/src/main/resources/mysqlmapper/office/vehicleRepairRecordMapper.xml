@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.VehicleRepairRecordMapper">
+    <resultMap id="VehicleRepairRecord" type="com.core136.bean.office.VehicleRepairRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="vehicle_id" property="vehicleId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="repair_time" property="repairTime" jdbcType="VARCHAR"/>
+        <result column="repair_type" property="repairType" jdbcType="VARCHAR"/>
+        <result column="reason" property="reason" jdbcType="VARCHAR"/>
+        <result column="repair_user" property="repairUser" jdbcType="VARCHAR"/>
+        <result column="repair_pay" property="repairPay" jdbcType="DOUBLE"/>
+        <result column="repair_supplier" property="repairSupplier" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getVehicleRepairRecordList" resultType="java.util.HashMap">
+        select r.record_id as "recordId",r.title as "title",r.vehicle_id as "vehicleId",r.repair_time as "repairTime",r.repair_type as "repairType", r.repair_user as "repairUser",r.repair_pay as "repairPay",
+               v.vehicle_number as "vehicleNumber",r.repair_supplier as "repairSupplier",r.create_user as "createUser",r.create_time as "createTime",r.remark as "remark",
+		(select d1.name from sys_dic d1 where d1.org_id=r.org_id and d1.code='repairType' and d1.key_value=r.repair_type) as "repairTypeName",r.attach_id as "attachId", r.reason as "reason",
+		(select u.user_name from user_info u where u.org_id=r.org_id and u.account_id=r.repair_user)as "repairUserName"
+        from vehicle_repair_record r left join vehicle_info v on v.org_id=#{orgId} and r.vehicle_id=v.vehicle_id
+        where r.org_id=#{orgId}
+        <if test="repairType!=''.toString() and repairType!=null">
+            and r.repair_type=#{repairType}
+        </if>
+        <if test="repairUser!=''.toString() and repairUser!=null">
+            and r.repair_user=#{repairUser}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.repair_time &lt;= #{endTime}
+				</when>
+				<when test="dateQueryType=='1'.toString() or dateQueryType=='2'.toString()">
+					and r.repair_time = #{beginTime}
+				</when>
+				<otherwise>
+					and r.repair_time > #{beginTime} and r.repair_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (r.title like #{keyword} or r.repair_supplier like #{keyword})
+        </if>
+    </select>
+
+	<select id="getVehicleRepairUserList" resultType="java.util.HashMap">
+		select distinct u.account_id as "value",u.user_name as "label"
+		from vehicle_repair_record r left join user_info u on r.org_id=u.org_id and r.repair_user=u.account_id
+		where
+		r.org_id=#{orgId}
+		order by u.sort_no desc
+	</select>
+
+</mapper>
+

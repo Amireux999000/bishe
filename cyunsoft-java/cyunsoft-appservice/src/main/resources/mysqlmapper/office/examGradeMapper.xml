@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.ExamGradeMapper">
+    <resultMap id="ExamGrade" type="com.core136.bean.office.ExamGrade">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="exam_test_id" property="examTestId" jdbcType="VARCHAR"/>
+        <result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="result" property="result" jdbcType="VARCHAR"/>
+        <result column="grade" property="grade" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getExamGradeList" resultType="java.util.HashMap">
+        select g.exam_test_id as "examTestId",g.record_id as "recordId",t.title as "examTestTitle",g.account_id as "accountId",g.grade as grade,g.begin_time as "beginTime",g.end_time as "endTime",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=g.account_id) as "testUserName",t.pass_mark as "passMark"
+        from exam_grade g left join exam_test t on g.org_id=t.org_id and g.exam_test_id=t.record_id
+        where
+        g.org_id=#{orgId}
+        and g.status='1'
+        <if test="examTestId!=''.toString() and examTestId!=null">
+            and g.exam_test_id = #{examTestId}
+        </if>
+        <if test="accountId!=''.toString() and accountId!=null">
+            and g.account_id = #{accountId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and g.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and g.begin_time > #{beginTime} and g.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+            and t.title like#{keyword}
+        </if>
+    </select>
+
+
+    <select id="getExamGradeOldList" resultType="java.util.HashMap">
+        select g.exam_test_id as "examTestId", g.record_id as "recordId",t.title as "examTestTitle",g.account_id as "accountId",g.grade as grade,g.begin_time as "beginTime",g.end_time as "endTime",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=g.account_id) as "testUserName",t.pass_mark as "passMark"
+        from exam_grade g left join exam_test t on g.org_id=t.org_id and g.exam_test_id=t.record_id
+        where
+        g.org_id=#{orgId}
+        and g.status='2'
+        <if test="examTestId!=''.toString() and examTestId!=null">
+            and g.exam_test_id = #{examTestId}
+        </if>
+        <if test="accountId!=''.toString() and accountId!=null">
+            and g.account_id = #{accountId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and g.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and g.begin_time > #{beginTime} and g.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+            and t.title like#{keyword}
+        </if>
+    </select>
+
+
+</mapper>
+

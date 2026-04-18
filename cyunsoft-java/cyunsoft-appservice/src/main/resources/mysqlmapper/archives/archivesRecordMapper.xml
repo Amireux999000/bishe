@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.ArchivesRecordMapper">
+	<resultMap id="ArchivesRecord" type="com.core136.bean.archives.ArchivesRecord">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+		<result column="sort_id" property="sortId" jdbcType="VARCHAR"/>
+		<result column="subject" property="subject" jdbcType="VARCHAR"/>
+		<result column="room_id" property="roomId" jdbcType="VARCHAR"/>
+		<result column="frame_id" property="frameId" jdbcType="VARCHAR"/>
+		<result column="frame_time" property="frameTime" jdbcType="VARCHAR"/>
+		<result column="frame_status" property="frameStatus" jdbcType="VARCHAR"/>
+		<result column="code_no" property="codeNo" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="is_kind" property="isKind" jdbcType="VARCHAR"/>
+		<result column="file_quantity" property="fileQuantity" jdbcType="INTEGER"/>
+		<result column="pages" property="pages" jdbcType="INTEGER"/>
+		<result column="ext_name" property="extName" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="classified_level" property="classifiedLevel" jdbcType="VARCHAR"/>
+		<result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+		<result column="identify_time" property="identifyTime" jdbcType="VARCHAR"/>
+		<result column="identify_user" property="identifyUser" jdbcType="VARCHAR"/>
+		<result column="disposal_method" property="disposalMethod" jdbcType="VARCHAR"/>
+		<result column="storage_period" property="storagePeriod" jdbcType="VARCHAR"/>
+		<result column="borrowing_flag" property="borrowingFlag" jdbcType="VARCHAR"/>
+		<result column="query_flag" property="queryFlag" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<select id="getArchivesRecordListForFile" resultType="java.util.HashMap">
+		select r.record_id as "recordId",r.title as "title",r.sort_id as "sortId",r.subject as "subject",r.code_no as "codeNo",r.is_kind as "isKind",r.begin_time as "beginTime",r.status as "status",
+		       r.file_quantity as "fileQuantity",r.pages as"pages",r.ext_name as "extName", r.classified_level as "classifiedLevel",r.identify_time as "identifyTime",
+		       r.identify_time as "identifyTime",r.identify_user as "identifyUser",r.storage_period as "storagePeriod",r.disposal_method as "disposalMethod",r.borrowing_flag as "borrowingFlag",r.query_flag as "queryFlag",
+		       u.user_name as "identifyUserName",r.frame_status as "frameStatus",r.frame_time as "frameTime",r.frame_id as "frameId",r.room_id as "roomId",r.attach_id as "attachId",
+		       (select d.name from archives_dic d where d.org_id=r.org_id and d.code='archivesSmLevel' and d.key_value=r.classified_level) as "classifiedLevelName",
+			   (select d1.name from archives_dic d1 where d1.org_id=r.org_id and d1.code='disposalMethod' and d1.key_value=r.disposal_method) as "disposalMethodName",
+			   (select f.code_no from archives_frame f where f.org_id=r.org_id and f.frame_id=r.frame_id) as "frameCodeNo",
+			   (select r1.room_number from archives_room r1 where r1.org_id=r.org_id and r1.room_id=r.room_id) as "roomNumber",
+		       (select s.name from archives_sort s where s.org_id=r.org_id and s.sort_id=r.sort_id) as "sortName"
+		from archives_record r left join user_info u on r.org_id=u.org_id and r.identify_user=u.account_id
+		where r.org_id=#{orgId}
+		<if test="isKind!=''.toString() and isKind!=null">
+			and r.is_kind = #{isKind}
+		</if>
+		<if test="status!=''.toString() and status!=null">
+			and r.status = #{status}
+		</if>
+		<if test="classifiedLevel!=''.toString() and classifiedLevel!=null">
+			and r.classified_level = #{classifiedLevel}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.begin_time > #{beginTime} and r.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (r.code_no like #{keyword} or r.title like #{keyword} or r.subject like #{keyword})
+		</if>
+	</select>
+
+
+	<select id="getArchivesRecordListForFrame" resultType="java.util.HashMap">
+		select r.record_id as "recordId",r.title as "title",r.sort_id as "sortId",r.subject as "subject",r.code_no as "codeNo",r.code_no as "codeNo",r.is_kind as "isKind",r.begin_time as "beginTime",r.status as "status",
+		r.file_quantity as "fileQuantity",r.pages as"pages",r.ext_name as "extName", r.classified_level as "classifiedLevel",r.identify_time as "identifyTime",
+		r.identify_time as "identifyTime",r.identify_user as "identifyUser",r.storage_period as "storagePeriod",r.disposal_method as "disposalMethod",r.borrowing_flag as "borrowingFlag",r.query_flag as "queryFlag",
+		u.user_name as "identifyUserName",r.frame_status as "frameStatus",r.frame_time as "frameTime",r.frame_id as "frameId",r.room_id as "roomId",r.attach_id as "attachId",
+		(select d.name from archives_dic d where d.org_id=r.org_id and d.code='archivesSmLevel' and d.key_value=r.classified_level) as "classifiedLevelName",
+		(select d1.name from archives_dic d1 where d1.org_id=r.org_id and d1.code='disposalMethod' and d1.key_value=r.disposal_method) as "disposalMethodName",
+		(select f.code_no from archives_frame f where f.org_id=r.org_id and f.frame_id=r.frame_id) as "frameCodeNo",
+		(select r1.room_number from archives_room r1 where r1.org_id=r.org_id and r1.room_id=r.room_id) as "roomNumber",
+		(select s.name from archives_sort s where s.org_id=r.org_id and s.sort_id=r.sort_id) as "sortName"
+		from archives_record r left join user_info u on r.org_id=u.org_id and r.identify_user=u.account_id
+		where r.org_id=#{orgId}
+		and r.is_kind != '0'
+		<if test="frameStatus!=''.toString() and frameStatus!=null">
+			and r.frame_status = #{frameStatus}
+		</if>
+		<if test="classifiedLevel!=''.toString() and classifiedLevel!=null">
+			and r.classified_level = #{classifiedLevel}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.frame_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.frame_time > #{beginTime} and r.frame_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (r.code_no like #{keyword} or r.title like #{keyword} or r.subject like #{keyword})
+		</if>
+	</select>
+
+
+	<select id="getArchivesRecordListBySort" resultType="java.util.HashMap">
+		select r.record_id as "recordId",r.title as "title",r.sort_id as "sortId",r.subject as "subject",r.code_no as "codeNo",r.code_no as "codeNo",r.is_kind as "isKind",r.begin_time as "beginTime",r.status as "status",
+		r.file_quantity as "fileQuantity",r.pages as"pages",r.ext_name as "extName", r.classified_level as "classifiedLevel",r.identify_time as "identifyTime",r.identify_user as "identifyUser",
+		r.identify_time as "identifyTime",r.identify_user as "identifyUser",r.storage_period as "storagePeriod",r.disposal_method as "disposalMethod",r.borrowing_flag as "borrowingFlag",r.query_flag as "queryFlag",
+		u.user_name as "identifyUserName",r.frame_status as "frameStatus",r.frame_time as "frameTime",r.frame_id as "frameId",r.room_id as "roomId",r.attach_id as "attachId",
+		(select d.name from archives_dic d where d.org_id=r.org_id and d.code='archivesSmLevel' and d.key_value=r.classified_level) as "classifiedLevelName",
+		(select d1.name from archives_dic d1 where d1.org_id=r.org_id and d1.code='disposalMethod' and d1.key_value=r.disposal_method) as "disposalMethodName",
+		(select f.code_no from archives_frame f where f.org_id=r.org_id and f.frame_id=r.frame_id) as "frameCodeNo",
+		(select r1.room_number from archives_room r1 where r1.org_id=r.org_id and r1.room_id=r.room_id) as "roomNumber",
+		(select s.name from archives_sort s where s.org_id=r.org_id and s.sort_id=r.sort_id) as "sortName"
+		from archives_record r left join user_info u on r.org_id=u.org_id and r.identify_user=u.account_id
+		where r.org_id=#{orgId}
+		and r.query_flag='1'
+		<if test="classifiedLevel!=''.toString() and classifiedLevel!=null">
+			and r.classified_level = #{classifiedLevel}
+		</if>
+		<if test="sortId!=''.toString() and sortId!=null">
+			and r.sort_id = #{sortId}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and r.frame_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and r.frame_time > #{beginTime} and r.frame_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (r.code_no like #{keyword} or r.title like #{keyword} or r.subject like #{keyword})
+		</if>
+	</select>
+
+	<select id="getArchivesRecordListForSelect" resultType="java.util.HashMap">
+		select record_id as "value", concat(title,'-',code_no) as "label"
+		from archives_record
+		where org_id=#{orgId}
+		and status='1'
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (code_no like #{keyword} or title like #{keyword} or subject like #{keyword})
+		</if>
+		order by sort_no asc
+	</select>
+
+</mapper>
+

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrKpiItemMapper">
+    <resultMap id="HrKpiItem" type="com.core136.bean.hr.HrKpiItem">
+        <result column="item_id" property="itemId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="kpi_type" property="kpiType" jdbcType="VARCHAR"/>
+        <result column="item_json" property="itemJson" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrKpiItemList" resultType="java.util.HashMap">
+        select h.item_id as "itemId",h.sort_no as "sortNo",h.title as "title",h.kpi_type as "kpiType",h.item_json as "itemJson",h.remark as "remark",
+               h.create_time as "createTime",h.create_user as "createUser",u.user_name as "createUserName",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='kpiType' and c1.key_value=h.kpi_type) as "kpiTypeName"
+        from hr_kpi_item h left join user_info u on h.org_id=u.org_id and h.create_user=u.account_id
+        where h.org_id=#{orgId}
+        <if test="kpiType!=null and kpiType!=''.toString()">
+            and h.kpi_type=#{kpiType}
+        </if>
+        <if test="createUser!=null and createUser!=''.toString()">
+            and h.create_user=#{createUser}
+        </if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and h.title like #{keyword}
+        </if>
+    </select>
+
+    <select id="getHrKpiItemListForSelect" resultType="java.util.HashMap">
+        select item_id as "value",title as "label"
+        from hr_kpi_item
+        where org_id=#{orgId}
+		order by create_time desc
+    </select>
+
+</mapper>
+

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.BudgetProjectMapper">
+    <resultMap id="BudgetProject" type="com.core136.bean.finance.BudgetProject">
+        <result column="project_id" property="projectId" jdbcType="VARCHAR"/>
+        <result column="project_code" property="projectCode" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="level_id" property="levelId" jdbcType="VARCHAR"/>
+        <result column="charge_user" property="chargeUser" jdbcType="VARCHAR"/>
+        <result column="project_type" property="projectType" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="total_cost" property="totalCost" jdbcType="DOUBLE"/>
+        <result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="join_user" property="joinUser" jdbcType="VARCHAR"/>
+        <result column="cash_from" property="cashFrom" jdbcType="VARCHAR"/>
+        <result column="budget_account" property="budgetAccount" jdbcType="VARCHAR"/>
+        <result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+	<select id="getAllParentBudgetProject" resultType="java.util.HashMap">
+		select project_id as "value",project_code as "projectCode",title as "label"
+		from budget_project
+		where org_id=#{orgId}
+		and parent_id='0'
+		order by begin_time desc
+	</select>
+	<select id="getAllBudgetProjectList" resultType="com.core136.bean.finance.BudgetProject">
+		select p.project_id as "projectId",p.project_code as "projectCode",p.title as "title",p.charge_user as "chargeUser",u.user_name as "chargeUserName",
+		p.level_id as "levelId",p.project_type as "projectType",p.attach_id as "attachId",p.join_user as "joinUser",p.parent_id as "parentId",
+		(select d.name from sys_dic d where d.org_id=p.org_id and d.code='budgetProType' and d.key_value=p.project_type) as "projectTypeName",
+		(select a.title from budget_account a where a.org_id=p.org_id and a.budget_account_id=p.budget_account) as "budgetAccountName",
+		(select u1.user_name from user_info u1 where u1.org_id=p.org_id and u1.account_id=p.create_user) as "createUserName",p.remark as "remark",
+		p.total_cost as "totalCost",p.begin_time as "beginTime",p.end_time as "endTime",p.cash_from as "cashFrom",p.budget_account as "budgetAccount",p.create_time as "createTime"
+		from budget_project p left join user_info u on p.org_id=u.org_id and p.charge_user=u.account_id
+		where p.org_id=#{orgId}
+		<if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+			and (p.title like #{keyword} or p.project_code like #{keyword})
+		</if>
+		order by p.begin_time desc
+	</select>
+
+	<select id="getBudgetProjectList" resultType="java.util.HashMap">
+		select p.project_id as "projectId",p.project_code as "projectCode",p.title as "title",p.charge_user as "chargeUser",u.user_name as "chargeUserName",
+		       p.level_id as "levelId",p.project_type as "projectType",p.attach_id as "attachId",p.join_user as "joinUser",p.parent_id as "parentId",
+		(select d.name from sys_dic d where d.org_id=p.org_id and d.code='budgetProType' and d.key_value=p.project_type) as "projectTypeName",
+		(select a.title from budget_account a where a.org_id=p.org_id and a.budget_account_id=p.budget_account) as "budgetAccountName",
+		(select u1.user_name from user_info u1 where u1.org_id=p.org_id and u1.account_id=p.create_user) as "createUserName",p.remark as "remark",
+		       p.total_cost as "totalCost",p.begin_time as "beginTime",p.end_time as "endTime",p.cash_from as "cashFrom",p.budget_account as "budgetAccount",p.create_time as "createTime"
+		from budget_project p left join user_info u on p.org_id=u.org_id and p.charge_user=u.account_id
+		where p.org_id=#{orgId}
+		and p.parent_id='0'
+		<if test="projectType!=null and projectType!=''.toString()">
+			and p.project_type=#{projectType}
+		</if>
+		<if test="budgetAccount!=null and budgetAccount!=''.toString()">
+			and p.budget_account=#{budgetAccount}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and p.begin_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and p.begin_time > #{beginTime} and p.begin_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+			and (p.title like #{keyword} or p.project_code like #{keyword})
+		</if>
+	</select>
+
+</mapper>
+

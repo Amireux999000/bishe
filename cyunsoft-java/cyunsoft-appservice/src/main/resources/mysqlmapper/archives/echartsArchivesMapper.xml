@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.archives.EchartsArchivesMapper">
+
+    <select id="getArchivesSortForPie" resultType="java.util.HashMap">
+        select count(1) as "value", s.name as "name"
+        from archives_record r left join archives_sort s on r.org_id = s.org_id and r.sort_id = s.sort_id
+        where r.org_id = #{orgId}
+        group by r.sort_id
+        order by value desc limit 0,10
+    </select>
+
+	<select id="getArchivesSmForPie" resultType="java.util.HashMap">
+		select count(1) as "value", d.name as "name"
+		from archives_record r left join archives_dic d on r.org_id = d.org_id and r.classified_level=d.key_value and d.code='archivesSmLevel'
+		where r.org_id = #{orgId}
+		group by r.classified_level
+		order by value desc limit 0,10
+	</select>
+
+	<select id="getArchivesFrameForBar" resultType="java.util.HashMap">
+		select count(1) as "value", a.code_no as "name"
+		from archives_record r left join archives_frame a on r.org_id=a.org_id and r.frame_id=a.frame_id
+		where r.org_id = #{orgId}
+		group by r.frame_id
+		order by value desc limit 0,10
+	</select>
+
+	<select id="getArchivesByMonthLine" resultType="java.util.HashMap">
+		select count(1) as "total",frame_time as "frameTime"
+		from
+			(select left(frame_time, 7) as frame_time
+			 from archives_record where org_id=#{orgId}) temp
+		where temp.frame_time&gt;#{beginTime} and temp.frame_time&lt;=#{endTime}
+		group by temp.frame_time
+	</select>
+
+</mapper>
+

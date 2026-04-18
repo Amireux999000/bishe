@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.VehicleOilCardMapper">
+    <resultMap id="VehicleOilCard" type="com.core136.bean.office.VehicleOilCard">
+        <result column="card_id" property="cardId" jdbcType="VARCHAR"/>
+        <result column="card_code" property="cardCode" jdbcType="VARCHAR"/>
+        <result column="card_no" property="cardNo" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="pass_word" property="passWord" jdbcType="VARCHAR"/>
+        <result column="oil_type" property="oilType" jdbcType="VARCHAR"/>
+        <result column="oil_comp" property="oilComp" jdbcType="VARCHAR"/>
+        <result column="balance" property="balance" jdbcType="DOUBLE"/>
+        <result column="card_time" property="cardTime" jdbcType="VARCHAR"/>
+        <result column="card_user" property="cardUser" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getVehicleOilCardList" resultType="java.util.HashMap">
+        select v.card_id as "cardId",v.card_no as "cardNo",v.card_code as "cardCode",v.sort_no as "sortNo",v.pass_word as "passWord",v.oil_type as "oilType",v.oil_comp as "oilComp",
+		(select d.name from sys_dic d where d.org_id=v.org_id and d.code='oilCard' and d.key_value=v.oil_type) as "oilCardName",
+		(select d1.name from sys_dic d1 where d1.org_id=v.org_id and d1.code='oilComp' and d1.key_value=v.oil_comp) as "oilCompName",
+        v.balance as "balance",v.card_time as "cardTime",v.card_user as "cardUser",v.status as "status",v.remark as "remark",u.user_name as "createUserName"
+        from vehicle_oil_card v left join user_info u on v.org_id=u.org_id and v.card_user = u.account_id
+        where v.org_id=#{orgId}
+        <if test="oilType!=''.toString() and oilType!=null">
+            and v.oil_type=#{oilType}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and v.card_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and v.card_time > #{beginTime} and v.card_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and (v.card_code like #{keyword} or v.card_no like #{keyword})
+        </if>
+    </select>
+
+    <select id="getCanUsedOilCardList" resultType="java.util.HashMap">
+        select card_id as "value",concat(card_code,'#',card_no)as "label"
+        from vehicle_oil_card
+        where org_id=#{orgId}
+        and status='0'
+    </select>
+
+</mapper>
+

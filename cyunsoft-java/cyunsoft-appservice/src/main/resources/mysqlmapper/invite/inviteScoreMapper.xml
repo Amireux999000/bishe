@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.invite.InviteScoreMapper">
+    <resultMap id="InviteScore" type="com.core136.bean.invite.InviteScore">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="ent_id" property="entId" jdbcType="VARCHAR"/>
+        <result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+		<result column="score" property="score" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getEntScoreListByEntId" resultType="java.util.HashMap">
+		select s.record_id as "recordId",s.ent_id as "entId",s.account_id as "accountId",s.score as "score",s.remark as "remark",
+		      u.user_name as "userName",u.avatar as "avatar"
+		from invite_score s left join user_info u on s.org_id=u.org_id and s.create_user=u.account_id
+		where s.org_id=#{orgId}
+		and s.ent_id=#{entId}
+		order by s.create_time desc
+	</select>
+
+
+
+
+
+</mapper>
+

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.crm.CrmCareMapper">
+    <resultMap id="CrmCare" type="com.core136.bean.crm.CrmCare">
+		<result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="care_type" property="careType" jdbcType="VARCHAR"/>
+		<result column="link_man_id" property="linkManId" jdbcType="VARCHAR"/>
+		<result column="customer_id" property="customerId" jdbcType="VARCHAR"/>
+		<result column="care_time" property="careTime" jdbcType="VARCHAR"/>
+		<result column="care_funds" property="careFunds" jdbcType="DOUBLE"/>
+		<result column="approved_user" property="approvedUser" jdbcType="VARCHAR"/>
+		<result column="approved_time" property="approvedTime" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getCrmCareList" resultType="java.util.HashMap">
+		select c.record_id as "recordId", c.title as "title",c.link_man_id as "linkManId",c.customer_id as "customerId",c.care_time as "careTime",c.care_type as "careType",
+		       c.care_funds as "careFunds",c.approved_user as "approvedUser",c.approved_time as "approvedTime",c.status as "status",c.remark as "remark",
+		       c.attach_id as "attachId",c.create_time as "createTime",c.create_user as "createUser",t.cn_name as "cnName",t.customer_code as "customerCode",
+		       (select u.user_name from user_info u where u.org_id=c.org_id and u.account_id=c.create_user) as "createUserName",
+		(select u1.user_name from user_info u1 where u1.org_id=c.org_id and u1.account_id=c.approved_user) as "approvedUserName",
+		(select d.name from crm_dic d where d.org_id=c.org_id and d.code='careType' and d.key_value=c.care_type) as "careTypeName",
+		(select l.link_name from crm_link_man l where l.org_id=c.org_id and l.link_man_id=c.link_man_id) as "linkManName"
+		from crm_care c left join crm_customer t on c.org_id=t.org_id and c.customer_id=t.customer_id
+		where c.org_id=#{orgId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and c.care_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and c.care_time > #{beginTime} and c.care_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="opFlag!='1'.toString()">
+			and c.create_user=#{accountId}
+		</if>
+		<if test="status!=null and status!=''.toString()">
+			and c.status=#{status}
+		</if>
+		<if test="careType!=null and careType!=''.toString()">
+			and c.care_type=#{careType}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (t.cn_name like #{keyword} or t.en_name like #{keyword} or t.customer_code like #{keyword} or c.title like #{keyword})
+		</if>
+	</select>
+
+
+	<select id="getApprovedCrmCareList" resultType="java.util.HashMap">
+		select c.record_id as "recordId", c.title as "title",c.link_man_id as "linkManId",c.customer_id as "customerId",c.care_time as "careTime",c.care_type as "careType",
+		c.care_funds as "careFunds",c.approved_user as "approvedUser",c.approved_time as "approvedTime",c.status as "status",c.remark as "remark",
+		c.attach_id as "attachId",c.create_time as "createTime",c.create_user as "createUser",t.cn_name as "cnName",t.customer_code as "customerCode",
+		(select u.user_name from user_info u where u.org_id=c.org_id and u.account_id=c.create_user) as "createUserName",
+		(select u1.user_name from user_info u1 where u1.org_id=c.org_id and u1.account_id=c.approved_user) as "approvedUserName",
+		(select d.name from crm_dic d where d.org_id=c.org_id and d.code='careType' and d.key_value=c.care_type) as "careTypeName",
+		(select l.link_name from crm_link_man l where l.org_id=c.org_id and l.link_man_id=c.link_man_id) as "linkManName"
+		from crm_care c left join crm_customer t on c.org_id=t.org_id and c.customer_id=t.customer_id
+		where c.org_id=#{orgId}
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and c.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and c.create_time > #{beginTime} and c.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="opFlag!='1'.toString()">
+			and c.approved_user=#{accountId}
+		</if>
+		<if test="status!=null and status!=''.toString()">
+			and c.status=#{status}
+		</if>
+		<if test="careType!=null and careType!=''.toString()">
+			and c.care_type=#{careType}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (t.cn_name like #{keyword} or t.en_name like #{keyword} or t.customer_code like #{keyword} or c.title like #{keyword})
+		</if>
+	</select>
+
+</mapper>
+

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.supervision.SupervisionConfigMapper">
+    <resultMap id="SupervisionConfig" type="com.core136.bean.supervision.SupervisionConfig">
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="config_id" property="configId" jdbcType="VARCHAR"/>
+        <result column="lead_id" property="leadId" jdbcType="VARCHAR"/>
+        <result column="type_name" property="typeName" jdbcType="VARCHAR"/>
+		<result column="flow_id" property="flowId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="data_map" property="dataMap" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getAllSupervisionConfig" resultType="java.util.HashMap">
+		select s.sort_no as "sortNo",s.config_id as "configId",s.lead_id as "leadId",s.type_name as "typeName",s.flow_id as "flowId",s.remark as "remark",s.create_time as "createTime",s.create_user as "createUser",
+		(select u.user_name from user_info u where u.org_id=s.org_id and u.account_id=s.lead_id) as "leadName",s.data_map as "dataMap",
+		(select u1.user_name from user_info u1 where u1.org_id=s.org_id and u1.account_id=s.create_user) as "createUserName",
+		(select f.flow_name from bpm_flow f where f.org_id=s.org_id and f.flow_id=s.flow_id) as "flowName"
+		from supervision_config s
+		where s.org_id=#{orgId}
+		<if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+			and s.type_name like #{keyword}
+		</if>
+	</select>
+
+	<select id="getSupervisionConfigForSelect" resultType="java.util.HashMap">
+		select config_id as "value", type_name as "label"
+		from supervision_config
+		where org_id=#{orgId}
+		order by sort_no desc
+	</select>
+
+
+    <select id="getSupervisionConfigTree" resultType="java.util.HashMap">
+        select config_id as "id", type_name as "name",'true' as "isParent",'0' as "parentId"
+        from supervision_config
+        where org_id=#{orgId}
+		order by sort_no desc
+    </select>
+
+    <select id="getAllSupervisionConfigList" resultType="java.util.HashMap">
+        select config_id as "configId",type_name as "typeName",lead_id as "leadId"
+        from supervision_config
+        where org_id=#{orgId}
+    </select>
+    <select id="getMySupervisionConfigList" resultType="java.util.HashMap">
+        select config_id as "configId",type_name as "typeName",lead_id as "leadId"
+        from supervision_config
+        where org_id=#{orgId}
+        <if test="accountId!=''.toString() and accountId!=null">
+            and position(concat(',',#{accountId},',') in concat(',',lead_id,',')) > 0
+        </if>
+    </select>
+
+    <select id="getQuerySupervisionForType" resultType="java.util.HashMap">
+        select c.config_id as "confingId",c.type_name as "typeName",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=c.lead_id) as "leadUserName",
+        (select count(1) from supervision s1 where s1.org_id=#{orgId} and s1.event_type=c.config_id) as "zsCount",
+        (select count(1) from supervision s2 where s2.org_id=#{orgId} and s2.event_type=c.config_id and s2.status='0') as
+        "doinCount",
+        (select count(1) from supervision s3 where s3.org_id=#{orgId} and s3.event_type=c.config_id and s3.status='1') as
+        "delayCount",
+        (select count(1) from supervision s4 where s4.org_id=#{orgId} and s4.event_type=c.config_id and s4.status='1') as
+        "endCount"
+        from
+        supervision_config c
+        where c.org_id=#{orgId}
+    </select>
+
+</mapper>
+

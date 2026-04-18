@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.DynamicsRecordMapper">
+    <resultMap id="DynamicsRecord" type="com.core136.bean.info.DynamicsRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+		<result column="comm_flag" property="commFlag" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getDynamicsRecordList" resultType="java.util.HashMap">
+		select d.record_id as "recordId",d.title as "title",d.content as "content",d.attach_id as "attachId",d.create_user as "createUser",d.comm_flag as "commFlag",
+		       u.user_name as "createUserName",u.avatar as "avatar",d.create_time as "createTime"
+		from dynamics_record d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+        where d.org_id=#{orgId}
+		<if test="beginTime!=null and beginTime!=''.toString()">
+			and d.create_time >= #{beginTime} and d.create_time &lt;= #{endTime}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (d.title like #{keyword} or d.content like #{keyword})
+		</if>
+        order by d.create_time desc
+		limit ${page}, 10
+    </select>
+
+	<select id="getDynamicsRecordForDesk" resultType="java.util.HashMap">
+		select d.record_id as "recordId",d.title as "content",d.content as "remark",d.attach_id as "attachId",d.create_user as "createUser",d.comm_flag as "commFlag",
+		u.user_name as "createUserName",u.avatar as "avatar",d.create_time as "timestamp"
+		from dynamics_record d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+		where d.org_id=#{orgId}
+		order by d.create_time desc
+		limit 0, 50
+	</select>
+
+</mapper>
+

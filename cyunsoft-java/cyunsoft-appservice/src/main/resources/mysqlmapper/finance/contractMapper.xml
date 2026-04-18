@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.ContractMapper">
+    <resultMap id="Contract" type="com.core136.bean.finance.Contract">
+        <result column="contract_id" property="contractId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="contract_code" property="contractCode" jdbcType="VARCHAR"/>
+        <result column="sign_time" property="signTime" jdbcType="VARCHAR"/>
+        <result column="sign_address" property="signAddress" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="contract_type" property="contractType" jdbcType="VARCHAR"/>
+        <result column="pay_type" property="payType" jdbcType="VARCHAR"/>
+        <result column="cash_type" property="cashType" jdbcType="VARCHAR"/>
+        <result column="sort_id" property="sortId" jdbcType="VARCHAR"/>
+        <result column="start_time" property="startTime" jdbcType="VARCHAR"/>
+        <result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="customer_name" property="customerName" jdbcType="VARCHAR"/>
+        <result column="register_addr" property="registerAddr" jdbcType="VARCHAR"/>
+        <result column="legal_person" property="legalPerson" jdbcType="VARCHAR"/>
+        <result column="customer_sign_user" property="customerSignUser" jdbcType="VARCHAR"/>
+        <result column="mobile" property="mobile" jdbcType="VARCHAR"/>
+        <result column="bank" property="bank" jdbcType="VARCHAR"/>
+        <result column="bank_account" property="bankAccount" jdbcType="VARCHAR"/>
+        <result column="tax_no" property="taxNo" jdbcType="VARCHAR"/>
+        <result column="my_org_name" property="myOrgName" jdbcType="VARCHAR"/>
+        <result column="my_org_add" property="myOrgAdd" jdbcType="VARCHAR"/>
+        <result column="my_legal_person" property="myLegalPerson" jdbcType="VARCHAR"/>
+        <result column="my_sign_user" property="mySignUser" jdbcType="VARCHAR"/>
+        <result column="my_sign_mobile" property="mySignMobile" jdbcType="VARCHAR"/>
+        <result column="my_bank" property="myBank" jdbcType="VARCHAR"/>
+        <result column="my_bank_account" property="myBankAccount" jdbcType="VARCHAR"/>
+        <result column="my_tax_no" property="myTaxNo" jdbcType="VARCHAR"/>
+        <result column="total" property="total" jdbcType="DECIMAL"/>
+        <result column="real_total" property="realTotal" jdbcType="DECIMAL"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getContractTop" resultType="java.util.HashMap">
+        select c.contract_id as "contractId",c.title as "title",c.contract_code as "contractCode",c.contract_type as "contractType",c.sign_time as "signTime",
+               c.total as "total",c.customer_name as "customerName",
+               (select d.name from sys_dic d where d.org_id=c.org_id and d.code='contractType' and d.key_value=c.contract_type) as contractTypeName
+        from contract c
+        where c.org_id=#{orgId}
+        order by c.sign_time desc limit  0,10
+    </select>
+
+
+    <select id="getContractManageList" resultType="java.util.HashMap">
+        select c.contract_id as "contractId",c.sort_no as "sortNo",c.contract_code as "contractCode",c.sign_time as "signTime",c.sign_address as "signAddress",c.title as "title",
+        c.contract_type as "contractType",c.pay_type as "payType",c.cash_type as "cashType",c.sort_id as "sortId",c.start_time as "startTime",c.end_time as "endTime",
+        c.customer_name as "customerName",c.register_addr as "registerAddr",c.legal_person as "legalPerson",c.customer_sign_user as "customerSignUser",
+        c.mobile as "mobile",c.bank as "bank",c.bank_account as "bankAccount",c.tax_no as "taxNo",c.my_org_name as "myOrgName",c.my_org_add as "myOrgAdd",
+        c.my_legal_person as "myLegalPerson", c.my_sign_user as "mySignUser",c.my_sign_mobile as "mySignMobile",c.my_bank as "myBank",c.my_bank_account as "myBankAccount",c.my_tax_no as "myTaxNo",
+        c.total as "total",c.real_total as "realTotal",c.content as "content",c.attach_id as "attachId",c.create_time as "createTime",u.user_name as "mySignUserName",
+        (select d.name from sys_dic d where d.org_id=c.org_id and d.code='contractType' and d.key_value=c.contract_type) as contractTypeName,
+        (select d1.name from sys_dic d1 where d1.org_id=c.org_id and d1.code='payType' and d1.key_value=c.pay_type) as payTypeName,
+        (select d2.name from sys_dic d2 where d2.org_id=c.org_id and d2.code='cashType' and d2.key_value=c.cash_type) as cashTypeName
+        from contract c left join user_info u on c.org_id=u.org_id and c.my_sign_user=u.account_id
+        where c.org_id=#{orgId}
+        <if test="opFlag!='1'.toString()">
+            and c.create_user=#{accountId}
+        </if>
+        <if test="sortId!=''.toString() and sortId!=null">
+            and c.sort_id = #{sortId}
+        </if>
+        <if test="contractType!=''.toString() and contractType!=null">
+            and c.contract_type = #{contractType}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and c.sign_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and c.sign_time > #{beginTime} and c.sign_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+            and (c.contract_code like #{keyword} or c.title like #{keyword} or c.customer_name like #{keyword})
+        </if>
+    </select>
+
+    <select id="queryContract" resultType="java.util.HashMap">
+        select c.contract_id as "contractId",c.sort_no as "sortNo",c.contract_code as "contractCode",c.sign_time as "signTime",c.sign_address as "signAddress",c.title as "title",
+        c.contract_type as "contractType",c.pay_type as "payType",c.cash_type as "cashType",c.sort_id as "sortId",c.start_time as "startTime",c.end_time as "endTime",
+        c.customer_name as "customerName",c.register_addr as "registerAddr",c.legal_person as "legalPerson",c.customer_sign_user as "customerSignUser",
+        c.mobile as "mobile",c.bank as "bank",c.bank_account as "bankAccount",c.tax_no as "taxNo",c.my_org_name as "myOrgName",c.my_org_add as "myOrgAdd",
+        c.my_legal_person as "myLegalPerson", c.my_sign_user as "mySignUser",c.my_sign_mobile as "mySignMobile",c.my_bank as "myBank",c.my_bank_account as "myBankAccount",c.my_tax_no as "myTaxNo",
+        c.total as "total",c.real_total as "realTotal",c.content as "content",c.attach_id as "attachId",c.create_time as "createTime",u.user_name as "mySignUserName",
+        (select d.name from sys_dic d where d.org_id=c.org_id and d.code='contractType' and d.key_value=c.contract_type) as contractTypeName,
+        (select d1.name from sys_dic d1 where d1.org_id=c.org_id and d1.code='payType' and d1.key_value=c.pay_type) as payTypeName,
+        (select d2.name from sys_dic d2 where d2.org_id=c.org_id and d2.code='cashType' and d2.key_value=c.cash_type) as cashTypeName
+        from contract c left join user_info u on c.org_id=u.org_id and c.my_sign_user=u.account_id
+        where c.org_id=#{orgId}
+        <if test="sortId!=''.toString() and sortId!=null">
+            and c.sort_id = #{sortId}
+        </if>
+        <if test="contractType!=''.toString() and contractType!=null">
+            and c.contract_type = #{contractType}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and c.sign_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and c.sign_time > #{beginTime} and c.sign_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+            and (c.contract_code like #{keyword} or c.title like #{keyword} or c.customer_name like #{keyword})
+        </if>
+    </select>
+
+
+    <select id="getContractById" resultType="java.util.HashMap">
+        select c.contract_id as "contractId",c.sort_no as "sortNo",c.contract_code as "contractCode",c.sign_time as "signTime",c.sign_address as "signAddress",c.title as "title",
+        c.contract_type as "contractType",c.pay_type as "payType",c.cash_type as "cashType",c.sort_id as "sortId",c.start_time as "startTime",c.end_time as "endTime",
+        c.customer_name as "customerName",c.register_addr as "registerAddr",c.legal_person as "legalPerson",c.customer_sign_user as "customerSignUser",
+        c.mobile as "mobile",c.bank as "bank",c.bank_account as "bankAccount",c.tax_no as "taxNo",c.my_org_name as "myOrgName",c.my_org_add as "myOrgAdd",
+        c.my_legal_person as "myLegalPerson", c.my_sign_user as "mySignUser",c.my_sign_mobile as "mySignMobile",c.my_bank as "myBank",c.my_bank_account as "myBankAccount",c.my_tax_no as "myTaxNo",
+        c.total as "total",c.real_total as "realTotal",c.content as "content",c.attach_id as "attachId",c.create_time as "createTime",u.user_name as "mySignUserName",
+        (select d.name from sys_dic d where d.org_id=c.org_id and d.code='contractType' and d.key_value=c.contract_type) as contractTypeName,
+        (select d1.name from sys_dic d1 where d1.org_id=c.org_id and d1.code='payType' and d1.key_value=c.pay_type) as payTypeName,
+        (select d2.name from sys_dic d2 where d2.org_id=c.org_id and d2.code='cashType' and d2.key_value=c.cash_type) as cashTypeName
+        from contract c left join user_info u on c.org_id=u.org_id and c.my_sign_user=u.account_id
+        where c.org_id=#{orgId}
+        and c.contract_id=#{contractId}
+    </select>
+
+    <select id="getContractForSelect" resultType="java.util.HashMap">
+        select contract_id as "contractId",title as "title",contract_code as "contractCode"
+        from contract
+        where org_id=#{orgId}
+        <if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+            and (contract_code like #{keyword} or title like #{keyword} or customer_name like #{keyword})
+        </if>
+    </select>
+
+    <select id="getContractCount" resultType="Integer">
+        select count(1) as "ZS"
+        from contract
+        where
+        contract_code is not null
+        and contract_code !=''
+        and org_id=#{orgId}
+        and sign_time>(select concat((select date_format(now(), '%Y')),'-01-01 00:00:00'))
+    </select>
+
+</mapper>
+

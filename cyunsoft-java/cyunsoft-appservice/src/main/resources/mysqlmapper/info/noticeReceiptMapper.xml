@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.NoticeReceiptMapper">
+	<resultMap id="NoticeReceipt" type="com.core136.bean.info.NoticeReceipt">
+		<result column="receipt_id" property="receiptId" jdbcType="VARCHAR"/>
+		<result column="notice_id" property="noticeId" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+		<result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+	</resultMap>
+	<select id="getNoticeReceiptList" resultType="java.util.HashMap">
+		select r.receipt_id as "receiptId",r.remark as "remark",r.create_time as "createTime",u.user_name as "createUserName",u.avatar as "avatar",
+		       (select t.notice_title from notice t where t.org_id=r.org_id and t.notice_id=r.notice_id) as "noticeTitle"
+		from notice_receipt r left join user_info u on r.org_id=u.org_id and r.create_user=u.account_id
+		where r.org_id=#{orgId}
+		and r.notice_id=#{noticeId}
+	</select>
+
+</mapper>
+

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrReinstatementMapper">
+    <resultMap id="HrReinstatement" type="com.core136.bean.hr.HrReinstatement">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="reinstatement_type" property="reinstatementType" jdbcType="DOUBLE"/>
+        <result column="apply_time" property="applyTime" jdbcType="VARCHAR"/>
+        <result column="plan_time" property="planTime" jdbcType="VARCHAR"/>
+        <result column="salary_time" property="salaryTime" jdbcType="VARCHAR"/>
+        <result column="reinstatement_condition" property="reinstatementCondition" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrReinstatementList" resultType="java.util.HashMap">
+        select h.record_id as "recordId",h.sort_no as "sortNo",h.user_id as "userId",h.reinstatement_type as "reinstatementType",h.apply_time as "applyTime",
+        h.plan_time as "planTime",h.salary_time as "salaryTime",h.reinstatement_condition as "reinstatementCondition",h.attach_id as "attachId",h.remark as "remark",
+        h.create_time as "createTime",u.user_name as "userName",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='reinstatementType' and c1.key_value=h.reinstatement_type) as "reinstatementTypeName"
+        from hr_reinstatement h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="userId!=null and userId!=''.toString()">
+            and h.user_id=#{userId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.apply_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.apply_time > #{beginTime} and h.apply_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="reinstatementType!=null and reinstatementType!=''.toString()">
+            and h.reinstatement_type=#{reinstatementType}
+        </if>
+    </select>
+
+</mapper>
+

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.invite.InviteOpenMapper">
+    <resultMap id="InviteOpen" type="com.core136.bean.invite.InviteOpen">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="invite_id" property="inviteId" jdbcType="VARCHAR"/>
+        <result column="ent_id" property="entId" jdbcType="VARCHAR"/>
+		<result column="amount" property="amount" jdbcType="DOUBLE"/>
+		<result column="occur_time" property="occurTime" jdbcType="VARCHAR"/>
+		<result column="score" property="score" jdbcType="DOUBLE"/>
+        <result column="send_org" property="sendOrg" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getInviteOpenList" resultType="java.util.HashMap">
+        select o.record_id as "recordId",o.invite_id as "inviteId",o.ent_id as "entId",o.amount as "amount",o.occur_time as "occurTime",r.title as "inviteTitle",r.code_no as "codeNo",
+               o.score as "score",o.send_org as "sendOrg",o.remark as "remark",o.create_time as "createTime",
+               (select u.user_name from user_info u where u.org_id=o.org_id and u.account_id=o.create_user) as "createUserName",
+               (select e.name from invite_ent e where e.org_id=o.org_id and e.ent_id=o.ent_id) as "entName"
+        from invite_open o left join invite_record r on o.org_id=r.org_id and o.invite_id=r.record_id
+        where o.org_id=#{orgId}
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and o.occur_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and o.occur_time > #{beginTime} and o.occur_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (r.title like #{keyword} or r.code_no like #{keyword})
+        </if>
+	</select>
+
+</mapper>
+

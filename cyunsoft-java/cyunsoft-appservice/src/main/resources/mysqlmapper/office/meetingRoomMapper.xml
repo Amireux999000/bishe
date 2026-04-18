@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.MeetingRoomMapper">
+    <resultMap id="MeetingRoom" type="com.core136.bean.office.MeetingRoom">
+        <result column="room_id" property="roomId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+        <result column="user_count" property="userCount" jdbcType="INTEGER"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="manager" property="manager" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getMeetingRoomList" resultType="java.util.HashMap">
+        select m.room_id as "roomId",m.sort_no as "sortNo", m.name as "name",m.status as "status",m.address as "address",m.remark as "remark",m.user_count as "userCount",
+               u.user_name as "managerName",m.dept_role as "deptRole",m.manager as "manager"
+        from
+            meeting_room m left join user_info u on m.org_id=u.org_id and m.manager=u.account_id
+        where
+            m.org_id=#{orgId}
+    </select>
+
+
+	<select id="getMyApplyMeetingRoomList" resultType="java.util.HashMap">
+		select r.room_id as "value",r.name as "label"
+		from meeting_room r
+		where
+		r.org_id=#{orgId}
+		and r.room_id in(select distinct t.room_id from meeting t where t.org_id=r.org_id and t.create_user=#{accountId})
+		and
+		(
+		dept_role ='@all'
+		<if test="deptId!=''.toString() and deptId!=null">
+			or position(concat(',',#{deptId},',') in concat(',',r.dept_role,',')) > 0
+		</if>
+		)
+	</select>
+
+    <select id="getCanUseMeetingRoomList" resultType="java.util.HashMap">
+        select room_id as "roomId",name as "name",status as "status"
+        from meeting_room
+        where
+        org_id=#{orgId}
+        and status='1'
+        and
+        (
+        dept_role ='@all'
+        <if test="deptId!=''.toString() and deptId!=null">
+            or position(concat(',',#{deptId},',') in concat(',',dept_role,',')) > 0
+        </if>
+        )
+    </select>
+
+</mapper>
+

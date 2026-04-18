@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.VoteResultMapper">
+    <resultMap id="VoteResult" type="com.core136.bean.info.VoteResult">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="vote_id" property="voteId" jdbcType="VARCHAR"/>
+        <result column="item_id" property="itemId" jdbcType="VARCHAR"/>
+        <result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getVoteResult" resultType="java.util.HashMap">
+        select item_id as "itemId",count(0) as "zs"
+        from vote_result
+        where
+        org_id=#{orgId}
+        and vote_id = #{voteId}
+        and parent_id=#{parentId}
+        group by item_id
+    </select>
+
+    <select id="voteDetailsForUser" resultType="java.util.HashMap">
+        select distinct create_user as "createUser" from vote_result
+        where org_id=#{orgId}
+          and vote_id=#{voteId}
+          and item_id=#{itemId}
+    </select>
+</mapper>
+

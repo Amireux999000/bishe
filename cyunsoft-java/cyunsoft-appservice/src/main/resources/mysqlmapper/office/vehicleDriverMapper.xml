@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.VehicleDriverMapper">
+    <resultMap id="VehicleDriver" type="com.core136.bean.office.VehicleDriver">
+        <result column="driver_id" property="driverId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="account_id" property="accountId" jdbcType="VARCHAR"/>
+		<result column="avatar" property="avatar" jdbcType="VARCHAR"/>
+        <result column="issue_year" property="issueYear" jdbcType="VARCHAR"/>
+        <result column="licence_type" property="licenceType" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getVehicleDriverList" resultType="java.util.HashMap">
+        select d.sort_no as "sortNo",d.driver_id as "driverId",d.account_id as "accountId",u.user_name as "userName",d.issue_year as "issueYear",d.licence_type as "licenceType",
+			   (select s.name from sys_dic s where s.org_id=d.org_id and s.code='licenceType' and s.key_value=d.licence_type) as "licenceTypeName",
+               d.avatar as "avatar",d.status as "status",d.remark as "remark",u.phone as "phone",u.sex as "sex",u.birthday as "birthday"
+        from
+        vehicle_driver d left join user_info u on d.org_id=u.org_id and d.account_id=u.account_id
+        where
+        d.org_id=#{orgId}
+    </select>
+
+    <select id="getVehicleDriverListForSelect" resultType="java.util.HashMap">
+        select d.account_id as "value",u.user_name as "label"
+        from
+        vehicle_driver d left join user_info u on d.org_id=u.org_id and d.account_id=u.account_id
+        where
+        d.org_id=#{orgId}
+        and d.status='0'
+    </select>
+
+</mapper>
+

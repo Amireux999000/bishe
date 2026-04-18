@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.supervision.SupervisionProblemMapper">
+    <resultMap id="SupervisionProblem" type="com.core136.bean.supervision.SupervisionProblem">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="process_id" property="processId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getMySupervisionProblemList" resultType="java.util.HashMap">
+        select p.record_id as "recordId",p.remark as "remark",p.process_id as processId,p.attach_id as "attachId",
+		p.create_time as "createTime",p.parent_id as "parentId",u.user_name as "userName",u.avatar as "avatar",
+        (select s.title from supervision_process s where p.org_id=s.org_id and p.process_id=s.process_id) as "title",
+		case when p.create_user=#{accountId} then 'true' else 'false' end as "isMe"
+        from supervision_problem p left join user_info u on p.org_id=u.org_id and p.create_user = u.account_id
+        where
+        p.org_id=#{orgId}
+        and p.parent_id='0'
+        <if test="processId!=''.toString() and processId!=null">
+            and p.process_id=#{processId}
+        </if>
+		<if test="opFlag!='1'.toString()">
+        and p.create_user=#{accountId}
+		</if>
+		order by p.create_time desc
+		limit ${page}, 10
+    </select>
+
+
+	<select id="getLeadSupervisionProblemList" resultType="java.util.HashMap">
+		select p.record_id as "recordId",p.remark as "remark",p.process_id as processId,p.attach_id as "attachId",
+		p.create_time as "createTime",p.parent_id as "parentId",u.user_name as "userName",u.avatar as "avatar",
+		(select s.title from supervision_process s where p.org_id=s.org_id and p.process_id=s.process_id) as "title",
+		case when p.create_user=#{accountId} then 'true' else 'false' end as "isMe"
+		from supervision_problem p left join user_info u on p.org_id=u.org_id and p.create_user = u.account_id
+		where
+		p.org_id=#{orgId}
+		and p.parent_id='0'
+		<if test="processId!=''.toString() and processId!=null">
+			and p.process_id=#{processId}
+		</if>
+		order by p.create_time desc
+		limit ${page}, 10
+	</select>
+
+    <select id="getMySupervisionAnswerList" resultType="java.util.HashMap">
+		select p.record_id as "recordId",p.remark as "remark",p.process_id as processId,p.attach_id as "attachId",
+			   p.create_time as "createTime",p.parent_id as "parentId",u.user_name as "userName",u.avatar as "avatar",
+			   (select s.title from supervision_process s where p.org_id=s.org_id and p.process_id=s.process_id) as "title",
+			   case when p.create_user=#{accountId} then 'true' else 'false' end as "isMe"
+		from supervision_problem p left join user_info u on p.org_id=u.org_id and p.create_user = u.account_id
+        where
+        p.org_id=#{orgId}
+        and p.parent_id=#{recordId}
+    </select>
+
+	<select id="getSupervisionProcessUserList" resultType="java.util.HashMap">
+		select distinct u.account_id as "accountId",u.sex as "sex",u.avatar as "avatar", u.user_name as "userName",
+						(select d1.dept_name from unit_dept d1 where d1.org_id=u.org_id and d1.dept_id=u.dept_id) as "deptName",
+						(select l.level_name from user_level l where l.org_id=d.org_id and l.level_id=u.user_level) as "levelName"
+		from supervision_problem d left join user_info u on d.org_id=u.org_id and d.create_user=u.account_id
+		where d.org_id=#{orgId}
+		  and (d.record_id=#{recordId} or d.parent_id = #{recordId})
+		order by d.create_time desc
+	</select>
+</mapper>
+

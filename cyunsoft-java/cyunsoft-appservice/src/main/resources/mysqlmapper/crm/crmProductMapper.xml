@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.crm.CrmProductMapper">
+    <resultMap id="CrmProduct" type="com.core136.bean.crm.CrmProduct">
+        <result column="product_id" property="productId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+		<result column="model" property="model" jdbcType="VARCHAR"/>
+		<result column="sort_id" property="sortId" jdbcType="VARCHAR"/>
+		<result column="material_code" property="materialCode" jdbcType="VARCHAR"/>
+		<result column="brand" property="brand" jdbcType="VARCHAR"/>
+		<result column="price" property="price" jdbcType="DOUBLE"/>
+		<result column="guide_price" property="guidePrice" jdbcType="DOUBLE"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getCrmProductListBySortId" resultType="java.util.HashMap">
+        select p.product_id as "productId",p.name as "name",p.model as "model",p.sort_id as "sortId",p.status as "status",p.sort_no as "sortNo",
+        p.material_code as "materialCode",p.brand as "brand",p.price as "price",p.guide_price as "guidePrice", p.remark as "remark",p.create_user as "createUser",p.create_time as "createTime",
+		(select s.sort_name from crm_product_sort s where s.org_id=p.org_id and s.sort_id=p.sort_id) as "sortName"
+        from crm_product p
+        where p.org_id=#{orgId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (p.supplies_name like #{keyword} or p.supplies_code like #{keyword})
+		</if>
+		<if test="sortId !=''.toString() and sortId!= null ">
+			and p.sort_id = #{sortId}
+		</if>
+    </select>
+	<select id="getProductListForSelect" resultType="java.util.HashMap">
+		select product_id as "value",concat(material_code,name) as "label"
+		from crm_product
+		where
+		org_id=#{orgId}
+		and status='0'
+		order by material_code desc
+	</select>
+
+
+	<select id="getCrmProductNameByIds" resultType="java.util.HashMap">
+		select product_id as "productId",concat(material_code,name) as "name" from crm_product
+		where org_id=#{orgId}
+		and status='0'
+		<if test="list!=null and list.size()>0">
+			and product_id in
+			<foreach collection="list" index="index" item="item" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+	</select>
+
+	<select id="getCrmProductListByIdsForSelect" resultType="java.util.HashMap">
+		select product_id as "value",name as "label",material_code as "materialCode",model as "model",price as "price", guide_price as "guidePrice" from crm_product
+		where org_id=#{orgId}
+		<if test="list!=null and list.size()>0">
+			and product_id in
+			<foreach collection="list" index="index" item="item" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+	</select>
+
+	<select id="getAllProductListForSelect" resultType="java.util.HashMap">
+		select product_id as "value",name as "label",material_code as "materialCode",model as "model",price as "price", guide_price as "guidePrice"
+		from
+		crm_product
+		where
+		org_id=#{orgId}
+		<if test="productId!=null and productId!=''.toString()">
+			and product_id=#{productId}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (material_code like #{keyword} or name like #{keyword})
+		</if>
+	</select>
+
+</mapper>
+

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrPersonnelTransferMapper">
+    <resultMap id="HrPersonnelTransfer" type="com.core136.bean.hr.HrPersonnelTransfer">
+        <result column="transfer_id" property="transferId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="transfer_type" property="transferType" jdbcType="VARCHAR"/>
+        <result column="transfer_time" property="transferTime" jdbcType="DOUBLE"/>
+        <result column="start_time" property="startTime" jdbcType="VARCHAR"/>
+        <result column="comp_name" property="compName" jdbcType="VARCHAR"/>
+        <result column="transfer_comp" property="transferComp" jdbcType="VARCHAR"/>
+        <result column="level_name" property="levelName" jdbcType="VARCHAR"/>
+        <result column="transfer_level" property="transferLevel" jdbcType="VARCHAR"/>
+        <result column="dept_name" property="deptName" jdbcType="VARCHAR"/>
+        <result column="transfer_dept" property="transferDept" jdbcType="VARCHAR"/>
+        <result column="transfer_condition" property="transferCondition" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getHrPersonnelTransferList" resultType="java.util.HashMap">
+        select h.transfer_id as "transferId",h.sort_no as "sortNo",h.user_id as "userId",h.title as "title",h.transfer_type as "transferType",
+		(select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='transferType' and c1.key_value=h.transfer_type) as "transferTypeName",
+        h.transfer_time as "transferTime",h.start_time as "startTime",h.comp_name as "compName",h.transfer_comp as "transferComp",h.level_name as "levelName",
+        h.transfer_level as "transferLevel",h.dept_name as "deptName",h.transfer_dept as "transferDept",h.transfer_condition as "transferCondition",h.attach_id as "attachId",
+        h.remark as "remark",h.create_time as "createTime",u.user_name as "userName"
+        from hr_personnel_transfer h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        <if test="userId!=null and userId!=''.toString()">
+            and h.user_id=#{userId}
+        </if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and h.transfer_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and h.transfer_time > #{beginTime} and h.transfer_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+        <if test="transferType!=null and transferType!=''.toString()">
+            and h.transfer_type=#{transferType}
+        </if>
+        <if test="keyword!=null and keyword!=''.toString() and keyword!='%%'.toString()">
+            and h.title like #{keyword}
+        </if>
+    </select>
+
+
+    <select id="getMyHrPersonnelTransferList" resultType="java.util.HashMap">
+		select h.transfer_id as "transferId",h.sort_no as "sortNo",h.user_id as "userId",h.title as "title",h.transfer_type as "transferType",
+			   (select c1.name from hr_dic c1 where c1.org_id=#{orgId} and c1.code='transferType' and c1.key_value=h.transfer_type) as "transferTypeName",
+			   h.transfer_time as "transferTime",h.start_time as "startTime",h.comp_name as "compName",h.transfer_comp as "transferComp",h.level_name as "levelName",
+			   h.transfer_level as "transferLevel",h.dept_name as "deptName",h.transfer_dept as "transferDept",h.transfer_condition as "transferCondition",h.attach_id as "attachId",
+			   h.remark as "remark",h.create_time as "createTime",u.user_name as "userName"
+		from hr_personnel_transfer h left join hr_user u on h.org_id=u.org_id and h.user_id=u.user_id
+        where h.org_id=#{orgId}
+        and u.account_id=#{accountId}
+    </select>
+
+</mapper>
+

@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrEchartsMapper">
+
+	<select id="getHighsetShoolPie" resultType="java.util.HashMap">
+		select c.code_name as "name",
+			   tmp.counts  as "value"
+		from (
+				 select u.highset_shool as highset_shool,
+						u.org_id        as org_id,
+						count(1)        as counts
+				 from hr_user u
+				 where u.org_id = #{orgId}
+				 group by u.highset_shool, u.org_id
+			 ) tmp
+				 left join hr_class_code C on tmp.org_id = c.org_id and tmp.highset_shool = c.key_value and c.module ='highsetShool'
+	</select>
+
+	<select id="getWorkTypeBar" resultType="java.util.HashMap">
+		select c.code_name as "name",
+			   tmp.counts  as "value"
+		from (
+				 select u.work_type as work_type,
+						u.org_id    as org_id,
+						count(1)    as counts
+				 from hr_user u
+				 where u.org_id = #{orgId}
+				 group by u.work_type, u.org_id
+			 ) tmp
+				 left join hr_class_code C on tmp.org_id = c.org_id and tmp.work_type = c.key_value and c.module = 'workType'
+
+	</select>
+
+
+	<select id="getNativePlacePie" resultType="java.util.HashMap">
+		select c.code_name as "name",
+			   tmp.counts  as "value"
+		from (
+				 select u.native_place as native_place,
+						u.org_id       as org_id,
+						count(1)       as counts
+				 from hr_user u
+				 where u.org_id = #{orgId}
+				 group by u.native_place, u.org_id
+			 ) tmp
+				 left join hr_class_code c on tmp.org_id = c.org_id and tmp.native_place = c.key_value and c.module ='nativePlace'
+	</select>
+
+	<!-- 人事基本档案分析 -->
+	<select id="getBaseInfoAnalysis" resultType="java.util.HashMap">
+		select
+		(select c.name from hr_dic c where c.org_id=#{orgId} and c.code =#{module} and c.key_value = ${groupBy}) as "name",
+		count(1) as "value",
+		${groupBy}
+		from
+		hr_user u
+		where
+		u.org_id =#{orgId}
+		<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+			and position(concat(',',u.dept_id,',') in concat(',',#{deptId},','))>0
+		</if>
+		group by ${groupBy}
+	</select>
+
+
+	<!-- 人事合同分析 -->
+	<select id="getContractAnalysis" resultType="java.util.HashMap">
+		<choose>
+			<when test="module!='enterprise'.toString()">
+				select count(1) as "value",
+				(select c.name as name from hr_dic c where c.org_id=#{orgId} and c.code=#{module} and
+				c.key_value=${groupBy}) as "name",
+				${groupBy}
+				from
+				hr_contract u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+				where
+				u.org_id=#{orgId}
+				<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()" >
+					and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+				</if>
+				group by ${groupBy}
+			</when>
+			<otherwise>
+				select count(1) as "value",u.enterprise as "name",
+				${groupBy}
+				from
+				hr_contract u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+				where
+				u.org_id=#{orgId}
+				<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+					and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+				</if>
+				group by ${groupBy}
+			</otherwise>
+		</choose>
+	</select>
+
+	<!-- 奖惩分析 -->
+	<select id="getIncentiveAnalysis" resultType="java.util.HashMap">
+		select count(1) as "value",
+		(select c.name as name from hr_dic c where c.org_id=#{orgId} and c.code=#{module} and c.key_value=${groupBy}) as "name", ${groupBy}
+		from
+		hr_incentive u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+		where
+		u.org_id=#{orgId}
+		<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+			and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+		</if>
+		group by ${groupBy}
+	</select>
+
+	<!-- 证照分析 -->
+	<select id="getLicenceAnalysis" resultType="java.util.HashMap">
+		select count(1) as "value",
+		(select c.name as name from hr_dic c where c.org_id=#{orgId} and c.code=#{module} and c.key_value=${groupBy}) as "name",
+		${groupBy}
+		from
+		hr_licence u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+		where
+		u.org_id=#{orgId}
+		<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+			and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+		</if>
+		group by ${groupBy}
+	</select>
+
+	<!-- 学习经历分析 -->
+	<select id="getLearnAnalysis" resultType="java.util.HashMap">
+		select count(1) as "value",
+		(select c.name as name from hr_dic c where c.org_id=#{orgId} and c.code=#{module} and c.key_value=${groupBy}) as "name",
+		${groupBy}
+		from
+		hr_learn_record u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+		where
+		u.org_id=#{orgId}
+		<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+			and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+		</if>
+		group by ${groupBy}
+	</select>
+
+	<!-- 工作技能分析 -->
+
+	<select id="getSkillsAnalysis" resultType="java.util.HashMap">
+		select count(1) as "value",
+		(select c.name as name from hr_dic c where c.org_id=#{orgId} and c.code=#{module} and c.key_value=${groupBy}) as "name", ${groupBy}
+		from
+		hr_work_skills u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+		where
+		u.org_id=#{orgId}
+		<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+			and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+		</if>
+		group by ${groupBy}
+	</select>
+
+	<!-- 人事调动析 -->
+	<select id="getTransferAnalysis" resultType="java.util.HashMap">
+		select count(1) as "value",
+		(select c.name as name from hr_dic c where c.org_id=#{orgId} and c.code=#{module} and c.key_value=${groupBy}) as "name",
+		${groupBy}
+		from
+		hr_personnel_transfer u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+		where
+		u.org_id=#{orgId}
+		<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+			and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+		</if>
+		group by ${groupBy}
+	</select>
+	<!-- 离职分析 -->
+	<select id="getLeaveAnalysis" resultType="java.util.HashMap">
+		<choose>
+			<when test="module!='deptId'.toString()">
+				select count(1) as "value",
+				(select c.name as name from hr_dic c where c.org_id=#{orgId} and c.code=#{module} and
+				c.key_value=${groupBy}) as "name",
+				${groupBy}
+				from
+				hr_leave_record U left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+				where
+				u.org_id=#{orgId}
+				<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+					and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+				</if>
+				group by ${groupBy}
+			</when>
+			<otherwise>
+				select
+				(select d.dept_name from hr_department d where d.org_id=#{orgId} and d.dept_id=h.dept_id) as "name",
+				count(1) as "value",
+				${groupBy}
+				from hr_leave_record u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+				where
+				u.org_id=#{orgId}
+				<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+					and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+				</if>
+				group by ${groupBy}
+			</otherwise>
+		</choose>
+	</select>
+
+	<!-- 复职分析 -->
+	<select id="getReinstatAnalysis" resultType="java.util.HashMap">
+		<choose>
+			<when test="module!='deptId'.toString() and module!='levelId'.toString()">
+				select count(1) as "value",
+				(select c.name as name from hr_dic c where c.org_id=#{orgId} and c.code=#{module} and c.key_value=${groupBy}) as "name",
+				${groupBy}
+				from
+				hr_reinstatement u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+				where
+				u.org_id=#{orgId}
+				<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+					and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+				</if>
+				group by ${groupBy}
+			</when>
+			<otherwise>
+				select
+				(select d.dept_name from hr_department d where d.org_id=#{orgId} and d.dept_id=h.dept_id) as "name",
+				count(1) as "value",
+				${groupBy}
+				from hr_reinstatement u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+				where
+				u.org_id=#{orgId}
+				<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+					and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+				</if>
+				group by ${groupBy}
+			</otherwise>
+		</choose>
+	</select>
+
+	<!-- 职称评定分析 -->
+	<select id="getEvaluationAnalysis" resultType="java.util.HashMap">
+		<choose>
+			<when test="module!='deptId'.toString() and module!='post'.toString()">
+				select count(1) as "value",
+				(select c.name as name from hr_dic c where c.org_id=#{orgId} and c.code=#{module} and c.key_value=${groupBy}) as "name",
+				${groupBy}
+				from
+				hr_title_evaluation u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+				where
+				u.org_id=#{orgId}
+				<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+					and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+				</if>
+				group by ${groupBy}
+			</when>
+			<otherwise>
+				<choose>
+					<when test="module=='deptId'.toString()">
+						select
+						(select d.dept_name from hr_department d where d.org_id=#{orgId} and d.dept_id=h.dept_id) as "name",
+						count(1) as "value",
+						${groupBy}
+						from hr_title_evaluation u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+						where
+						u.org_id=#{orgId}
+						<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+							and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+						</if>
+						group by ${groupBy}
+					</when>
+					<otherwise>
+						select
+						u.post_name as "name",
+						count(1) as "value",
+						${groupBy}
+						from hr_title_evaluation u,hr_user h
+						where
+						u.org_id=h.org_id
+						and u.org_id=#{orgId}
+						and u.user_id=h.user_id
+						<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+							and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+						</if>
+						group by ${groupBy}
+					</otherwise>
+				</choose>
+			</otherwise>
+		</choose>
+	</select>
+
+	<!-- 人员关怀 -->
+	<select id="getCareAnalysis" resultType="java.util.HashMap">
+		select count(1) as "value",
+		(select c.name as name from hr_dic c where c.org_id=#{orgId} and c.code=#{module} and
+		c.key_value=${groupBy}) as "name",
+		${groupBy}
+		from
+		hr_care_record u left join hr_user h on u.org_id=h.org_id and u.user_id=h.user_id
+		where
+		u.org_id=#{orgId}
+		<if test="deptId!='@all'.toString() and deptId!=null and deptId!=''.toString()">
+			and position(concat(',',h.dept_id,',') in concat(',',#{deptId},','))>0
+		</if>
+		group by ${groupBy}
+	</select>
+
+</mapper>
+

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.office.FixedAssetsApplyMapper">
+    <resultMap id="FixedAssetsApply" type="com.core136.bean.office.FixedAssetsApply">
+        <result column="apply_id" property="applyId" jdbcType="VARCHAR"/>
+        <result column="assets_id" property="assetsId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="used_user" property="usedUser" jdbcType="VARCHAR"/>
+        <result column="used_dept" property="usedDept" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="approval_user" property="approvalUser" jdbcType="VARCHAR"/>
+        <result column="approval_time" property="approvalTime" jdbcType="VARCHAR"/>
+        <result column="idea_text" property="ideaText" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getFixedAssetsApplyList" resultType="java.util.HashMap">
+        select a.assets_id as "assetsId",a.title as "title",f.assets_name as "assetsName",f.assets_code as "assetsCode",a.apply_id as "applyId",a.create_time as "createTime",a.remark as "remark",
+        a.approval_user as "approvalUser",a.approval_time as "approvalTime",a.idea_text as "ideaText",
+        (select u2.user_name from user_info u2 where u2.org_id=a.org_id and u2.account_id=a.approval_user) as "approvalUserName",
+        (select u.user_name from user_info u where u.org_id=a.org_id and u.account_id=a.create_user) as "createUserName", a.used_user as "usedUser",a.used_dept as "usedDept",a.status as "status",
+        (select u1.user_name from user_info u1 where u1.org_id=a.org_id and u1.account_id=a.used_user) as "usedUserName",f.brand as "brand",f.model as "model",
+        (select d1.dept_name from unit_dept d1 where d1.org_id=a.org_id and d1.dept_id=a.used_dept) as "usedDeptName"
+        from fixed_assets_apply a left join fixed_assets f on a.org_id=f.org_id and a.assets_id=f.assets_id
+        where
+        a.org_id=#{orgId}
+        <if test="status!=''.toString() and status!=null">
+            and a.status=#{status}
+        </if>
+        <if test="sortId!=''.toString() and sortId!=null">
+            and a.assets_id in (select assets_id from fixed_assets where org_id=#{orgId} and sort_id=#{sortId})
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and a.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and a.create_time > #{beginTime} and a.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword!='%%'.toString()">
+            and a.assets_id in (select assets_id from fixed_assets where org_id=#{orgId} and (assets_name like #{keyword}
+            or assets_code like #{keyword}))
+        </if>
+    </select>
+
+
+    <select id="getFixedAssetsApplyOldList" resultType="java.util.HashMap">
+        select a.assets_id as "assetsId",a.title as "title",f.assets_name as "assetsName",f.assets_code as "assetsCode",a.apply_id as "applyId",a.create_time as "createTime",a.remark as "remark",
+        a.approval_user as "approvalUser",a.approval_time as "approvalTime",a.idea_text as "ideaText",f.purchase_price as "purchasePrice",
+        (select u2.user_name from user_info u2 where u2.org_id=a.org_id and u2.account_id=a.approval_user) as "approvalUserName",
+        (select u.user_name from user_info u where u.org_id=a.org_id and u.account_id=a.create_user) as "createUserName", a.used_user as "usedUser",a.used_dept as "usedDept",a.status as "status",
+        (select u1.user_name from user_info u1 where u1.org_id=a.org_id and u1.account_id=a.used_user) as "usedUserName",f.brand as "brand",f.model as "model",
+        (select d1.dept_name from unit_dept d1 where d1.org_id=a.org_id and d1.dept_id=a.used_dept) as "usedDeptName"
+        from fixed_assets_apply a left join fixed_assets f on a.org_id=f.org_id and a.assets_id=f.assets_id
+        where
+        a.org_id=#{orgId}
+        <if test="status!=''.toString() and status!=null">
+            and a.status=#{status}
+        </if>
+        <if test="sortId!=''.toString() and sortId!=null">
+            and f.sort_id=#{sortId}
+        </if>
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and a.create_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and a.create_time > #{beginTime} and a.create_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keyword!='%%'.toString()">
+            and a.assets_id in (select assets_id from fixed_assets where org_id=#{orgId} and (assets_name like #{keyword}
+            or assets_code like #{keyword}))
+        </if>
+    </select>
+
+</mapper>
+

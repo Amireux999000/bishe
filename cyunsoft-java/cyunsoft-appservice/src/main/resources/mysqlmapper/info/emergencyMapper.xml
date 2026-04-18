@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.info.EmergencyMapper">
+    <resultMap id="Emergency" type="com.core136.bean.info.Emergency">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="user_role" property="userRole" jdbcType="VARCHAR"/>
+        <result column="dept_role" property="deptRole" jdbcType="VARCHAR"/>
+		<result column="level_role" property="levelRole" jdbcType="VARCHAR"/>
+		<result column="emergency_type" property="emergencyType" jdbcType="VARCHAR"/>
+		<result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getEmergencyListForManage" resultType="java.util.HashMap">
+        select l.record_id as "recordId",l.end_time as "endTime",l.title as "title",u.user_name as "createUserName",l.create_time as "createTime",
+               l.user_role as "userRole",l.dept_role as "deptRole",l.level_role as "levelRole",l.emergency_type as "emergencyType",l.remark as "remark",
+		(select d.name from sys_dic d where d.org_id=l.org_id and d.code='emergencyType' and d.key_value=l.emergency_type) as "emergencyTypeName",u.avatar as "avatar"
+        from emergency l left join user_info u on l.org_id=u.org_id and l.create_user=u.account_id
+        where l.org_id=#{orgId}
+		<if test="opFlag!='1'.toString()">
+			and l.create_user=#{accountId}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and l.create_time  > #{endTime}
+				</when>
+				<when test="dateQueryType=='1'.toString() or dateQueryType=='2'.toString()">
+					and l.create_time = #{beginTime}
+				</when>
+				<otherwise>
+					and l.create_time > #{endTime} and l.create_time &lt;= #{beginTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="emergencyType!=''.toString() and emergencyType!=null">
+			and l.emergency_type = #{emergencyType}
+		</if>
+        <if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+            and (l.title like #{keyword} or l.remark like #{keyword})
+		</if>
+    </select>
+
+    <select id="getEmergencyListForDesk" resultType="java.util.HashMap">
+        select l.record_id as "recordId",l.title as "title",l.remark as "remark",
+		(select d.name from sys_dic d where d.org_id=l.org_id and d.code='emergencyType' and d.key_value=l.emergency_type) as "emergencyTypeName"
+        from emergency l
+        where l.org_id=#{orgId}
+        <if test="nowTime!=''.toString() and nowTime!=null">
+            and l.end_time &gt;= #{nowTime}
+        </if>
+        and(
+        l.user_role = '@all'
+        or l.dept_role = '@all'
+        or l.level_role = '@all'
+        <if test="accountId!=''.toString() and accountId!=null ">
+            or position(concat(',',#{accountId},',') in concat(',',l.user_role,',')) > 0
+        </if>
+        <if test="deptId!=''.toString() and deptId!=null ">
+            or position(concat(',',#{deptId},',') in concat(',',l.dept_role,',')) > 0
+        </if>
+        <if test="userLevel!=''.toString() and userLevel!=null ">
+            or position(concat(',',#{userLevel},',') in concat(',',l.level_role,',')) > 0
+        </if>
+        ) order by l.create_time desc
+    </select>
+
+</mapper>
+

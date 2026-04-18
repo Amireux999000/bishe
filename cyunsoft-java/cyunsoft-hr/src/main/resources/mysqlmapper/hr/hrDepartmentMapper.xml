@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.hr.HrDepartmentMapper">
+    <resultMap id="HrDepartment" type="com.core136.bean.hr.HrDepartment">
+        <result column="dept_id" property="deptId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="dept_name" property="deptName" jdbcType="VARCHAR"/>
+        <result column="level_id" property="levelId" jdbcType="VARCHAR"/>
+        <result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+        <result column="dept_tel" property="deptTel" jdbcType="VARCHAR"/>
+        <result column="dept_email" property="deptEmail" jdbcType="VARCHAR"/>
+        <result column="dept_lead" property="deptLead" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+		<result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+	<select id="getAllHrDepartmentList" resultType="com.core136.bean.hr.HrDepartment">
+		select d.dept_id as "deptId",d.sort_no as "sortNo",d.dept_name as "deptName",d.parent_id as "parentId",d.create_time as "createTime",d.dept_lead as "deptLead",
+		d.remark as "remark",d.status as "status",d.dept_tel as "deptTel",(select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=d.dept_lead) as "deptLeadName"
+		from hr_department d
+		where d.org_id=#{orgId}
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and d.dept_name like #{keyword}
+		</if>
+		order by d.sort_no asc
+	</select>
+
+	<select id="getHrDeptByDeptIds" resultType="java.util.HashMap">
+		select dept_id as "deptId",dept_name as "deptName"
+		from hr_department
+		where
+		org_id=#{orgId}
+		<if test="list!=null and list.size()>0">
+			and dept_id in
+			<foreach collection="list" index="index" item="item" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+	</select>
+
+	<select id="getDeptListByDeptIdForSelect" resultType="java.util.HashMap">
+		select dept_id as "deptId", dept_name as "deptName"
+		from hr_department
+		where org_id=#{orgId}
+		and status='0'
+		<if test="parentId !=''.toString() and parentId!=null">
+			and (parent_id=#{parentId} or dept_id=#{parentId})
+		</if>
+		<if test="keyword != '%%'">
+			and (dept_name like #{keyword} or dept_tel like #{keyword})
+		</if>
+		order by sort_no asc
+	</select>
+
+</mapper>
+

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.project.ProFileMapper">
+    <resultMap id="ProFile" type="com.core136.bean.project.ProFile">
+        <result column="file_id" property="fileId" jdbcType="VARCHAR"/>
+        <result column="pro_id" property="proId" jdbcType="VARCHAR"/>
+        <result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+        <result column="file_name" property="fileName" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="attach_id" property="attachId" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getProFileListByProId" resultType="java.util.HashMap">
+        select f.file_id as "fileId",f.sort_no as "sortNo", f.pro_id as "proId",f.file_name as "fileName",f.attach_id as "attachId",f.remark as "remark",f.create_user as "createUser",
+        f.create_time as "createTime",r.pro_code as "proCode",r.title as "title",
+        (select u.user_name from user_info u where u.org_id=f.org_id and f.create_user=u.account_id) as "userName"
+        from pro_file f left join pro_record r on f.org_id=r.org_id and f.pro_id=r.pro_id
+        where
+        f.org_id=#{orgId}
+		<if test="proId!=''.toString() and proId!=null">
+			and f.pro_id=#{proId}
+		</if>
+		<if test="dateQueryType!=null and dateQueryType!=''.toString()">
+			<choose>
+				<when test="dateQueryType=='5'.toString()">
+					and f.create_time &lt;= #{endTime}
+				</when>
+				<otherwise>
+					and f.create_time > #{beginTime} and f.create_time &lt;= #{endTime}
+				</otherwise>
+			</choose>
+		</if>
+		<if test="sortId!=''.toString() and sortId!=null">
+			and f.pro_id in (select t.pro_id from pro_record t where t.org_id=f.org_id and t.pro_sort=#{sortId})
+		</if>
+        <if test="keyword!='%%' and keyword!=''.toString() and keyword!=null">
+            and (r.title like #{keyword} or f.file_name like #{keyword})
+        </if>
+    </select>
+
+
+</mapper>
+

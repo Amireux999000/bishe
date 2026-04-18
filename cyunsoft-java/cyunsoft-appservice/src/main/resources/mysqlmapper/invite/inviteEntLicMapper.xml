@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.invite.InviteEntLicMapper">
+    <resultMap id="InviteEntLic" type="com.core136.bean.invite.InviteEntLic">
+		<result column="lic_id" property="licId" jdbcType="VARCHAR"/>
+        <result column="ent_id" property="entId" jdbcType="VARCHAR"/>
+		<result column="lic_type" property="licType" jdbcType="VARCHAR"/>
+		<result column="title" property="title" jdbcType="VARCHAR"/>
+		<result column="code_no" property="codeNo" jdbcType="VARCHAR"/>
+		<result column="sort_no" property="sortNo" jdbcType="INTEGER"/>
+		<result column="begin_time" property="beginTime" jdbcType="VARCHAR"/>
+		<result column="end_time" property="endTime" jdbcType="VARCHAR"/>
+		<result column="attachId" property="attachId" jdbcType="VARCHAR"/>
+		<result column="remark" property="remark" jdbcType="VARCHAR"/>
+		<result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+
+	<select id="getInviteEntLicList" resultType="java.util.HashMap">
+		select e.name as "name",e.code_no as "entCodeNo",l.lic_id as "licId",l.ent_id as "entId",l.lic_type as "licType",l.title as "title",
+		       l.code_no as "codeNo",l.sort_no as "sortNo",l.begin_time as "beginTime",l.end_time as "endTime",l.attach_id as "attachId",l.remark as "remark",
+		       l.status as "status",l.create_time as "createTime",(select d1.name from invite_dic d1 where d1.org_id=l.org_id and d1.code='licType' and d1.key_value=l.lic_type) as "licTypeName"
+		from invite_ent_lic l left join invite_ent e on l.org_id=e.org_id and l.ent_id=e.ent_id
+		where l.org_id=#{orgId}
+		<if test="licType!=null and licType!=''.toString()">
+			and l.lic_type=#{licType}
+		</if>
+		<if test="entId!=null and entId!=''.toString()">
+			and l.ent_id=#{entId}
+		</if>
+		<if test="status!=null and status!=''.toString()">
+			and l.status=#{status}
+		</if>
+		<if test="keyword !='%%' and keyword !=''.toString() and keyword!=null">
+			and (e.name like #{keyword} or e.credit_code like #{keyword} or e.code_no like #{keyword} or l.title like #{keyword} or l.code_no like #{keyword} )
+		</if>
+	</select>
+
+
+	<select id="getInviteEntLicListByEntId" resultType="java.util.HashMap">
+		select l.lic_id as "licId",l.ent_id as "entId",l.lic_type as "licType",l.title as "title",
+		l.code_no as "codeNo",l.sort_no as "sortNo",l.begin_time as "beginTime",l.end_time as "endTime",l.attach_id as "attachId",l.remark as "remark",
+		l.status as "status",l.create_time as "createTime",(select d1.name from invite_dic d1 where d1.org_id=l.org_id and d1.code='licType' and d1.key_value=l.lic_type) as "licTypeName"
+		from invite_ent_lic l
+		where l.org_id=#{orgId}
+		<if test="entId!=null and entId!=''.toString()">
+			and l.ent_id=#{entId}
+		</if>
+		order by l.create_time desc
+	</select>
+
+
+
+
+
+</mapper>
+

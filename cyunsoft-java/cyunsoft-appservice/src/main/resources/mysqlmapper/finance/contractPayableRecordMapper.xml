@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.core136.mapper.finance.ContractPayableRecordMapper">
+    <resultMap id="ContractPayableRecord" type="com.core136.bean.finance.ContractPayableRecord">
+        <result column="record_id" property="recordId" jdbcType="VARCHAR"/>
+        <result column="payable_id" property="payableId" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="DOUBLE"/>
+        <result column="payer" property="payer" jdbcType="VARCHAR"/>
+        <result column="payable_time" property="payableTime" jdbcType="VARCHAR"/>
+        <result column="payee_type" property="payeeType" jdbcType="VARCHAR"/>
+		<result column="pay_received_type" property="payReceivedType" jdbcType="VARCHAR"/>
+		<result column="voucher_no" property="voucherNo" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="org_id" property="orgId" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="getContractPayableRecordList" resultType="java.util.HashMap">
+        select r.record_id as "recordId", r.payable_id as "payableId",r.amount as "amount",r.payer as "payer",r.payable_time as "payableTime",r.remark as "remark",
+               r.payee_type as "payeeType",u.user_name as "userName",r.pay_received_type as "payReceivedType",r.voucher_no as "voucherNo",
+		(select d.name from sys_dic d where d.org_id=r.org_id and d.code='payReceivedType' and d.key_value=r.pay_received_type) as "payReceivedTypeName",
+        (select d1.name from sys_dic d1 where d1.org_id=r.org_id and d1.code='payeeType' and d1.key_value=r.payee_type) as "payeeTypeName"
+        from contract_payable_record r left join user_info u on r.org_id=u.org_id and r.payer=u.account_id
+        where r.org_id=#{orgId}
+        and r.payable_id = #{payableId}
+    </select>
+
+    <select id="getAllContractPayableRecordList" resultType="java.util.HashMap">
+        select r.record_id as "recordId", r.payable_id as "payableId",r.amount as "amount",r.payer as "payer",r.payable_time as "payableTime",r.remark as "remark",
+               r.payee_type as "payeeType",r.pay_received_type as "payReceivedType",r.voucher_no as "voucherNo",t.contract_json as "contractJson",t.contract_id as "contractId",
+               (select u.user_name from user_info u where u.org_id=r.org_id and r.payer=u.account_id) as "userName",
+               (select d.name from sys_dic d where d.org_id=r.org_id and d.code='payReceivedType' and d.key_value=r.pay_received_type) as "payReceivedTypeName",
+               (select d1.name from sys_dic d1 where d1.org_id=r.org_id and d1.code='payeeType' and d1.key_value=r.payee_type) as "payeeTypeName"
+        from contract_payable_record r left join contract_payable t on r.org_id=t.org_id and r.payable_id = t.payable_id
+        where r.org_id=#{orgId}
+        <if test="dateQueryType!=null and dateQueryType!=''.toString()">
+            <choose>
+                <when test="dateQueryType=='5'.toString()">
+                    and r.payable_time &lt;= #{endTime}
+                </when>
+                <otherwise>
+                    and r.payable_time > #{beginTime} and r.payable_time &lt;= #{endTime}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="payReceivedType!=''.toString() and payReceivedType!=null">
+            and r.pay_received_type = #{payReceivedType}
+        </if>
+        <if test="keyword !='%%'.toString() and keyword !=''.toString() and keyword!=null">
+            and (t.contract_id in (
+            select c.contract_id from contract c where c.org_id=r.org_id
+            and (c.contract_code like #{keyword} or c.title like #{keyword} or c.customer_name like #{keyword}))
+            or r.voucher_no like #{keyword}
+            )
+        </if>
+    </select>
+
+    <select id="getPayableRecordTop" resultType="java.util.HashMap">
+        select r.record_id as "recordId", r.amount as "amount",r.payer as "payer",r.payable_time as
+        "payableTime",
+        (select u.user_name from user_info u where u.org_id=#{orgId} and u.account_id=r.payer) as "payerUserName",
+        (select temp.title from contract temp where temp.org_id=#{orgId} and temp.contract_id=c.contract_id) as "title"
+        from contract_payable_record r left join contract_payable C on r.org_id=c.org_id and r.payable_id=c.payable_id
+        where r.org_id=#{orgId}
+        order by r.payable_time desc limit  0,10
+    </select>
+
+</mapper>
+
